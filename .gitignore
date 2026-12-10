@@ -1,0 +1,46 @@
+# Dependencias y builds
+node_modules/
+dist/
+dist-server/
+*.tsbuildinfo
+
+# Variables de entorno: nunca se suben. El ejemplo sí.
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs y volcados
+*.log
+npm-debug.log*
+hs_err_*
+
+# Herramientas
+.vercel/
+playwright-report/
+test-results/
+blob-report/
+coverage/
+
+# Carpeta para cosas que no deben subirse nunca
+privado/
+
+# Vault compartido del equipo: es otro repo privado clonado aquí (ver UNIRSE-AL-VAULT.md)
+vault/
+
+# Tomas de video que graba scripts/grabar-tomas.mjs (pesan mucho)
+entrega/tomas/
+
+# Llaves y certificados
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.claude/settings.local.json
+CLAUDE.local.md

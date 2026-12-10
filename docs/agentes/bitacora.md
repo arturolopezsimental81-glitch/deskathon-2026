@@ -1,0 +1,19 @@
+# Bitácora de agentes
+
+Cada intervención de un agente de IA en la construcción de este proyecto, escrita en el
+momento. Es la evidencia de cómo usamos agentes para construir. Lo que hacen los agentes
+dentro del producto está en `docs/adr/0002-agentes-en-el-producto.md` y en `evals/`.
+
+| Hora | Agente | Tarea | Resultado | Commit | Revisó |
+|---|---|---|---|---|---|
+| [[jue 19:40]] | [[subagente front en worktree]] | [[RF-01 formulario]] | [[✓ prueba e2e verde]] | [[a1b2c3d]] | [[persona]] |
+| jue 13:13 | web-fetch | Releer criterios y temática Deskathon | terminó, falta revisar |  |  |
+
+## Resumen (se llena al cerrar)
+
+| Métrica | Valor |
+|---|---|
+| Intervenciones de agentes | [[N]] |
+| Commits con participación de agentes | [[N de M]] |
+| Hallazgos de revisión cerrados (CRÍTICO / ALTO) | [[N / N]] |
+| Evals: primera corrida contra la última | [[aciertos/total]] contra [[aciertos/total]] |

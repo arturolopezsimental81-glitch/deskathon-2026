@@ -1,0 +1,24 @@
+# Todo el texto se guarda con LF. Así la huella del código (BUILD_ID) y los diffs
+# son iguales en Windows, macOS, Linux y Docker.
+* text=auto eol=lf
+
+# Binarios: nunca se tocan sus bytes.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.mp3 binary
+*.mp4 binary
+*.webm binary
+*.mov binary
+*.wav binary
