@@ -5,24 +5,71 @@ demuestra. El nombre de la prueba lleva el ID del requisito.
 
 ## Funcionales
 
-### RF-01 · [[Lo que hace el usuario y lo que obtiene]]
-- **Hecho cuando**: [[en la URL pública, en modo demo, al hacer X aparece Y en menos de N s]]
-- **Prueba**: `e2e/rf-01-[[nombre]].spec.ts`
+### RF-01 · Pedir un lugar con una frase y recibir la escena armada
+- **Hecho cuando**: en la URL pública, sin cuenta, al escribir "un templo maya con su
+  plaza y un altar" y pulsar "Armar escena", aparece la escena 3D con piso, estructura
+  principal y al menos 8 objetos colocados, en menos de 3 minutos.
+- **Prueba**: `e2e/rf-01-pedir-escena.spec.ts` (con escena de respaldo grabada en CI) y
+  prueba unitaria del contrato JSON de la escena.
 - **Prioridad**: Must
-- **Estado**: [[pendiente / en curso / hecho]]
+- **Estado**: pendiente
 
-### RF-02 · [[...]]
-- **Hecho cuando**: [[...]]
-- **Prueba**: [[...]]
-- **Prioridad**: [[...]]
-- **Estado**: [[...]]
+### RF-02 · Línea de tiempo de los agentes con una corrección real
+- **Hecho cuando**: mientras se arma la escena se ve cada paso con su agente (planeador,
+  buscador, acomodador, validador) y al menos una fila "rechazado → corregido" del
+  validador con el motivo (flotando, encimado o fuera del cuarto).
+- **Prueba**: `e2e/rf-02-linea-de-tiempo.spec.ts` y prueba unitaria del validador con
+  escenas trampa (objeto flotando, objetos encimados, objeto fuera de límites).
+- **Prioridad**: Must
+- **Estado**: pendiente
+
+### RF-03 · Enlace público con QR y recorrido en primera persona
+- **Hecho cuando**: al terminar aparece un enlace y su QR. Al abrir el enlace en otro
+  dispositivo, sin cuenta, se recorre la escena con controles táctiles en el celular y
+  con teclado y ratón en la computadora.
+- **Prueba**: `e2e/rf-03-enlace-recorrido.spec.ts` (abre el enlace en un contexto nuevo
+  y en vista móvil).
+- **Prioridad**: Must
+- **Estado**: pendiente
+
+### RF-04 · Realidad aumentada en Android
+- **Hecho cuando**: en el enlace, el botón "Ver en tu mesa" abre la escena con el AR
+  nativo de Android (Scene Viewer) a escala de mesa, sin instalar nada.
+- **Prueba**: prueba manual en un Android real anotada en `docs/calidad.md`, más
+  `e2e/rf-04-ar.spec.ts` que verifica que `<model-viewer>` carga el .glb con `ar`.
+- **Prioridad**: Must
+- **Estado**: pendiente
+
+### RF-05 · Panel "Mis escenas" en Deska con acciones para otros agentes
+- **Hecho cuando**: el panel cargado con "Load a folder" muestra la última escena en 3D,
+  y otro agente de Deska llama `create_scene` y `get_screenshot` y recibe la escena y su
+  captura.
+- **Prueba**: prueba manual en Deska anotada en `docs/calidad.md` y prueba unitaria de
+  los esquemas de las acciones.
+- **Prioridad**: Must
+- **Estado**: pendiente
+
+### RF-06 · Estructuras generadas por código
+- **Hecho cuando**: una pirámide escalonada, muros y plazas se generan desde parámetros
+  del plan cuando el catálogo no tiene la pieza.
+- **Prueba**: prueba unitaria del generador (número de escalones, altura, base).
+- **Prioridad**: Should
+- **Estado**: pendiente
+
+### RF-07 · Agente probador
+- **Hecho cuando**: el probador recorre la escena desde la entrada y confirma que se
+  llega a cada punto marcado. Si no, el acomodador corrige y queda en la línea de tiempo.
+- **Prueba**: prueba unitaria con una escena con camino bloqueado.
+- **Prioridad**: Should
+- **Estado**: pendiente
 
 ## No funcionales
 
 | ID | Requisito | Cómo se mide |
 |---|---|---|
-| RNF-01 | La respuesta de la IA tarda menos de [[8]] s en el percentil 90 | Tiempos en los evals |
-| RNF-02 | La app funciona completa en modo demo, sin cuenta ni clave | e2e en CI sin secretos |
-| RNF-03 | Costo máximo de IA de [[N]] tokens por día | Tope en `IA_TOPE_DIARIO_TOKENS` |
-| RNF-04 | Accesibilidad AA en las pantallas del video | axe o lista manual |
-| RNF-05 | Ningún secreto en el frontend ni en el repo | Gate de calidad punto 7 y 8 |
+| RNF-01 | Una escena de unos 20 objetos queda lista en menos de 3 minutos en el percentil 90 | Tiempos de la línea de tiempo en 10 corridas |
+| RNF-02 | La app funciona completa en modo demo, sin cuenta ni clave, con escenas grabadas | e2e en CI sin secretos |
+| RNF-03 | Costo de IA por escena menor a 0.50 USD (texto más, si acaso, una pieza 3D) | Registro de costo por corrida |
+| RNF-04 | El .glb pesa menos de 10 MB y abre en un celular de gama media | Tamaño del archivo y prueba en un Android real |
+| RNF-05 | Accesibilidad AA en la pantalla del pedido y en la del enlace | axe en e2e |
+| RNF-06 | Ningún secreto en el frontend ni en el repo. La clave de fal.ai solo en el servidor | Gate de calidad |
