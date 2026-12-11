@@ -1,7 +1,7 @@
 import { CELL_SIZE_M, computeTransforms, type Footprint, type SceneDoc } from '@zene/scene-core'
 import { Group } from 'three'
 import { describe, expect, it } from 'vitest'
-import { framingFromBox, loadModels, startPose, stepWalker, wallSegments, buildSceneGroup, type ViewerAssetSource } from './index.ts'
+import { framingFromBox, loadModels, orbitLimits, startPose, stepWalker, wallSegments, buildSceneGroup, type ViewerAssetSource } from './index.ts'
 
 // Node has no ProgressEvent, which three's loader uses when it reads an embedded data: URI.
 globalThis.ProgressEvent ??= class extends Event {} as unknown as typeof ProgressEvent
@@ -115,5 +115,14 @@ describe('viewer', () => {
     expect(framing.start.x).toBeCloseTo(5)
     expect(framing.start.z).toBeLessThan(8)
     expect(framing.overview.target).toEqual([5, 0, 4])
+  })
+
+  it('RF-VIS-03 the overview camera zooms from close up to 1.5 times the start and never goes under the floor', () => {
+    const { overview } = framingFromBox([0, 0, 0], [20, 3, 22])
+    const start = Math.hypot(...overview.position.map((p, i) => p - (overview.target[i] ?? 0)))
+    const limits = orbitLimits(overview)
+    expect(limits.minDistance).toBeLessThanOrEqual(2)
+    expect(limits.maxDistance).toBeCloseTo(start * 1.5)
+    expect(limits.maxPolarAngle).toBeLessThan(Math.PI / 2)
   })
 })

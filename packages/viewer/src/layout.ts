@@ -76,6 +76,19 @@ export function overviewPose(doc: SceneDoc): OverviewPose {
   }
 }
 
+/** Limits of the free camera in the overview: zoom from close up to 1.5 times the start, never below the floor. */
+export interface OrbitLimits {
+  minDistance: number
+  maxDistance: number
+  /** Radians from straight up. Just above the horizon, so the camera cannot go under the floor. */
+  maxPolarAngle: number
+}
+
+export function orbitLimits(pose: OverviewPose): OrbitLimits {
+  const start = Math.hypot(pose.position[0] - pose.target[0], pose.position[1] - pose.target[1], pose.position[2] - pose.target[2])
+  return { minDistance: Math.min(2, start / 2), maxDistance: start * 1.5, maxPolarAngle: Math.PI / 2 - 0.05 }
+}
+
 /** Everything the camera rig needs: walkable area, first-person start and the overview pose. */
 export interface Framing {
   width: number

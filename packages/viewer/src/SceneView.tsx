@@ -4,9 +4,10 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
 import type { Group } from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Footprint, SceneDoc } from '@zene/scene-core'
 import { loadModels, type ViewerAssetSource } from './asset-source.ts'
-import { EYE_HEIGHT_M, framingFromDoc, type Framing, type WalkerPose } from './layout.ts'
+import { EYE_HEIGHT_M, framingFromDoc, orbitLimits, type Framing, type WalkerPose } from './layout.ts'
 import { buildSceneGroup } from './scene-graph.ts'
 import { stepWalker, type WalkInput } from './walker.ts'
 
@@ -61,18 +62,43 @@ export function Rig({ framing, mode, reduceMotion }: { framing: Framing; mode: V
   const keys = useRef(new Set<string>())
   const drag = useRef({ active: false, moved: 0, dx: 0, dy: 0, lastX: 0, lastY: 0 })
   const tapStep = useRef(0)
-  const orbit = useRef({ angle: 0, touched: false })
+  const controls = useRef<OrbitControls | null>(null)
 
   useEffect(() => {
     pose.current = framing.start
-    orbit.current = { angle: 0, touched: false }
   }, [framing])
+
+  // Overview: free camera (RF-VIS-03). Drag turns around the scene, wheel or pinch zooms, right drag or
+  // two fingers pan. It turns slowly on its own until the first touch.
+  useEffect(() => {
+    // Taps and drags made in one mode must not move the camera in the other.
+    tapStep.current = 0
+    drag.current = { ...drag.current, dx: 0, dy: 0 }
+    if (mode !== 'overview') return
+    const o = framing.overview
+    camera.position.set(...o.position)
+    const c = new OrbitControls(camera, gl.domElement)
+    c.target.set(...o.target)
+    Object.assign(c, orbitLimits(o))
+    c.enableDamping = true
+    c.dampingFactor = 0.1
+    c.autoRotate = !reduceMotion
+    c.autoRotateSpeed = 0.6
+    c.addEventListener('start', () => {
+      c.autoRotate = false
+    })
+    c.update()
+    controls.current = c
+    return () => {
+      c.dispose()
+      controls.current = null
+    }
+  }, [mode, framing, camera, gl, reduceMotion])
 
   useEffect(() => {
     const el = gl.domElement
     const down = (e: PointerEvent) => {
       drag.current = { active: true, moved: 0, dx: 0, dy: 0, lastX: e.clientX, lastY: e.clientY }
-      orbit.current.touched = true
       el.setPointerCapture?.(e.pointerId)
     }
     const move = (e: PointerEvent) => {
@@ -131,15 +157,7 @@ export function Rig({ framing, mode, reduceMotion }: { framing: Framing; mode: V
       camera.rotation.set(pose.current.pitch, pose.current.yaw, 0, 'YXZ')
       return
     }
-    const o = framing.overview
-    if (!reduceMotion && !orbit.current.touched) orbit.current.angle += dt * 0.15
-    const cx = o.target[0]
-    const cz = o.target[2]
-    const dx = o.position[0] - cx
-    const dz = o.position[2] - cz
-    const a = orbit.current.angle
-    camera.position.set(cx + dx * Math.cos(a) - dz * Math.sin(a), o.position[1], cz + dx * Math.sin(a) + dz * Math.cos(a))
-    camera.lookAt(...o.target)
+    controls.current?.update(dt)
   })
   return null
 }
