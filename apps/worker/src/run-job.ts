@@ -8,7 +8,7 @@ import { footprintsOf, type CatalogEntry } from './catalog.ts'
 import { editScene } from './editor.ts'
 import type { Emit } from './events.ts'
 import type { ModelClient } from './model-client.ts'
-import { runCreateScene, type CreateSceneResult } from './pipeline.ts'
+import { runCreateScene, type CreateSceneResult, type PlannerVersion } from './pipeline.ts'
 import { PLACEHOLDER_CATALOG, withBoxes } from './placeholder.ts'
 import { PlannerError } from './planner.ts'
 import type { GlbUrls, Job, SceneRow, WorkerStore } from './store.ts'
@@ -19,6 +19,8 @@ export class PermanentJobError extends Error {}
 export interface JobDeps {
   store: WorkerStore
   client: ModelClient
+  /** Planner for new scenes. v1 when missing. */
+  planner?: PlannerVersion
 }
 
 async function catalogOf(store: WorkerStore): Promise<CatalogEntry[]> {
@@ -109,7 +111,7 @@ async function createScene(deps: JobDeps, job: Job): Promise<void> {
   await store.setSceneStatus(sceneId, 'running')
   const catalog = await catalogOf(store)
   const emit = emitTo(store, job.id, sceneId)
-  const result = await withCalls(store, sceneId, () => runCreateScene({ prompt: scene.prompt, catalog, client, emit }))
+  const result = await withCalls(store, sceneId, () => runCreateScene({ prompt: scene.prompt, catalog, client, emit, planner: deps.planner }))
   const userMessageId = await store.addMessage(sceneId, 'user', scene.prompt, null)
   await publish(deps, job, scene, catalog, result, userMessageId)
 }

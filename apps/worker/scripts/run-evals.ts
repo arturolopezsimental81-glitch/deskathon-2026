@@ -7,6 +7,7 @@
 //   node --env-file=../../.env.local --experimental-strip-types scripts/run-evals.ts
 //   ... scripts/run-evals.ts --only trap-dense            one case
 //   ... scripts/run-evals.ts --probe "una bodega llena"   agents only, nothing stored, to try prompts
+//   ... scripts/run-evals.ts --planner v2                 the planner with tools (A-3)
 
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@supabase/supabase-js'
@@ -17,6 +18,7 @@ import { runCreateScene } from '../src/pipeline.ts'
 import { EDITOR_PROMPT_VERSION } from '../src/prompts/editor-v1.ts'
 import { FIXER_PROMPT_VERSION } from '../src/prompts/fixer-v1.ts'
 import { PLANNER_PROMPT_VERSION } from '../src/prompts/planner-v1.ts'
+import { PLANNER_V2_PROMPT_VERSION } from '../src/prompts/planner-v2.ts'
 import { runJob } from '../src/run-job.ts'
 import { supabaseStore } from '../src/supabase-store.ts'
 
@@ -48,11 +50,12 @@ const arg = (name: string) => {
   return i >= 0 ? process.argv[i + 1] : undefined
 }
 
+const planner = arg('--planner') === 'v2' ? 'v2' : 'v1'
 const probe = arg('--probe')
 if (probe) {
   const catalog = await store.loadCatalog()
   const started = Date.now()
-  const r = await runCreateScene({ prompt: probe, catalog, client })
+  const r = await runCreateScene({ prompt: probe, catalog, client, planner })
   for (const e of r.events) console.log(`${e.agent}:${e.kind} ${e.message} ${JSON.stringify(e.data)}`)
   console.log(`\nReply: ${r.reply}\n${r.doc.objects.length} objects, grid ${r.doc.grid.w}x${r.doc.grid.d}, issues left ${r.issues.length}`)
   console.log(`Cost ${r.costUsd.toFixed(4)} USD, ${((Date.now() - started) / 1000).toFixed(1)} s`)
@@ -80,7 +83,7 @@ async function runCase(c: EvalCase) {
   const started = Date.now()
   let error: string | null = null
   try {
-    await runJob({ id: jobId, scene_id: sceneId, kind: 'create_scene', attempt: 1, payload: {} }, { store, client })
+    await runJob({ id: jobId, scene_id: sceneId, kind: 'create_scene', attempt: 1, payload: {} }, { store, client, planner })
     await store.finishJob(jobId)
   } catch (e) {
     error = e instanceof Error ? e.message : String(e)
@@ -123,6 +126,8 @@ async function runCase(c: EvalCase) {
     fixes,
     issues_left: issuesLeft,
     invented_ids: invented,
+    planner_tools: events.find((e) => e.agent === 'planner' && e.kind === 'plan')?.data.tools ?? null,
+    model_calls: calls.length,
     seconds,
     reply,
     slug,
@@ -137,14 +142,14 @@ for (const c of cases) {
   const r = await runCase(c)
   results.push(r)
   console.log(`  ${r.passed ? 'PASS' : 'FAIL'} · ${r.objects} objects · ${r.rejects} reject(s), ${r.fixes} fix(es) · ${r.cost_usd} USD · ${r.seconds} s · slug ${r.slug}`)
-  console.log(`  ${r.timeline.join(' → ')}`)
+  console.log(`  ${r.timeline.join(' → ')}${r.planner_tools ? ` · tools ${JSON.stringify(r.planner_tools)}` : ''}`)
   if (r.reply) console.log(`  reply: ${r.reply}`)
   for (const f of r.failures) console.log(`  - ${f}`)
 }
 
 const run = {
   date: new Date().toISOString(),
-  prompts: [PLANNER_PROMPT_VERSION, FIXER_PROMPT_VERSION, EDITOR_PROMPT_VERSION],
+  prompts: [planner === 'v2' ? PLANNER_V2_PROMPT_VERSION : PLANNER_PROMPT_VERSION, FIXER_PROMPT_VERSION, EDITOR_PROMPT_VERSION],
   passed: results.filter((r) => r.passed).length,
   total: results.length,
   cost_usd: Number(results.reduce((s, r) => s + r.cost_usd, 0).toFixed(6)),

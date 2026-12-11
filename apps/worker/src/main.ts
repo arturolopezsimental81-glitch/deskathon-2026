@@ -27,5 +27,9 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
 }
 
 console.log(`Zene worker ${workerId} waiting for jobs`)
-await workLoop({ store, workerId, signal: controller.signal, handle: (job) => runJob(job, { store, client }) })
+// ZENE_PLANNER=v2 turns on the planner with tools (A-3). v1 stays the default: in the evals it keeps
+// the validator's real reject that the video shows.
+const planner = process.env.ZENE_PLANNER === 'v2' ? 'v2' : 'v1'
+console.log(`Planner ${planner}`)
+await workLoop({ store, workerId, signal: controller.signal, handle: (job) => runJob(job, { store, client, planner }) })
 console.log('Zene worker stopped')

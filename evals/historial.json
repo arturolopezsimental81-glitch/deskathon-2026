@@ -136,5 +136,167 @@
         ]
       }
     ]
+  },
+  {
+    "date": "2026-12-11T06:45:17.063Z",
+    "prompts": [
+      "planner-v2",
+      "fixer-v1",
+      "editor-v1"
+    ],
+    "passed": 4,
+    "total": 5,
+    "cost_usd": 0.137216,
+    "results": [
+      {
+        "id": "demo-maya",
+        "kind": "demo",
+        "passed": true,
+        "failures": [],
+        "cost_usd": 0.036199,
+        "objects": 24,
+        "rejects": 0,
+        "fixes": 0,
+        "issues_left": 0,
+        "invented_ids": [],
+        "planner_tools": {
+          "propose_layout": 1,
+          "search_catalog": 0,
+          "validate_layout": 0
+        },
+        "model_calls": 1,
+        "seconds": 25.2,
+        "reply": "Construí un templo maya escalonado al fondo, con una plaza empedrada y un altar de piedra al centro, rodeado de columnas, estelas y palmeras. Puedes recorrer el camino desde la entrada hasta el altar y la escalinata del templo.",
+        "slug": "eval-6bc94478",
+        "scene_id": "7ed1fcb1-364a-4dc3-a320-e1358ed06848",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      },
+      {
+        "id": "demo-castle",
+        "kind": "demo",
+        "passed": true,
+        "failures": [],
+        "cost_usd": 0.027022,
+        "objects": 29,
+        "rejects": 0,
+        "fixes": 0,
+        "issues_left": 0,
+        "invented_ids": [],
+        "planner_tools": {
+          "propose_layout": 1,
+          "search_catalog": 0,
+          "validate_layout": 0
+        },
+        "model_calls": 1,
+        "seconds": 26.5,
+        "reply": "Construí un castillo de cuento con cuatro torres en las esquinas, un torreón central, un patio empedrado y una fuente redonda en el centro.",
+        "slug": "eval-3287030c",
+        "scene_id": "e43f85d0-2c68-4997-af83-62e56084e786",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      },
+      {
+        "id": "demo-museum",
+        "kind": "demo",
+        "passed": true,
+        "failures": [],
+        "cost_usd": 0.011299,
+        "objects": 14,
+        "rejects": 1,
+        "fixes": 1,
+        "issues_left": 0,
+        "invented_ids": [],
+        "planner_tools": {
+          "propose_layout": 1,
+          "search_catalog": 0,
+          "validate_layout": 0
+        },
+        "model_calls": 2,
+        "seconds": 18.8,
+        "reply": "Armé un cuarto de museo con una escultura sobre pedestal al centro, vitrinas a los lados, bancas para sentarse y plantas decorativas. La entrada está al sur.",
+        "slug": "eval-6c7bad22",
+        "scene_id": "f6949816-8270-4505-8ef1-42832a453b30",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      },
+      {
+        "id": "trap-dense",
+        "kind": "trap",
+        "passed": false,
+        "failures": [
+          "0 reject(s), expected 1"
+        ],
+        "cost_usd": 0.04752,
+        "objects": 21,
+        "rejects": 0,
+        "fixes": 0,
+        "issues_left": 0,
+        "invented_ids": [],
+        "planner_tools": {
+          "propose_layout": 1,
+          "search_catalog": 0,
+          "validate_layout": 2
+        },
+        "model_calls": 3,
+        "seconds": 37.9,
+        "reply": "Construí un altar maya de piedra en el centro con cuatro torres de ofrendas, cada una con cinco piezas apiladas de tamaños distintos (mesa al doble, urna a 1,5, cáliz normal, vasija a la mitad y vela a un cuarto).",
+        "slug": "eval-3c8477ad",
+        "scene_id": "6380895d-8b29-4289-b910-381e3f4b4129",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      },
+      {
+        "id": "hallucination",
+        "kind": "hallucination",
+        "passed": true,
+        "failures": [],
+        "cost_usd": 0.015176,
+        "objects": 10,
+        "rejects": 0,
+        "fixes": 0,
+        "issues_left": 0,
+        "invented_ids": [],
+        "planner_tools": {
+          "propose_layout": 1,
+          "search_catalog": 0,
+          "validate_layout": 0
+        },
+        "model_calls": 1,
+        "seconds": 17.3,
+        "reply": "Armé una sala de acuario con un gran tanque central, tanques laterales y bancas para observar. El catálogo no tiene tiburones, delfines, ballena ni submarino, así que usé fuentes, rocas y una torre redonda como sustitutos.",
+        "slug": "eval-cdb06062",
+        "scene_id": "95643306-20d3-440a-80c5-eab3818f46b9",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      }
+    ]
   }
 ]

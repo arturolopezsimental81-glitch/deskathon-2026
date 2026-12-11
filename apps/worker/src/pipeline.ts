@@ -9,6 +9,10 @@ import { noEmit, type AgentEvent, type Emit } from './events.ts'
 import { fixScene } from './fixer.ts'
 import type { LlmCall, ModelClient } from './model-client.ts'
 import { planScene } from './planner.ts'
+import { planSceneWithTools } from './planner-tools.ts'
+
+/** v1 answers with one JSON object; v2 works with tools (A-3). */
+export type PlannerVersion = 'v1' | 'v2'
 import { totalCost } from './pricing.ts'
 
 export interface CreateSceneResult {
@@ -99,16 +103,22 @@ export async function reviewScene(input: {
 
 /** Runs the agents for a new scene. Throws PlannerError if no valid plan comes out. */
 export async function runCreateScene(
-  input: { prompt: string; catalog: readonly CatalogEntry[] } & AgentRunOptions,
+  input: { prompt: string; catalog: readonly CatalogEntry[]; planner?: PlannerVersion } & AgentRunOptions,
 ): Promise<CreateSceneResult> {
   const budget = input.budget ?? new Budget()
   const { events, record } = eventRecorder(input.emit)
-  const plan = await planScene({ prompt: input.prompt, catalog: input.catalog, client: input.client, budget })
+  const planInput = { prompt: input.prompt, catalog: input.catalog, client: input.client, budget }
+  const plan = input.planner === 'v2' ? await planSceneWithTools(planInput) : { ...(await planScene(planInput)), tools: undefined }
   await record({
     agent: 'planner',
     kind: 'plan',
     message: `Planned ${plan.doc.objects.length} object(s)`,
-    data: { title: plan.doc.title, objects: plan.doc.objects.length, grid: plan.doc.grid },
+    data: {
+      title: plan.doc.title,
+      objects: plan.doc.objects.length,
+      grid: plan.doc.grid,
+      ...(plan.tools ? { tools: plan.tools } : {}),
+    },
   })
 
   const review = await reviewScene({ doc: plan.doc, catalog: input.catalog, client: input.client, budget, record })
