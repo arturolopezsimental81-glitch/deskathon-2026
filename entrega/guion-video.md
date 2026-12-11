@@ -21,7 +21,7 @@ Palabras de la voz: unas 220 · Duración estimada: 2:00
 
 - **El rechazo del Revisor tiene que ser real, y ya sale.** En los evals de René (11 dic) el Revisor rechazó y se corrigió en 4 de 5 casos, incluido el templo de la demo (`eval-8fa9ae94`, 45 piezas, 47.7 s). Se graba la toma 3 con una corrida del templo en la que se vea el rechazo; si en la grabada no sale, se repite. Respaldo: el caso `trap-dense` (altar con ofrendas apiladas) se rechazó 2 veces. No se finge.
 - **Toma 6 solo si el panel funciona en Deska.** Si no está, sus 14 segundos pasan a la toma 3 (más recorrido) y a la toma 5.
-- **Toma 4 con AR solo si se probó en Android** (tarea V-0b). Si no, se muestra el recorrido en el celular y se quita «o la ponen sobre la mesa».
+- **La AR en Android ya funciona** (René la probó el 11 dic, ADR-0006). La toma 4 va completa. Grabar con una escena nueva del templo, como `pffxi2w8`: tiene la pirámide de piedra de 4 niveles y abre en `zene.pluver.com/ar/pffxi2w8`.
 - Las cifras de la toma 5 se vuelven a medir el sábado con la corrida que se grabe.
 
 ## Lista de tomas para grabar
