@@ -9,7 +9,7 @@ alumnos nunca han visto.
 **Equipo**: Claudepeteros Inc. (Arturo, René y Miguel) · Deskathon 2026, tema «Agentes para todos»
 
 <!-- PENDIENTE antes de entregar (sáb 11:30): enlace del video, sección de Deska con la carpeta
-real del panel, resultado de los evals y la revisión de secretos antes de hacer público el repo. -->
+real del panel y la revisión de secretos antes de hacer público el repo. -->
 
 ## El problema
 
@@ -30,7 +30,7 @@ Detalle y evidencia en [docs/problema.md](docs/problema.md).
 
 1. Abre https://zene.pluver.com.
 2. Escribe, por ejemplo: `Un templo maya escalonado con su plaza, un altar al frente, estelas y palmeras alrededor`.
-3. En unos 30 segundos ves la escena armada. Mientras tanto, la línea de tiempo muestra lo que hace cada agente.
+3. En menos de un minuto ves la escena armada. Mientras tanto, la línea de tiempo muestra lo que hace cada agente.
 4. Pide un cambio con otra frase, como `Agrega una fuente frente al altar`. Sale una versión nueva y el enlace no cambia.
 5. Comparte el enlace o el QR, ábrelo en el celular y toca **Ver en AR** para ponerlo sobre la mesa.
 
@@ -126,7 +126,7 @@ archivo).
 | Seguridad de datos | 38 pruebas de RLS contra la base real: el público no puede escribir ni leer tablas privadas |
 | Contraste | La prueba de `@zene/ui` mide texto (4.5:1) y bordes y foco (3:1) en los dos temas |
 | Prueba completa en producción | Templo maya listo en 27 s con 59 piezas de Kenney, edición a la versión 2 en 11 s |
-| Evals del agente | _Pendiente_ (tarea A-5 del tablero) |
+| Evals del agente | **5 de 5** en la primera corrida real (11 dic, 0.10 USD en total): los 3 pedidos de la demo (templo, castillo, museo), 1 trampa con piezas apiladas y 1 de alucinación (un acuario, que no está en el catálogo). En los 5, ninguna pieza inventada y ningún problema sin corregir. El Revisor rechazó y se corrigió en 4 de los 5 (la trampa, 2 veces). Cada escena tardó de 13 a 53 s y costó de 1 a 4 centavos de dólar ([`evals/`](evals/), historial en [`evals/historial.json`](evals/historial.json), se corren con `apps/worker/scripts/run-evals.ts`) |
 | Gate completo | [docs/calidad.md](docs/calidad.md) |
 
 ## Limitaciones
