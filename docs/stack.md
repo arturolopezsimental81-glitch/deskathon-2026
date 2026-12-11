@@ -128,8 +128,8 @@ Sin Edge Functions ni pgvector en el MVP.
 | Node 22 | Runtime | Todo el código |
 | pnpm workspaces | `pnpm` | Monorepo con tipos compartidos |
 | TypeScript | `typescript` | Todo el código |
-| ESLint | `eslint`, `typescript-eslint` | `no-restricted-imports` y `no-restricted-globals` en `scene-core`, `viewer` y `host` |
-| Ejecutar TS en desarrollo | `tsx` (I) | Correr api, worker y scripts sin compilar |
+| oxlint | `oxlint` (lo trae el generador oficial de Vite) | `no-restricted-imports`, `no-restricted-globals` y `no-eval` en `scene-core`, `viewer` y `host`, configurados en `.oxlintrc.json` |
+| Ejecutar TS en desarrollo | `node --experimental-strip-types` | Correr api, worker y scripts sin compilar y sin `tsx` |
 | Pruebas del motor | `vitest` (I) | Probar el acomodo y el validador |
 
 ## Fuera del MVP
