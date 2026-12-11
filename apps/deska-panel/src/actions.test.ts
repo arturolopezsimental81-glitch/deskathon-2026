@@ -10,7 +10,8 @@ function check(node: Record<string, unknown>, path: string, depth: number, error
   for (const k of Object.keys(node)) if (!KEYWORDS.has(k)) errors.push(`${path}: keyword ${k}`)
   if (!TYPES.has(node['type'] as string)) errors.push(`${path}: type ${String(node['type'])}`)
   if (typeof node['description'] === 'string' && node['description'].length > 200) errors.push(`${path}: description over 200`)
-  if (node['type'] === 'string' && !node['enum']) {
+  // Deska asks for maxLength on every string, enums included.
+  if (node['type'] === 'string') {
     const max = node['maxLength']
     if (typeof max !== 'number' || max < 1 || max > 4000) errors.push(`${path}: string needs maxLength 1..4000`)
   }

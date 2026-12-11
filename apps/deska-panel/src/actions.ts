@@ -41,7 +41,7 @@ const docFields = {
   prompt: str(LIMITS.prompt, 'What the person asked for'),
   share_url: str(SHARE_URL_MAX, 'Link to walk the scene and see it in AR'),
   grid: obj({ w: int(2, LIMITS.maxCells), d: int(2, LIMITS.maxCells) }, ['w', 'd']),
-  entrance: obj({ x: int(0, LIMITS.maxCells), z: int(0, LIMITS.maxCells), side: { type: 'string', enum: ['n', 's', 'e', 'w'] } }, ['x', 'z', 'side']),
+  entrance: obj({ x: int(0, LIMITS.maxCells), z: int(0, LIMITS.maxCells), side: { type: 'string', enum: ['n', 's', 'e', 'w'], maxLength: 1 } }, ['x', 'z', 'side']),
   walls: arr(wallItem, LIMITS.walls),
   objects: arr(objectItem, LIMITS.objects),
 }
@@ -99,7 +99,7 @@ export const ACTIONS: ActionDef[] = [
     name: 'get_screenshot',
     description: 'Draws a saved scene and answers the picture. view: overview (three-quarter, default), first_person (from the entrance) or top.',
     kind: 'read',
-    input: obj({ scene_id: sceneId, view: { type: 'string', enum: [...VIEWS] } }),
+    input: obj({ scene_id: sceneId, view: { type: 'string', enum: [...VIEWS], maxLength: 12 } }),
     output: obj({ image: { type: 'string', format: 'deska-file', maxLength: 200 }, error: readError }),
   },
   {
