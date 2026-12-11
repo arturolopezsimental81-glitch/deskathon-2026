@@ -215,21 +215,27 @@ Los resultados de escritura solo pueden llevar `ok`, `revision` y un código de 
 - [Deska panel sandbox](https://deska.dev/docs/panel-sandbox)
 - [Deska panel MCP (acciones para agentes)](https://deska.dev/docs/panel-mcp)
 - [Versión en inglés de este documento](https://claude.ai/artifact/CyGuGaz4L2NeURTshrz9SZ)
-## Pendiente de alinear (10 de diciembre)
+## Ajustes del equipo (10 de diciembre, 7:15 p.m.)
 
-Puntos donde este documento y las respuestas de "Preguntas para continuar" no dicen lo mismo.
-Se resuelven en los ADR de M3.
+Estas respuestas mandan sobre lo escrito arriba.
 
-- **Nombre.** El hub de Notion dice "Zen" y el equipo eligió "Zene". Los ids de paquete
-  (`claudepeteros-scenes`, `claudepeteros-live`) y el CLI (`npx claudepeteros create`)
-  pueden quedarse con el nombre del equipo o cambiar a `zene`.
-- **Meshy directo o por fal.ai.** Aquí el worker usa la clave de Meshy (tabla `meshy_tasks`
-  con créditos). La pregunta 14 eligió una cuenta de fal.ai con 5 a 10 USD. La API directa
-  de Meshy pide plan Pro. Además hay una carpeta de assets CC0 bajada en
-  `D:\hackaton-assets\deskathon-2026` para depender menos de Meshy.
-- **Subdominios.** Aquí son dos (`scenes.<domain>` y `api.<domain>`). La pregunta 12 eligió
-  `hackaton.pluver.com`. Opciones: dos registros DNS, o una sola entrada con `/api`.
-- **Memoria del VPS.** El worker con Chromium pide unos 2 GB de RAM. Confirmar que el VPS
-  de EasyPanel los tiene libres.
-- **Monorepo con pnpm.** Los hooks del repo esperan un script `revisar` en el
-  `package.json` de la raíz que corra tipos, lint y pruebas de todos los paquetes.
+- **Nombre: Zene.** Los ids de paquete y el CLI pasan a `zene` (`zene-scenes`,
+  `zene-live`, `npx zene create`).
+- **Sin Meshy ni fal.ai.** La pieza que falta en el catálogo la diseña Claude con
+  figuras básicas (cajas, cilindros, conos, esferas) en JSON validado, y el worker la arma
+  como .glb. La herramienta `request_meshy` pasa a `request_piece`, la tabla `meshy_tasks`
+  pasa a `pieces` (caché por prompt normalizado) y el bucket `meshy-raw` sobra. La única
+  clave externa es la de Anthropic. Los assets CC0 bajados están en
+  `D:\hackaton-assets\deskathon-2026` (Poly Haven ya, Kenney a mano).
+- **Dominios:** web en `zene.pluver.com`, API en `api-zene.pluver.com`. Registros A en
+  Hostinger hacia el VPS (72.62.167.190). Faltan por crear.
+- **VPS revisado** (2 núcleos, 7.8 GB de RAM, 3.7 GB disponibles, sin swap, 69 GB libres
+  en disco, 21 contenedores de Pluver). Zene cabe, con estas reglas para no tumbar lo que
+  ya corre ahí:
+  - Límite de memoria en cada servicio: worker 1.5 GB, api 256 MB, web 64 MB.
+  - El worker toma **un job a la vez**, no dos. Chromium con SwiftShader usa CPU y solo
+    hay 2 núcleos.
+  - Las escenas de la demo se generan antes y quedan en caché.
+  - Zene usa su propio Supabase hospedado. No toca el Supabase de Pluver del VPS.
+- **Monorepo con pnpm.** El `package.json` de la raíz lleva el script `revisar` (tipos,
+  lint y pruebas de todos los paquetes), porque los hooks del repo lo usan.
