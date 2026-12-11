@@ -12,6 +12,7 @@
   "dependencies": {
     "@fastify/cors": "^11.0.0",
     "@fastify/rate-limit": "^10.0.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@zene/scene-core": "workspace:*",
     "fastify": "^5.0.0"
   },

@@ -199,7 +199,7 @@ Tres servicios permanentes y un job que se corre una vez, todos del mismo repo c
 | --- | --- | --- | --- | --- |
 | `web` | `nginx:alpine` sirviendo `apps/web/dist` | `zene.pluver.com` (443) | URL de Supabase y anon key (en el build) | Fallback del SPA a `index.html` |
 | `api` | `node:22-slim` | `api-zene.pluver.com` (443) | Service role key, ajustes de límite de peticiones | Sin estado; CORS permite `zene.pluver.com` |
-| `worker` | `mcr.microsoft.com/playwright` (Node y Chromium) | Nada | Claves de Anthropic, Meshy y service role; `WEB_URL` para `/render` | 1 job a la vez (VPS con menos de 4 GB de RAM); las capturas van a `renderer` |
+| `worker` | `node:22-slim` (sin Chromium) | Nada | Claves de Anthropic, Meshy y service role; `WEB_URL` para `/render` | 1 job a la vez (VPS con menos de 4 GB de RAM); las capturas van a `renderer` |
 | `import-assets` | La misma que `worker` | Nada | Service role key | Se corre una vez a mano: descarga paquetes, normaliza, sube e inserta filas en `assets` |
 
 Chromium corre en su propio servicio `renderer` (la misma imagen de Playwright, sin puerto público) con un endpoint `POST /shot`, porque el VPS tiene menos de 4 GB de RAM. El renderer llega a `/render/:id` por la URL pública de `web`, así que no hace falta configurar una red privada.

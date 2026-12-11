@@ -61,7 +61,7 @@ Ninguna clave va al repo ni al chat: solo a `.env.local` y a las variables de Ea
 | Tecnología | Paquete | Para qué | Costo |
 | --- | --- | --- | --- |
 | Anthropic SDK | `@anthropic-ai/sdk` | Loop propio con Sonnet 5.5 (plan y revisión visual) y Haiku 5.5 (assets y correcciones), salida estructurada y prompt caching | Por uso |
-| Cliente de Postgres | `pg` (I) | Tomar jobs con `FOR UPDATE SKIP LOCKED`, que supabase-js no hace | Gratis |
+| Función `claim_job` en Postgres | `supabase.rpc('claim_job')`, sin paquete extra | Tomar jobs con `FOR UPDATE SKIP LOCKED`, que supabase-js no hace solo; la función vive en `supabase/migrations/` | Gratis |
 | Supabase JS | `@supabase/supabase-js` | Subir .glb y capturas a Storage, escribir `job_events` y `llm_calls` | Gratis |
 | Meshy API | HTTP directo con `fetch` de Node | Crear tareas y consultarlas cada 20 a 30 s | Ver cuentas |
 
@@ -104,7 +104,7 @@ Sin Edge Functions ni pgvector en el MVP.
 | --- | --- | --- |
 | `web` | `nginx:alpine` sirviendo `apps/web/dist` en `zene.pluver.com` | Web estática con fallback del SPA a `index.html` |
 | `api` | `node:22-slim` en `api-zene.pluver.com` | API sin estado |
-| `worker` | `node:22-slim` (I: ya no necesita Chromium porque las capturas van al renderer) | Harness, motor y poller de Meshy; 1 job a la vez |
+| `worker` | `node:22-slim` (`apps/worker/Dockerfile`; sin Chromium porque las capturas van al renderer) | Harness, motor y poller de Meshy; 1 job a la vez |
 | `renderer` | `mcr.microsoft.com/playwright` | Capturas, sin puerto público |
 | `import-assets` | La misma imagen que `worker` | Job que se corre una vez a mano |
 | EasyPanel | Proxy con HTTPS automático | Certificados para los dos dominios (la AR los necesita) |
