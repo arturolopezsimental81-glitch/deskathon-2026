@@ -17,7 +17,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { Logger, NodeIO } from '@gltf-transform/core'
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { centerOnBase, duplicateIds, fixMaterials, measure, rowFor, type AssetRow, type SelectionEntry } from '../src/asset-import.ts'
 
 const LICENSE = 'CC0-1.0'
@@ -59,6 +59,20 @@ const { values: args } = parseArgs({
     'keep-colors': { type: 'boolean', default: false },
   },
 })
+
+const UPLOAD_ATTEMPTS = 3
+const RETRY_DELAY_MS = 1500
+
+/** Uploads to the bucket, retrying a dropped connection (seen once as "fetch failed"). */
+async function uploadWithRetry(db: SupabaseClient, path: string, body: Uint8Array, contentType: string): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    const up = await db.storage.from(BUCKET).upload(path, body, { contentType, upsert: true })
+    if (!up.error) return
+    if (attempt >= UPLOAD_ATTEMPTS) throw new Error(`upload ${path}: ${up.error.message}`)
+    console.error(`upload ${path}: ${up.error.message}, retrying (${attempt}/${UPLOAD_ATTEMPTS})`)
+    await new Promise((r) => setTimeout(r, RETRY_DELAY_MS * attempt))
+  }
+}
 
 async function walk(dir: string): Promise<string[]> {
   const out: string[] = []
@@ -136,12 +150,8 @@ async function main(): Promise<void> {
     const thumbPath = pngFile ? `kenney/${entry.pack}/${entry.file}.png` : null
 
     if (db) {
-      const up = await db.storage.from(BUCKET).upload(glbPath, await io.writeBinary(doc), { contentType: 'model/gltf-binary', upsert: true })
-      if (up.error) throw new Error(`upload ${glbPath}: ${up.error.message}`)
-      if (pngFile && thumbPath) {
-        const upThumb = await db.storage.from(BUCKET).upload(thumbPath, await readFile(pngFile), { contentType: 'image/png', upsert: true })
-        if (upThumb.error) throw new Error(`upload ${thumbPath}: ${upThumb.error.message}`)
-      }
+      await uploadWithRetry(db, glbPath, await io.writeBinary(doc), 'model/gltf-binary')
+      if (pngFile && thumbPath) await uploadWithRetry(db, thumbPath, await readFile(pngFile), 'image/png')
     }
     rows.push(rowFor(entry, measured, { glb: glbPath, thumb: thumbPath }, { license: LICENSE, url: PACK_URLS[entry.pack] ?? null }))
   }
