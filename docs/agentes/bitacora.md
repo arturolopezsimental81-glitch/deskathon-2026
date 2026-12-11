@@ -11,6 +11,7 @@ dentro del producto está en `docs/adr/0002-agentes-en-el-producto.md` y en `eva
 | jue 19:35 | Claude Code (sesión de René) | M-1 transformaciones exactas en `scene-core` (RF-CORE-02) | ✓ 7 pruebas nuevas, `pnpm revisar` en verde | 281d9ce | René |
 | jue 19:50 | Claude Code (sesión de René) | A-1 planeador en `apps/worker` (RF-AG-01, RF-AG-07, RNF-AG-02, RNF-AG-03) | ✓ 8 pruebas con cliente simulado, `pnpm revisar` en verde. Sin corrida real todavía | ver git log | René |
 | jue 19:56 | Claude Code (sesión de René) | A-2 ciclo del validador con Haiku 5.5 en `apps/worker` (RF-AG-03, RF-02) | ✓ 5 pruebas con cliente simulado, `pnpm revisar` en verde. Sin corrida real todavía | ver git log | René |
+| jue 20:02 | Claude Code (sesión de René) | Primera corrida real del planeador y el corrector (`scripts/try-plan.ts`, catálogo de prueba) | ✓ español: 22 objetos, 0 problemas, 0.0142 USD, 7 s. ✓ inglés: 14 objetos, respuesta en inglés, 0.0066 USD, 10.8 s. El validador no rechazó nada en ninguna de las dos | ver git log | René |
 
 ## Resumen (se llena al cerrar)
 
