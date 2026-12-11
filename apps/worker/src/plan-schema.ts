@@ -3,6 +3,21 @@
 
 const point = { type: 'array', items: { type: 'integer' } } as const
 
+/** One scene object. Shared by the planner and the fixer. */
+export const OBJECT_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['asset', 'x', 'y', 'z', 'rot', 'scale'],
+  properties: {
+    asset: { type: 'string' },
+    x: { type: 'integer' },
+    y: { type: 'number' },
+    z: { type: 'integer' },
+    rot: { type: 'integer', enum: [0, 90, 180, 270] },
+    scale: { type: 'number' },
+  },
+} as const
+
 export const PLAN_SCHEMA = {
   type: 'object',
   additionalProperties: false,
@@ -37,19 +52,7 @@ export const PLAN_SCHEMA = {
     },
     objects: {
       type: 'array',
-      items: {
-        type: 'object',
-        additionalProperties: false,
-        required: ['asset', 'x', 'y', 'z', 'rot', 'scale'],
-        properties: {
-          asset: { type: 'string' },
-          x: { type: 'integer' },
-          y: { type: 'number' },
-          z: { type: 'integer' },
-          rot: { type: 'integer', enum: [0, 90, 180, 270] },
-          scale: { type: 'number' },
-        },
-      },
+      items: OBJECT_SCHEMA,
     },
   },
 } as const

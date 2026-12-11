@@ -5,38 +5,12 @@ import type Anthropic from '@anthropic-ai/sdk'
 import { LIMITS, parseSceneDoc, type SceneDoc } from '@zene/scene-core'
 import { catalogSummary, type CatalogEntry } from './catalog.ts'
 import { PLAN_SCHEMA } from './plan-schema.ts'
+import { responseText, toLlmCall, type LlmCall, type ModelClient, type ModelRequest } from './model-client.ts'
 import { PLANNER_PROMPT, PLANNER_PROMPT_VERSION } from './prompts/planner-v1.ts'
 
 export const PLANNER_MODEL = 'claude-sonnet-5-5'
 /** First answer plus two corrections. */
 export const PLANNER_MAX_ATTEMPTS = 3
-
-type Request = Anthropic.Beta.MessageCreateParamsNonStreaming
-export type PlannerResponse = Pick<Anthropic.Beta.BetaMessage, 'stop_reason' | 'content'> & {
-  usage: Pick<
-    Anthropic.Beta.BetaUsage,
-    'input_tokens' | 'output_tokens' | 'cache_read_input_tokens' | 'cache_creation_input_tokens'
-  >
-}
-
-/** The part of the SDK the planner needs. Tests pass a fake; production passes `anthropicClient()`. */
-export interface PlannerClient {
-  create(req: Request): Promise<PlannerResponse>
-}
-
-export function anthropicClient(client: Anthropic): PlannerClient {
-  return { create: (req) => client.beta.messages.create(req) }
-}
-
-/** One model call, kept so the harness can write `llm_calls` and enforce the cost cap (A-4). */
-export interface LlmCall {
-  model: string
-  promptVersion: string
-  inputTokens: number
-  outputTokens: number
-  cacheReadTokens: number
-  cacheWriteTokens: number
-}
 
 export interface PlanResult {
   doc: SceneDoc
@@ -54,7 +28,7 @@ export class PlannerError extends Error {
   }
 }
 
-function buildRequest(catalog: readonly CatalogEntry[], messages: Anthropic.Beta.BetaMessageParam[]): Request {
+function buildRequest(catalog: readonly CatalogEntry[], messages: Anthropic.Beta.BetaMessageParam[]): ModelRequest {
   return {
     model: PLANNER_MODEL,
     max_tokens: 16000,
@@ -92,7 +66,7 @@ function readAnswer(text: string, prompt: string): { doc: SceneDoc; reply: strin
 export async function planScene(input: {
   prompt: string
   catalog: readonly CatalogEntry[]
-  client: PlannerClient
+  client: ModelClient
 }): Promise<PlanResult> {
   const prompt = input.prompt.trim().slice(0, LIMITS.prompt)
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: 'user', content: prompt }]
@@ -101,20 +75,12 @@ export async function planScene(input: {
 
   for (let attempt = 1; attempt <= PLANNER_MAX_ATTEMPTS; attempt++) {
     const res = await input.client.create(buildRequest(input.catalog, messages))
-    calls.push({
-      model: PLANNER_MODEL,
-      promptVersion: PLANNER_PROMPT_VERSION,
-      inputTokens: res.usage.input_tokens,
-      outputTokens: res.usage.output_tokens,
-      cacheReadTokens: res.usage.cache_read_input_tokens ?? 0,
-      cacheWriteTokens: res.usage.cache_creation_input_tokens ?? 0,
-    })
+    calls.push(toLlmCall(PLANNER_MODEL, PLANNER_PROMPT_VERSION, res))
 
     if (res.stop_reason === 'refusal') throw new PlannerError('The model refused the request', calls)
     if (res.stop_reason === 'max_tokens') throw new PlannerError('The plan was cut off by max_tokens', calls)
 
-    const text = res.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('')
-    const answer = readAnswer(text, prompt)
+    const answer = readAnswer(responseText(res), prompt)
     if ('doc' in answer) return { doc: answer.doc, reply: answer.reply, calls }
 
     lastErrors = answer.errors

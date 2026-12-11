@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { CatalogEntry } from './catalog.ts'
 import { catalogSummary } from './catalog.ts'
-import { PLANNER_MODEL, PlannerError, planScene, type PlannerClient, type PlannerResponse } from './planner.ts'
+import type { ModelClient, ModelResponse } from './model-client.ts'
+import { PLANNER_MODEL, PlannerError, planScene } from './planner.ts'
 import { PLANNER_PROMPT } from './prompts/planner-v1.ts'
 
 const catalog: CatalogEntry[] = [
@@ -18,12 +19,12 @@ const goodPlan = {
   objects: [{ asset: 'kenney/altar', x: 3, y: 0, z: 4, rot: 0, scale: 1 }],
 }
 
-type Request = Parameters<PlannerClient['create']>[0]
+type Request = Parameters<ModelClient['create']>[0]
 
 /** Fake client: returns the queued answers in order and records every request. */
-function fakeClient(answers: unknown[], stopReason: PlannerResponse['stop_reason'] = 'end_turn') {
+function fakeClient(answers: unknown[], stopReason: ModelResponse['stop_reason'] = 'end_turn') {
   const requests: Request[] = []
-  const client: PlannerClient = {
+  const client: ModelClient = {
     async create(req) {
       requests.push(structuredClone(req))
       const next = answers.shift()
