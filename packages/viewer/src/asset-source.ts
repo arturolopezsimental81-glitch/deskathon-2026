@@ -3,6 +3,7 @@
 
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { Group } from 'three'
+import { dataImageManager, gltfJsonToGlb } from './embedded-gltf.ts'
 
 /** A binary .glb, or glTF JSON text with embedded buffers (what the Deska package ships). */
 export type ModelData = ArrayBuffer | string
@@ -13,12 +14,24 @@ export interface ViewerAssetSource {
 }
 
 // No Draco, meshopt or KTX2 loaders are set up (RNF-VIS-03): the Deska sandbox forbids WASM.
-const loader = new GLTFLoader()
+// Embedded images go through dataImageManager, never fetch (the Deska sandbox blocks it).
+const loader = new GLTFLoader(dataImageManager())
 
-/** Parses a model from memory. Rejects with the loader's message on bad data. */
+/**
+ * Parses a model from memory, without any fetch: glTF JSON becomes a GLB first. Rejects with the
+ * loader's message on bad data.
+ */
 export function parseModel(data: ModelData): Promise<Group> {
   return new Promise((resolve, reject) => {
-    loader.parse(data, '', (gltf) => resolve(gltf.scene), (err) => reject(err instanceof Error ? err : new Error(String(err))))
+    const fail = (err: unknown) => reject(err instanceof Error ? err : new Error(String(err)))
+    let bytes: ArrayBuffer
+    try {
+      bytes = typeof data === 'string' ? gltfJsonToGlb(data) : data
+    } catch (err) {
+      fail(err)
+      return
+    }
+    loader.parse(bytes, '', (gltf) => resolve(gltf.scene), fail)
   })
 }
 

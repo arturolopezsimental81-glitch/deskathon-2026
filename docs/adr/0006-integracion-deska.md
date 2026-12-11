@@ -92,6 +92,7 @@ Los paquetes de prueba y los pasos están en `panel-pruebas/LEEME.md`. Pruebas d
 | Cubo WebGL, página oculta (`connector`), `sdk: 6` | no hace falta | El panel usa `sdk: 8` |
 | Cubo WebGL, panel visible, `sdk: 8` | ✓ | 2026-12-11: Deska acepta `sdk: 8` (con `agent.summary`). Mismo resultado que `sdk: 6` |
 | Cubo WebGL, página oculta (`connector`), `sdk: 8` | ✓ | 2026-12-11, con "Try an action" y el panel cerrado: `place=connector`, `webgl=true`, `pixel=210,81,213,255`, `frames=0` porque la prueba no anima en la página oculta: dibuja un solo cuadro a mano |
+| Modelos glTF incrustados dentro del panel | ✗ → ✓ | 2026-12-11: en Deska todas las piezas salían como caja. three.js lee los `data:` con `fetch` y el sandbox bloquea todo `fetch`, también los `data:`. El visor ahora convierte el glTF a GLB en memoria y decodifica las imágenes con `createImageBitmap`. Reproducido y corregido en Playwright con `connect-src 'none'` |
 | `<model-viewer>` carga el .glb (escritorio, Chrome sin interfaz, HTTP local) | ✓ | 2026-12-10 23:20: `modelo cargado ✓`, `canActivateAR: false`, lo esperado en escritorio. Comprueba el paquete, no la AR |
 | `<model-viewer>` con .glb en AR, Android sobre HTTPS | ✓ | 2026-12-11: probado por René en su teléfono Android; la caja aparece en AR. Falta anotar modelo, versión de Android y navegador |
 
