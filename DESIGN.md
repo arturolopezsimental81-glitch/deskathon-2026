@@ -5,7 +5,9 @@ acción (jade), madera real solo en barras, Inter, isotipo de tres piedras en eq
 emojis ni jerga 3D. Sobre esa identidad, la interfaz es **premium y minimalista**: mucho aire, la
 escena como protagonista y una sola acción visible por pantalla.
 
-Direcciones elegidas el 10 de diciembre (comparación en el artifact de diseño):
+Maquetas de las 7 pantallas con sus estados, la hoja del sistema y las dudas abiertas: artifact «Zene · diseño» (https://claude.ai/artifact/TQQJ8uqB2JxuCyvGKE8Mea). Revisadas por dos agentes independientes (accesibilidad AA y apego a la identidad) y unificadas en una sola escena, una sola tarjeta de compartir y un solo editor.
+
+Direcciones elegidas el 10 de diciembre:
 - **Inicio y web pública: A «Galería».** La escena se ve antes que cualquier instrucción, así que se
   entiende en 3 segundos y luce en el video.
 - **Editor: A «Conversación».** Pedir un cambio con otra frase en un chat se entiende sin explicación.
@@ -78,6 +80,13 @@ Los pasos nuevos de la línea de tiempo entran con `animate-enter` (4 px y opaci
 - Madera solo en barras y marco del QR. Nunca detrás de párrafos ni del botón primario.
 - Sin degradados morados, sin emojis, sin tarjetas dentro de tarjetas, sin textos de relleno, sin todo centrado.
 - La escena nunca se ilustra con IA de imagen: renders de Zene o, mientras tanto, el cielo de `sky`.
+
+## Decisiones de la revisión
+
+- `!` en `warning` = rechazo del Revisor o aviso. Un fallo es `danger` con «!» de contorno y texto en `ink`.
+- «Dictar» y «Detener» son enlaces. El primario del panel es «Copiar enlace».
+- Sobre madera: foco en `on-wood`, isotipo simple en `logo-3`, y en oscuro un borde fino en `on-wood-muted` para la placa activa y el marco del QR.
+- El visor 3D es un grupo con foco, `aria-roledescription="visor 3D"` y botones de 44 px «Girar», «Acercar» y «Alejar» además del arrastre.
 
 ## Pendientes
 
