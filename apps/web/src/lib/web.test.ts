@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createApi, type SceneEvent } from './api.ts'
+import { createCapturer } from './capture.ts'
 import { parseRoute } from './route.ts'
 import { agentName, progressOf, toTimelineSteps, workState } from './timeline.ts'
 
@@ -58,6 +59,29 @@ describe('web', () => {
       throw new TypeError('failed')
     })
     expect(await down.getEvents('i')).toMatchObject({ ok: false, error: 'network' })
+  })
+
+  it('RF-WRK-02 the editor saves one capture per ready version, and a stale version is not retried', async () => {
+    const saved: number[] = []
+    let answer: 'ok' | 'stale' | 'down' = 'ok'
+    const capture = createCapturer(async (version) => {
+      saved.push(version)
+      if (answer === 'stale') return { ok: false, status: 409, error: 'stale_version', message: '' }
+      if (answer === 'down') return { ok: false, status: 0, error: 'network', message: '' }
+      return { ok: true, value: { screenshot: 'u' } }
+    })
+    const take = () => 'data:image/png;base64,AAAA'
+    expect(await capture(1, take)).toBe('saved')
+    expect(await capture(1, take)).toBe('skipped')
+    answer = 'stale'
+    expect(await capture(2, take)).toBe('stale')
+    expect(await capture(2, take)).toBe('skipped')
+    answer = 'down'
+    expect(await capture(3, take)).toBe('failed')
+    answer = 'ok'
+    expect(await capture(3, take)).toBe('saved')
+    expect(await capture(4, () => null)).toBe('failed')
+    expect(saved).toEqual([1, 2, 3, 3])
   })
 
   it('RF-WRK-02 saving a capture posts the key, the version and the image', async () => {

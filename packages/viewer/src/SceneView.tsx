@@ -13,8 +13,11 @@ import { stepWalker, type WalkInput } from './walker.ts'
 export type ViewMode = 'overview' | 'walk'
 
 export interface SceneViewHandle {
-  /** PNG data URL of the current frame, for the Deska panel and the worker's captures. */
-  screenshot(): string
+  /**
+   * PNG data URL of the current frame, for the Deska panel and the scene's saved capture.
+   * The canvas is transparent; pass a CSS color to fill the background of the image.
+   */
+  screenshot(background?: string): string
 }
 
 export interface SceneViewProps {
@@ -146,9 +149,19 @@ export function ShotHandle({ target }: { target: Ref<SceneViewHandle> | undefine
   useImperativeHandle(
     target,
     () => ({
-      screenshot() {
+      screenshot(background) {
         gl.render(scene, camera)
-        return gl.domElement.toDataURL('image/png')
+        const frame = gl.domElement
+        if (!background) return frame.toDataURL('image/png')
+        const out = document.createElement('canvas')
+        out.width = frame.width
+        out.height = frame.height
+        const ctx = out.getContext('2d')
+        if (!ctx) return frame.toDataURL('image/png')
+        ctx.fillStyle = background
+        ctx.fillRect(0, 0, out.width, out.height)
+        ctx.drawImage(frame, 0, 0)
+        return out.toDataURL('image/png')
       },
     }),
     [gl, scene, camera],

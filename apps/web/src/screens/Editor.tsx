@@ -4,8 +4,10 @@
 
 import { AgentTimeline, Button, EditorLayout, GenerationProgress, Logo, Notice, PromptBox, ShareCard } from '@zene/ui'
 import QRCode from 'qrcode'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import type { SceneViewHandle } from '@zene/viewer'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Api, SceneEvent, SceneVersion } from '../lib/api.ts'
+import { createCapturer } from '../lib/capture.ts'
 import { useDictation } from '../lib/dictation.ts'
 import { recallScene } from '../lib/scene-memory.ts'
 import { progressOf, toTimelineSteps, workState } from '../lib/timeline.ts'
@@ -13,6 +15,8 @@ import { SceneModel } from './SceneModel.tsx'
 
 const POLL_MS = 2000
 const COPIED_MS = 2000
+// Gives the camera rig a few frames to frame the scene before the capture.
+const CAPTURE_DELAY_MS = 800
 
 interface Message {
   id: string
@@ -37,10 +41,28 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
   const [copied, setCopied] = useState(false)
   const [qr, setQr] = useState<string | null>(null)
   const shareRef = useRef<HTMLDivElement>(null)
+  const viewerRef = useRef<SceneViewHandle>(null)
   const dictation = useDictation(setDraft)
 
   const state = workState(events, sinceId)
   const progress = progressOf(events, sinceId)
+
+  // W-2: once a ready version is on screen, save its capture (once per version).
+  const capture = useMemo(() => createCapturer((version, image) => api.saveScreenshot(id, editKey, version, image)), [api, id, editKey])
+  const current = useRef({ state, latest })
+  current.current = { state, latest }
+  const onModelReady = useCallback(
+    (url: string) => {
+      setTimeout(() => {
+        const { state: now, latest: shown } = current.current
+        if (now !== 'ready' || !shown || shown.web_glb !== url || !editKey) return
+        // The stage color of the current theme, so the capture does not float on nothing.
+        const stage = getComputedStyle(document.documentElement).getPropertyValue('--stage').trim() || undefined
+        void capture(shown.version, () => viewerRef.current?.screenshot(stage) ?? null)
+      }, CAPTURE_DELAY_MS)
+    },
+    [capture, editKey],
+  )
 
   const refresh = useCallback(async () => {
     const [ev, ver] = await Promise.all([api.getEvents(id), api.getVersions(id)])
@@ -185,7 +207,7 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
           sendLabel="Pedir cambio"
         />
       }
-      stage={<SceneModel url={latest?.web_glb ?? null} className="size-full" />}
+      stage={<SceneModel url={latest?.web_glb ?? null} className="size-full" viewerRef={viewerRef} onReady={onModelReady} />}
       phoneActions={
         state === 'ready' && memory ? (
           <>
