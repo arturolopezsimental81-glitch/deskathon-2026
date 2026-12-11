@@ -1,6 +1,8 @@
 import { Notice, TopBar } from '@zene/ui'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { LangSwitch } from './components/LangSwitch.tsx'
 import { createApi } from './lib/api.ts'
+import { useLang } from './lib/i18n.ts'
 import { parseRoute, type Route } from './lib/route.ts'
 import { Editor } from './screens/Editor.tsx'
 import { Home } from './screens/Home.tsx'
@@ -13,8 +15,9 @@ const BUILD_ID = import.meta.env.VITE_BUILD_ID as string
 
 const currentRoute = (): Route => parseRoute(window.location.pathname, window.location.search)
 
-// Screens by path. User-facing text stays in Spanish.
+// Screens by path. User-facing text in Spanish or English (RF-UX-12).
 export default function App() {
+  const { t } = useLang()
   const api = useMemo(() => createApi(), [])
   const [route, setRoute] = useState<Route>(currentRoute)
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
@@ -48,19 +51,19 @@ export default function App() {
 
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr_auto]">
-      <TopBar dark={dark} onToggleTheme={toggleTheme} />
+      <TopBar dark={dark} onToggleTheme={toggleTheme} actions={<LangSwitch />} labels={{ theme: t('theme.dark') }} />
       {route.name === 'home' ? (
         <Home api={api} navigate={navigate} />
       ) : (
         <main className="mx-auto grid w-full max-w-xl content-center px-4">
-          <Notice title="Esta página no existe">
+          <Notice title={t('notFound.title')}>
             <a href="/" className="text-link underline">
-              Volver al inicio
+              {t('notFound.back')}
             </a>
           </Notice>
         </main>
       )}
-      <footer className="px-4 pb-6 text-xs text-muted-foreground md:px-8">Huella del código: {BUILD_ID}</footer>
+      <footer className="px-4 pb-6 text-xs text-muted-foreground md:px-8">{t('app.build', { id: BUILD_ID })}</footer>
     </div>
   )
 }

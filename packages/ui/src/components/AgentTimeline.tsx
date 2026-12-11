@@ -57,11 +57,39 @@ function StepIcon({ step }: { step: TimelineStep }) {
 // One ordered list with aria-live="polite": screen readers announce each new step once.
 // A rejection is highlighted (10 % red tint, destructive border, «Rechazo» badge) with the sentence in
 // foreground, and the correction comes right after it.
-export function AgentTimeline({ steps, live = true, className }: { steps: TimelineStep[]; live?: boolean; className?: string }) {
+export interface AgentTimelineLabels {
+  /** Accessible name of the list. */
+  list: string
+  rejected: string
+  corrected: string
+  /** The name shown for each agent; `AgentName` stays the internal key that picks the icon. */
+  agents: Record<AgentName, string>
+}
+
+export const AGENT_TIMELINE_LABELS: AgentTimelineLabels = {
+  list: 'Lo que hicieron los agentes',
+  rejected: 'Rechazo',
+  corrected: 'Corrección',
+  agents: { Planificador: 'Planificador', Buscador: 'Buscador', Constructor: 'Constructor', Revisor: 'Revisor' },
+}
+
+export function AgentTimeline({
+  steps,
+  live = true,
+  labels,
+  className,
+}: {
+  steps: TimelineStep[]
+  live?: boolean
+  /** Texts of the component. Spanish by default (the Deska panel uses it as is). */
+  labels?: Partial<AgentTimelineLabels>
+  className?: string
+}) {
+  const l = { ...AGENT_TIMELINE_LABELS, ...labels, agents: { ...AGENT_TIMELINE_LABELS.agents, ...labels?.agents } }
   return (
     <ol
       aria-live={live ? 'polite' : undefined}
-      aria-label="Lo que hicieron los agentes"
+      aria-label={l.list}
       className={cn('grid gap-2', className)}
     >
       {steps.map((step) => (
@@ -75,9 +103,9 @@ export function AgentTimeline({ steps, live = true, className }: { steps: Timeli
           <StepIcon step={step} />
           <div className="grid min-w-0 gap-0.5">
             <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
-              <span className="text-foreground">{step.agent}</span>
-              {step.kind === 'rejected' ? <Badge tone="destructive">Rechazo</Badge> : null}
-              {step.kind === 'corrected' ? <Badge tone="success">Corrección</Badge> : null}
+              <span className="text-foreground">{l.agents[step.agent]}</span>
+              {step.kind === 'rejected' ? <Badge tone="destructive">{l.rejected}</Badge> : null}
+              {step.kind === 'corrected' ? <Badge tone="success">{l.corrected}</Badge> : null}
               <span className="tabular-nums">{step.time}</span>
             </p>
             <p className={cn('text-sm', step.kind === 'loading' ? 'text-muted-foreground' : 'text-foreground', step.kind === 'done' && 'font-medium')}>

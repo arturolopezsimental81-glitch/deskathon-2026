@@ -43,6 +43,7 @@ Requerimientos de Zen por componente, cada uno con su prioridad para el sábado 
 | RF-UX-08 | Editar arrastrando y soltando. | Después | R3 | A |
 | RF-UX-09 | Restaurar una versión anterior desde la interfaz. | Después | n/a | D |
 | RF-UX-11 | Los tokens del diseñador (colores, tipografía, espaciado, radios) se mapean a las variables de shadcn (`--primary`, `--background`, `--foreground`, `--muted`, `--border`, `--radius`) en `globals.css`, y las fuentes al tema de Tailwind. | MVP | R3 | D |
+| RF-UX-12 | La web sale en español o en inglés según el navegador (si no es ninguno de los dos, en inglés), con un selector ES / EN en la barra superior que cambia el idioma sin recargar y se recuerda. La línea de tiempo, los nombres de los agentes, las fechas y los errores de la API también cambian de idioma. | MVP | R3 | Pedido del equipo (11 de diciembre) |
 | RNF-UX-04 | El diseñador valida la app corriendo, en navegador y en celular, no en pantallas de Figma. | MVP | R3 | D |
 | RF-UX-10 | Botón "Copiar enlace" que copia el enlace para compartir con un toque, sin usar el QR (en la web con `navigator.clipboard`; en el panel con `deska.clipboard.write`). | MVP | R1, R3 | Pedido del equipo, A |
 | RNF-UX-01 | Se entiende sin explicación para alguien que no programa (una docente). | MVP | R3 | E, B |

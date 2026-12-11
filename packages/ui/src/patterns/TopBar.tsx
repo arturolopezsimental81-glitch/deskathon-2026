@@ -10,11 +10,15 @@ export function TopBar({
   dark,
   onToggleTheme,
   actions,
+  labels,
   className,
 }: {
   dark: boolean
   onToggleTheme: () => void
+  /** Goes before the theme toggle, for example the ES / EN switch. */
   actions?: ReactNode
+  /** Texts of the bar. Spanish by default. */
+  labels?: { theme?: string }
   className?: string
 }) {
   return (
@@ -22,7 +26,7 @@ export function TopBar({
       <Logo size={28} />
       <div className="ml-auto flex items-center gap-2">
         {actions}
-        <Button variant="ghost" size="icon" onClick={onToggleTheme} aria-pressed={dark} aria-label="Modo oscuro">
+        <Button variant="ghost" size="icon" onClick={onToggleTheme} aria-pressed={dark} aria-label={labels?.theme ?? 'Modo oscuro'}>
           {dark ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
         </Button>
       </div>

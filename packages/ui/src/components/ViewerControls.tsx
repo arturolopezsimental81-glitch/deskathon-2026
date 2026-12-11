@@ -38,20 +38,31 @@ const COMPACT_HIDDEN: ViewerAction[] = ['floor', 'light']
 // Level 3 component: floating camera bar, bottom center over the stage. Popover background, firm input
 // border, no shadow. 44 px buttons grouped with dividers. These buttons are the accessible alternative to
 // dragging. Only one camera mode is active at a time (orbit or pan); floor and light are toggles.
+export interface ViewerControlsLabels {
+  toolbar: string
+  /** One name per action; missing ones keep the Spanish default. */
+  actions: Partial<Record<ViewerAction, string>>
+}
+
 export function ViewerControls({
   active,
   onAction,
   compact = false,
+  labels,
   className,
 }: {
   active: Partial<Record<ViewerAction, boolean>>
   onAction: (action: ViewerAction) => void
   compact?: boolean
+  /** Texts of the toolbar. Spanish by default. */
+  labels?: Partial<ViewerControlsLabels>
   className?: string
 }) {
-  const groups = GROUPS.map((g) => g.filter((c) => !(compact && COMPACT_HIDDEN.includes(c.action)))).filter((g) => g.length > 0)
+  const groups = GROUPS.map((g) => g.filter((c) => !(compact && COMPACT_HIDDEN.includes(c.action))).map((c) => ({ ...c, label: labels?.actions?.[c.action] ?? c.label }))).filter(
+    (g) => g.length > 0,
+  )
   return (
-    <div role="toolbar" aria-label="Controles de la escena" className={cn('inline-flex items-center rounded-lg border border-input bg-popover p-1', className)}>
+    <div role="toolbar" aria-label={labels?.toolbar ?? 'Controles de la escena'} className={cn('inline-flex items-center rounded-lg border border-input bg-popover p-1', className)}>
       {groups.map((group, gi) => (
         <Fragment key={group[0]?.action}>
           {gi > 0 ? <span aria-hidden="true" className="mx-1 h-6 w-px bg-border" /> : null}

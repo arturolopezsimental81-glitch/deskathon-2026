@@ -9,8 +9,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Api, SceneEvent, SceneVersion } from '../lib/api.ts'
 import { createCapturer } from '../lib/capture.ts'
 import { useDictation } from '../lib/dictation.ts'
+import { apiErrorText, useLang, type ApiError } from '../lib/i18n.ts'
 import { recallScene, rememberScene, type SceneMemory } from '../lib/scene-memory.ts'
 import { progressOf, toTimelineSteps, workState } from '../lib/timeline.ts'
+import { progressLabels, promptLabels, shareLabels, timelineLabels } from '../lib/ui-labels.ts'
+import { LangSwitch } from '../components/LangSwitch.tsx'
 import { SceneModel } from './SceneModel.tsx'
 
 const POLL_MS = 2000
@@ -28,6 +31,7 @@ function Bubble({ text }: { text: string }) {
 }
 
 export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: string }) {
+  const { lang, t } = useLang()
   // The tab that created the scene remembers its slug; any other tab or device asks the API once.
   const [memory, setMemory] = useState<SceneMemory | null>(() => recallScene(id))
   useEffect(() => {
@@ -50,8 +54,8 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
-  const [error, setError] = useState<string | undefined>()
-  const [loadError, setLoadError] = useState<string | undefined>()
+  const [error, setError] = useState<ApiError | undefined>()
+  const [loadError, setLoadError] = useState<ApiError | undefined>()
   const [copied, setCopied] = useState(false)
   const [qr, setQr] = useState<string | null>(null)
   const shareRef = useRef<HTMLDivElement>(null)
@@ -81,7 +85,7 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
   const refresh = useCallback(async () => {
     const [ev, ver] = await Promise.all([api.getEvents(id), api.getVersions(id)])
     if (!ev.ok) {
-      setLoadError(ev.message)
+      setLoadError(ev)
       return
     }
     setLoadError(undefined)
@@ -110,7 +114,7 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
     const r = await api.sendMessage(id, editKey, text)
     setSending(false)
     if (!r.ok) {
-      setError(r.message)
+      setError(r)
       return
     }
     setMessages((m) => [...m, { id: r.value.message_id, text }])
@@ -133,15 +137,16 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
     if (!latest?.export_glb) return
     const a = document.createElement('a')
     a.href = latest.export_glb
-    a.download = `${memory?.slug ?? 'escena'}.glb`
+    a.download = `${memory?.slug ?? t('editor.exportName')}.glb`
     a.click()
   }
 
   if (!editKey) {
     return (
       <main className="mx-auto grid max-w-xl gap-4 px-4 py-16">
-        <Notice tone="destructive" title="Este enlace no sirve para editar">
-          Abre el enlace de edición que recibiste al crear la escena.
+        <LangSwitch className="justify-self-end" />
+        <Notice tone="destructive" title={t('editor.badLink.title')}>
+          {t('editor.badLink.body')}
         </Notice>
       </main>
     )
@@ -149,37 +154,43 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
 
   const working = state === 'working'
   const version = latest?.version ?? 1
-  const steps = toTimelineSteps(events)
+  const steps = toTimelineSteps(events, lang)
 
   return (
     <EditorLayout
       header={
         <div className="flex h-12 items-center gap-3">
-          <a href="/" aria-label="Ir al inicio">
+          <a href="/" aria-label={t('app.home')}>
             <Logo size={24} />
           </a>
-          <span className="ml-auto text-sm text-muted-foreground">{working ? 'Armando tu escena…' : `Versión ${version}`}</span>
+          <span className="ml-auto text-sm text-muted-foreground">{working ? t('editor.working') : t('editor.version', { version })}</span>
+          <LangSwitch />
         </div>
       }
       conversation={
         <div className="grid gap-4 pb-4">
-          <Notice title="Guarda este enlace">Es el único para editar tu escena. El de compartir no deja hacer cambios.</Notice>
+          <Notice title={t('editor.keepLink.title')}>{t('editor.keepLink.body')}</Notice>
           {memory ? <Bubble text={memory.prompt} /> : null}
           {messages.map((m) => (
             <Bubble key={m.id} text={m.text} />
           ))}
-          {loadError ? <Notice tone="destructive" title="No pudimos leer tu escena">{loadError}</Notice> : null}
-          <AgentTimeline steps={steps} />
+          {loadError ? (
+            <Notice tone="destructive" title={t('editor.loadError')}>
+              {apiErrorText(lang, loadError)}
+            </Notice>
+          ) : null}
+          <AgentTimeline steps={steps} labels={timelineLabels(t, lang)} />
           {working ? (
             <GenerationProgress
               step={progress.step}
               percent={progress.percent}
-              rejection={progress.rejected ? 'El Revisor encontró un problema, corrigiendo…' : undefined}
+              rejection={progress.rejected ? t('editor.rejection') : undefined}
+              labels={progressLabels(t)}
             />
           ) : null}
           {state === 'failed' ? (
-            <Notice tone="destructive" title="No pudimos terminar la escena">
-              Intenta de nuevo con otro mensaje o cambia el pedido.
+            <Notice tone="destructive" title={t('editor.failed.title')}>
+              {t('editor.failed.body')}
             </Notice>
           ) : null}
           {state === 'ready' && shareUrl ? (
@@ -192,16 +203,13 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
                 onWalk={memory ? () => window.open(`/s/${memory.slug}`, '_blank', 'noopener') : undefined}
                 onViewAr={memory ? () => window.open(`/ar/${memory.slug}`, '_blank', 'noopener') : undefined}
                 onExport={latest?.export_glb ? exportGlb : undefined}
-                versionNote={version > 1 ? `Versión ${version} lista. El enlace no cambia.` : undefined}
+                versionNote={version > 1 ? t('editor.versionReady', { version }) : undefined}
+                labels={shareLabels(t)}
               />
             </div>
           ) : null}
-          {state === 'ready' && !shareUrl ? (
-            <Notice title="Tu escena está lista">Abre el enlace para compartir que recibiste al crearla.</Notice>
-          ) : null}
-          {state === 'ready' && messages.length === 0 && version === 1 ? (
-            <p className="text-sm text-muted-foreground">Puedes pedir cambios: «agrega árboles alrededor de la plaza».</p>
-          ) : null}
+          {state === 'ready' && !shareUrl ? <Notice title={t('editor.readyNoLink.title')}>{t('editor.readyNoLink.body')}</Notice> : null}
+          {state === 'ready' && messages.length === 0 && version === 1 ? <p className="text-sm text-muted-foreground">{t('editor.hint')}</p> : null}
         </div>
       }
       composer={
@@ -216,10 +224,11 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
           dictating={dictation.dictating}
           sending={sending}
           disabled={working || (state === 'failed' && version === 1)}
-          error={error}
-          label="Pide un cambio"
-          placeholder={working ? 'Esperando a que termine esta versión…' : 'Pide un cambio: «mueve el altar al centro»'}
-          sendLabel="Pedir cambio"
+          error={error ? apiErrorText(lang, error) : undefined}
+          label={t('editor.prompt.label')}
+          placeholder={working ? t('editor.prompt.waiting') : t('editor.prompt.placeholder')}
+          sendLabel={t('editor.prompt.send')}
+          labels={promptLabels(t)}
         />
       }
       stage={<SceneModel url={latest?.web_glb ?? null} className="size-full" viewerRef={viewerRef} onReady={onModelReady} />}
@@ -227,9 +236,9 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
         state === 'ready' && memory ? (
           <>
             <Button variant="secondary" onClick={() => window.location.assign(`/ar/${memory.slug}`)}>
-              Ver en AR
+              {t('editor.viewAr')}
             </Button>
-            <Button onClick={() => shareRef.current?.scrollIntoView({ behavior: 'smooth' })}>Compartir</Button>
+            <Button onClick={() => shareRef.current?.scrollIntoView({ behavior: 'smooth' })}>{t('editor.share')}</Button>
           </>
         ) : null
       }

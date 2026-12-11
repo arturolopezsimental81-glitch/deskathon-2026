@@ -17,7 +17,21 @@ export interface PromptBoxProps {
   placeholder?: string
   sendLabel?: string
   maxLength?: number
+  /** Texts of the dictate button and the sending note. Spanish by default. */
+  labels?: Partial<PromptBoxLabels>
   className?: string
+}
+
+export interface PromptBoxLabels {
+  dictate: string
+  stopDictation: string
+  sending: string
+}
+
+export const PROMPT_BOX_LABELS: PromptBoxLabels = {
+  dictate: 'Dictar',
+  stopDictation: 'Detener el dictado',
+  sending: 'Enviando a los agentes…',
 }
 
 const PROMPT_MAX_LENGTH = 500
@@ -39,9 +53,11 @@ export function PromptBox({
   placeholder = 'Describe un lugar: un templo maya con su plaza, un castillo de cuento…',
   sendLabel = 'Crear escena',
   maxLength = PROMPT_MAX_LENGTH,
+  labels,
   className,
 }: PromptBoxProps) {
   const id = useId()
+  const l = { ...PROMPT_BOX_LABELS, ...labels }
   const errorId = `${id}-error`
   const canSend = !disabled && !sending && value.trim().length >= MIN_LENGTH
   const submit = (e?: FormEvent) => {
@@ -82,12 +98,12 @@ export function PromptBox({
         />
         <div className="flex items-center gap-2 px-2 pb-2">
           {onDictate ? (
-            <Button variant="ghost" size="icon" onClick={onDictate} disabled={disabled || sending} aria-pressed={dictating} aria-label={dictating ? 'Detener el dictado' : 'Dictar'}>
+            <Button variant="ghost" size="icon" onClick={onDictate} disabled={disabled || sending} aria-pressed={dictating} aria-label={dictating ? l.stopDictation : l.dictate}>
               <Mic aria-hidden="true" className={cn(dictating && 'text-primary')} />
             </Button>
           ) : null}
           <span className="ml-auto text-xs text-muted-foreground tabular-nums" aria-live="polite">
-            {sending ? 'Enviando a los agentes…' : value.length >= COUNTER_FROM ? `${value.length} / ${maxLength}` : ''}
+            {sending ? l.sending : value.length >= COUNTER_FROM ? `${value.length} / ${maxLength}` : ''}
           </span>
           <Button type="submit" disabled={!canSend} loading={sending} aria-label={sendLabel}>
             {sending ? null : <ArrowUp aria-hidden="true" />}

@@ -3,14 +3,17 @@
 
 import { Button, Notice } from '@zene/ui'
 import { useEffect, useState } from 'react'
+import { LangSwitch } from '../components/LangSwitch.tsx'
 import type { Api, PublicScene as Scene } from '../lib/api.ts'
+import { apiErrorText, useLang, type ApiError } from '../lib/i18n.ts'
 import { SceneModel } from './SceneModel.tsx'
 
 const HINT_MS = 6000
 
 export function PublicScene({ api, slug }: { api: Api; slug: string }) {
+  const { lang, t } = useLang()
   const [scene, setScene] = useState<Scene | null>(null)
-  const [error, setError] = useState<string | undefined>()
+  const [error, setError] = useState<ApiError | undefined>()
   const [hint, setHint] = useState(true)
 
   useEffect(() => {
@@ -18,7 +21,7 @@ export function PublicScene({ api, slug }: { api: Api; slug: string }) {
     void api.getScene(slug).then((r) => {
       if (cancelled) return
       if (r.ok) setScene(r.value)
-      else setError(r.message)
+      else setError(r)
     })
     const timer = setTimeout(() => setHint(false), HINT_MS)
     return () => {
@@ -30,8 +33,9 @@ export function PublicScene({ api, slug }: { api: Api; slug: string }) {
   if (error) {
     return (
       <main className="mx-auto grid max-w-xl gap-4 px-4 py-16">
-        <Notice tone="destructive" title="No encontramos esta escena">
-          {error}
+        <LangSwitch className="justify-self-end" />
+        <Notice tone="destructive" title={t('scene.notFound')}>
+          {apiErrorText(lang, error)}
         </Notice>
       </main>
     )
@@ -43,15 +47,18 @@ export function PublicScene({ api, slug }: { api: Api; slug: string }) {
   return (
     <main className="grid h-dvh grid-rows-[auto_1fr] gap-3 p-3 md:p-6">
       <div className="flex items-center gap-3">
-        <h1 className="font-display text-2xl font-medium tracking-tight">{scene?.title ?? 'Escena'}</h1>
-        {scene?.status === 'ready' && scene.ar_glb ? (
-          <Button variant="secondary" className="ml-auto" onClick={() => window.location.assign(`/ar/${slug}`)}>
-            Ver en AR
-          </Button>
-        ) : null}
+        <h1 className="font-display text-2xl font-medium tracking-tight">{scene?.title ?? t('scene.untitled')}</h1>
+        <div className="ml-auto flex items-center gap-2">
+          {scene?.status === 'ready' && scene.ar_glb ? (
+            <Button variant="secondary" onClick={() => window.location.assign(`/ar/${slug}`)}>
+              {t('scene.viewAr')}
+            </Button>
+          ) : null}
+          <LangSwitch />
+        </div>
       </div>
       {notReady ? (
-        <Notice title="Se está creando">Vuelve en un minuto.</Notice>
+        <Notice title={t('scene.creating.title')}>{t('scene.creating.body')}</Notice>
       ) : (
         <SceneModel
           url={scene?.web_glb ?? null}
@@ -60,7 +67,7 @@ export function PublicScene({ api, slug }: { api: Api; slug: string }) {
           overlay={
             hint ? (
               <p className="absolute inset-x-0 bottom-4 mx-auto w-fit rounded-md bg-background/85 px-3 py-2 text-sm">
-                {touch ? 'Arrastra para mirar, toca para avanzar' : 'WASD o flechas para caminar, arrastra para mirar'}
+                {touch ? t('scene.hint.touch') : t('scene.hint.keys')}
               </p>
             ) : null
           }

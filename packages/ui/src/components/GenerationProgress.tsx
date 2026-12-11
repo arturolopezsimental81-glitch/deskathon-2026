@@ -3,22 +3,41 @@ import { cn } from '../lib/cn.ts'
 
 export const GENERATION_STEPS = ['Pedido', 'Plan', 'Modelos', 'Revisión', 'Lista'] as const
 
+export interface GenerationLabels {
+  /** The five step names, in the order of GENERATION_STEPS. */
+  steps: readonly string[]
+  /** "Paso 2 de 5 · Plan". */
+  progress: (step: number, total: number, name: string) => string
+  /** Accessible name of the stepper. */
+  list: string
+}
+
+export const GENERATION_LABELS: GenerationLabels = {
+  steps: GENERATION_STEPS,
+  progress: (step, total, name) => `Paso ${step} de ${total} · ${name}`,
+  list: 'Pasos de la generación',
+}
+
 // Level 3 component: says which step it is on, not just the percentage. 6 px bar, radius sm, primary on
 // muted. With a rejection the bar turns destructive and the label says what is being fixed.
 export function GenerationProgress({
   step,
   percent,
   rejection,
+  labels,
   className,
 }: {
   /** 1-based index into GENERATION_STEPS. */
   step: number
   percent: number
   rejection?: string
+  /** Texts of the component. Spanish by default. */
+  labels?: Partial<GenerationLabels>
   className?: string
 }) {
-  const name = GENERATION_STEPS[step - 1] ?? ''
-  const label = rejection ?? `Paso ${step} de ${GENERATION_STEPS.length} · ${name}`
+  const l = { ...GENERATION_LABELS, ...labels }
+  const name = l.steps[step - 1] ?? ''
+  const label = rejection ?? l.progress(step, GENERATION_STEPS.length, name)
   const value = Math.max(0, Math.min(100, Math.round(percent)))
   return (
     <div className={cn('grid gap-2', className)}>
@@ -37,10 +56,12 @@ export function GenerationProgress({
 }
 
 /** Stepper: done is a green square with a check, current has a 2 px green border and spinner, pending is a gray number. */
-export function GenerationStepper({ step, className }: { step: number; className?: string }) {
+export function GenerationStepper({ step, labels, className }: { step: number; labels?: Partial<GenerationLabels>; className?: string }) {
+  const l = { ...GENERATION_LABELS, ...labels }
   return (
-    <ol aria-label="Pasos de la generación" className={cn('flex flex-wrap items-center gap-2', className)}>
-      {GENERATION_STEPS.map((name, i) => {
+    <ol aria-label={l.list} className={cn('flex flex-wrap items-center gap-2', className)}>
+      {GENERATION_STEPS.map((key, i) => {
+        const name = l.steps[i] ?? key
         const n = i + 1
         const state = n < step ? 'done' : n === step ? 'current' : 'pending'
         return (

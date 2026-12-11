@@ -1,16 +1,18 @@
-// Turns job_events into what the person reads (RF-UX-02, RF-AG-05, RF-FE-04).
+// Turns job_events into what the person reads (RF-UX-02, RF-AG-05, RF-FE-04, RF-UX-12).
 // The worker writes five agents; the design system shows four names (René's mapping, 2026-12-11 00:40,
 // confirmed by Miguel): planner -> Planificador, placer -> Buscador, validator -> Constructor,
-// reviewer -> Revisor, and meshy -> Constructor if Meshy comes back.
+// reviewer -> Revisor, and meshy -> Constructor if Meshy comes back. `AgentName` is the internal key
+// (it picks the icon); the name on screen comes from `agentLabels(lang)`.
 // A normal run, live, one row per step:
 //   planner/plan -> placer/plan (step search) -> [reviewer/reject -> validator/fix]xN
 //   -> reviewer/plan (step check) -> validator/plan (step build) -> reviewer/done
 // Neutral steps use kind 'plan' and differ by data.step. `message` is internal (English): never shown.
-// The sentence comes from agent + kind + data.step and the numbers in data, in Spanish. Without data
-// (older API) it falls back to one sentence per kind.
+// The sentence comes from agent + kind + data.step and the numbers in data, in the page's language
+// (keys `timeline.*` in i18n.ts). Without data (older API) it falls back to one sentence per kind.
 
 import type { AgentName, StepKind, TimelineStep } from '@zene/ui'
 import type { SceneEvent } from './api.ts'
+import { translate, type Lang, type MessageKey, type Vars } from './i18n.ts'
 
 const AGENT_NAMES: Record<string, AgentName> = {
   planner: 'Planificador',
@@ -24,6 +26,20 @@ export function agentName(agent: string): AgentName {
   return AGENT_NAMES[agent] ?? 'Planificador'
 }
 
+const AGENT_LABEL_KEYS: Record<AgentName, MessageKey> = {
+  Planificador: 'agent.planner',
+  Buscador: 'agent.finder',
+  Constructor: 'agent.builder',
+  Revisor: 'agent.reviewer',
+}
+
+/** The four agent names on screen, for `AgentTimeline`'s `labels.agents`. */
+export function agentLabels(lang: Lang): Record<AgentName, string> {
+  const out = {} as Record<AgentName, string>
+  for (const [name, key] of Object.entries(AGENT_LABEL_KEYS) as [AgentName, MessageKey][]) out[name] = translate(lang, key)
+  return out
+}
+
 type Data = Record<string, unknown>
 
 const num = (d: Data, key: string): number | null => {
@@ -33,31 +49,30 @@ const num = (d: Data, key: string): number | null => {
   return null
 }
 
-/** "1 objeto", "3 objetos". */
-const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-
-const ISSUE_NAMES: Record<string, string> = {
-  overlap: 'objetos encimados',
-  floating: 'objetos flotando',
-  out_of_bounds: 'objetos fuera del terreno',
-  blocks_entrance: 'la entrada bloqueada',
-  unknown_asset: 'piezas que no están en el catálogo',
+const ISSUE_KEYS: Record<string, MessageKey> = {
+  overlap: 'issue.overlap',
+  floating: 'issue.floating',
+  out_of_bounds: 'issue.out_of_bounds',
+  blocks_entrance: 'issue.blocks_entrance',
+  unknown_asset: 'issue.unknown_asset',
 }
 
 function issueTypes(d: Data): string[] {
   const raw = Array.isArray(d['issues']) ? d['issues'] : Array.isArray(d['types']) ? d['types'] : []
   const types = raw.map((i) => (typeof i === 'string' ? i : typeof i === 'object' && i !== null ? (i as Data)['type'] : null))
-  return [...new Set(types.filter((t): t is string => typeof t === 'string' && t in ISSUE_NAMES))].map((t) => ISSUE_NAMES[t] as string)
+  return [...new Set(types.filter((t): t is string => typeof t === 'string' && t in ISSUE_KEYS))]
 }
 
-const joinEs = (parts: string[]) => (parts.length <= 1 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}`)
+/** "a", "a y b", "a, b y c" (or "and"). */
+const joinList = (parts: string[], and: string) => (parts.length <= 1 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(', ')} ${and} ${parts[parts.length - 1]}`)
 
 const stepOf = (e: SceneEvent): string | null => {
   const s = e.data?.['step']
   return typeof s === 'string' ? s : null
 }
 
-function sentence(e: SceneEvent): { kind: StepKind; text: string } {
+function sentence(e: SceneEvent, lang: Lang): { kind: StepKind; text: string } {
+  const t = (key: MessageKey, vars?: Vars) => translate(lang, key, vars)
   const d: Data = e.data ?? {}
   const objects = num(d, 'objects')
   const missing = num(d, 'missing')
@@ -66,60 +81,59 @@ function sentence(e: SceneEvent): { kind: StepKind; text: string } {
       const step = stepOf(e)
       if (step === 'search') {
         const pieces = num(d, 'assets') ?? objects
-        const base = pieces === null ? 'Busqué las piezas en el catálogo.' : `Busqué ${count(pieces, 'pieza', 'piezas')} en el catálogo.`
-        return { kind: 'normal', text: missing ? `${base} ${count(missing, 'no está y saldrá', 'no están y saldrán')} como caja.` : base }
+        const base = pieces === null ? t('timeline.search.none') : t('timeline.search', { count: pieces })
+        return { kind: 'normal', text: missing ? `${base} ${t('timeline.search.missing', { count: missing })}` : base }
       }
       if (step === 'check') {
         const issues = num(d, 'issues') ?? 0
-        const what = objects === null ? 'Revisé la escena' : `Revisé ${count(objects, 'objeto', 'objetos')}`
-        const stopped = d['stopped'] === 'turns' ? ' Me detuve por el tope de intentos.' : d['stopped'] === 'cost' ? ' Me detuve por el tope de costo.' : ''
-        return { kind: 'normal', text: issues === 0 ? `${what}, sin problemas.${stopped}` : `${what}: ${count(issues, 'problema quedó', 'problemas quedaron')} sin resolver.${stopped}` }
+        const what = objects === null ? t('timeline.check.what.none') : t('timeline.check.what', { count: objects })
+        const stopped = d['stopped'] === 'turns' ? ` ${t('timeline.stopped.turns')}` : d['stopped'] === 'cost' ? ` ${t('timeline.stopped.cost')}` : ''
+        const text = issues === 0 ? t('timeline.check.ok', { what }) : t('timeline.check.left', { what, count: issues })
+        return { kind: 'normal', text: `${text}${stopped}` }
       }
       if (step === 'build') {
-        const base = objects === null ? 'Armé la escena.' : `Armé la escena con ${count(objects, 'objeto', 'objetos')}.`
-        return { kind: 'normal', text: missing ? `${base} ${count(missing, 'salió', 'salieron')} como caja.` : base }
+        const base = objects === null ? t('timeline.build.none') : t('timeline.build', { count: objects })
+        return { kind: 'normal', text: missing ? `${base} ${t('timeline.build.missing', { count: missing })}` : base }
       }
-      if (d['edit'] === true) return { kind: 'normal', text: 'Preparé los cambios que pediste.' }
-      return { kind: 'normal', text: objects === null ? 'Planeé la escena y elegí las piezas.' : `Planeé la escena con ${count(objects, 'objeto', 'objetos')}.` }
+      if (d['edit'] === true) return { kind: 'normal', text: t('timeline.edit') }
+      return { kind: 'normal', text: objects === null ? t('timeline.plan.none') : t('timeline.plan', { count: objects }) }
     }
     case 'reject': {
       const n = num(d, 'issues')
-      const types = issueTypes(d)
-      if (n === null) return { kind: 'rejected', text: 'Encontré un problema en el acomodo y lo mandé a corregir.' }
-      return { kind: 'rejected', text: `Rechacé el acomodo: ${count(n, 'problema', 'problemas')}${types.length ? ` (${joinEs(types)})` : ''}.` }
+      if (n === null) return { kind: 'rejected', text: t('timeline.reject.none') }
+      const names = issueTypes(d).map((type) => t(ISSUE_KEYS[type] as MessageKey))
+      return { kind: 'rejected', text: t('timeline.reject', { count: n, types: names.length ? ` (${joinList(names, t('timeline.and'))})` : '' }) }
     }
     case 'fix': {
       const fixed = num(d, 'fixed')
       const remaining = num(d, 'remaining') ?? 0
-      if (fixed === null) return { kind: 'corrected', text: 'Corregí lo que marcó el Revisor.' }
+      if (fixed === null) return { kind: 'corrected', text: t('timeline.fix.none') }
       // A round can move pieces without lowering the count yet (trap-dense, round 1): say so plainly.
-      if (fixed === 0) {
-        const left = remaining === 0 ? '' : ` ${remaining === 1 ? 'Queda 1 problema' : `Quedan ${remaining} problemas`}.`
-        return { kind: 'corrected', text: `Reacomodé las piezas.${left}` }
-      }
-      const left = remaining === 0 ? '' : ` ${remaining === 1 ? 'Queda 1' : `Quedan ${remaining}`}.`
-      return { kind: 'corrected', text: `Corregí ${count(fixed, 'problema', 'problemas')}.${left}` }
+      if (fixed === 0) return { kind: 'corrected', text: remaining === 0 ? t('timeline.fix.moved') : t('timeline.fix.movedLeft', { count: remaining }) }
+      const left = remaining === 0 ? '' : ` ${t('timeline.fix.left', { count: remaining })}`
+      return { kind: 'corrected', text: `${t('timeline.fix', { count: fixed })}${left}` }
     }
     case 'image':
-      return { kind: 'normal', text: 'Revisé cómo se ve la escena.' }
+      return { kind: 'normal', text: t('timeline.image') }
     case 'done':
-      return { kind: 'done', text: objects === null ? 'Tu escena está lista.' : `Tu escena está lista: ${count(objects, 'objeto', 'objetos')}.` }
+      return { kind: 'done', text: objects === null ? t('timeline.done.none') : t('timeline.done', { count: objects }) }
     case 'error':
-      return { kind: 'rejected', text: 'No pudimos terminar esta versión.' }
+      return { kind: 'rejected', text: t('timeline.error') }
     default:
-      return { kind: 'normal', text: 'Trabajé en la escena.' }
+      return { kind: 'normal', text: t('timeline.other') }
   }
 }
 
-const timeOf = (iso: string) => {
+/** "20:41" in the page's language, 24 h. */
+export function formatTime(iso: string, lang: Lang): string {
   const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false })
+  return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit', hour12: false }).format(d)
 }
 
-export function toTimelineSteps(events: readonly SceneEvent[]): TimelineStep[] {
+export function toTimelineSteps(events: readonly SceneEvent[], lang: Lang = 'es'): TimelineStep[] {
   return events.map((e) => {
-    const s = sentence(e)
-    return { id: String(e.id), agent: agentName(e.agent), time: timeOf(e.ts), message: s.text, kind: s.kind }
+    const s = sentence(e, lang)
+    return { id: String(e.id), agent: agentName(e.agent), time: formatTime(e.ts, lang), message: s.text, kind: s.kind }
   })
 }
 

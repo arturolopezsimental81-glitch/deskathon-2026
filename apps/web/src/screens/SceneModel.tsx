@@ -3,6 +3,7 @@
 import { SceneStage } from '@zene/ui'
 import { ModelView, type SceneViewHandle, type ViewMode } from '@zene/viewer'
 import { useEffect, useState, type ReactNode, type Ref } from 'react'
+import { useLang } from '../lib/i18n.ts'
 
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -18,6 +19,7 @@ export interface SceneModelProps {
 }
 
 export function SceneModel({ url, mode = 'overview', overlay, className, viewerRef, onReady }: SceneModelProps) {
+  const { t } = useLang()
   const [loaded, setLoaded] = useState<{ url: string; data: ArrayBuffer } | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -42,7 +44,7 @@ export function SceneModel({ url, mode = 'overview', overlay, className, viewerR
 
   return (
     <SceneStage className={className} overlay={overlay}>
-      <div role="group" aria-roledescription="visor 3D" aria-label="Escena en 3D" tabIndex={0} className="size-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+      <div role="group" aria-roledescription={t('viewer.role')} aria-label={t('viewer.label')} tabIndex={0} className="size-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
         {loaded ? (
           <ModelView
             ref={viewerRef}
@@ -54,7 +56,7 @@ export function SceneModel({ url, mode = 'overview', overlay, className, viewerR
           />
         ) : null}
       </div>
-      {failed ? <p className="absolute inset-x-0 bottom-4 text-center text-sm text-muted-foreground">No pudimos cargar la escena en 3D.</p> : null}
+      {failed ? <p className="absolute inset-x-0 bottom-4 text-center text-sm text-muted-foreground">{t('viewer.loadError')}</p> : null}
     </SceneStage>
   )
 }

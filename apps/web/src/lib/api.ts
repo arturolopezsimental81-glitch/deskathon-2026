@@ -1,5 +1,8 @@
 // Thin client for api-zene.pluver.com. The web only writes through the API (RNF-FE-02).
-// Error messages come from the API already in Spanish; network failures get a Spanish fallback.
+// Error messages come from the API already in Spanish; network failures get a Spanish fallback. The
+// screens show them through `apiErrorText` (i18n.ts), which translates them by code (RF-UX-12).
+
+import { translate } from './i18n.ts'
 
 export const API_URL = ((import.meta.env.VITE_API_URL as string | undefined) || 'https://api-zene.pluver.com').replace(/\/$/, '')
 
@@ -48,7 +51,7 @@ export interface CreatedScene {
 
 export type ApiResult<T> = { ok: true; value: T } | { ok: false; status: number; error: string; message: string }
 
-const NETWORK_MESSAGE = 'No pudimos conectar con zene. Revisa tu internet e inténtalo de nuevo.'
+const NETWORK_MESSAGE = translate('es', 'error.network')
 
 type Fetch = typeof fetch
 
