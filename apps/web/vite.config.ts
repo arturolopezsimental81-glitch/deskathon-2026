@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { computeBuildId } from '../../scripts/build-id.mjs'
@@ -19,7 +20,7 @@ function versionJson(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), versionJson()],
+  plugins: [react(), tailwindcss(), versionJson()],
   define: {
     'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId),
   },
