@@ -8,6 +8,13 @@ import type { LlmCall } from './model-client.ts'
 import { callCost } from './pricing.ts'
 import type { Job, SceneRow, WorkerStore } from './store.ts'
 
+const SCENES_BUCKET = 'scenes'
+
+/** versionPaths gives `scenes/{id}/v{n}/...`; the first part is the bucket, not a folder inside it. */
+export function objectKey(path: string): string {
+  return path.startsWith(`${SCENES_BUCKET}/`) ? path.slice(SCENES_BUCKET.length + 1) : path
+}
+
 function check<T>(res: { data: T; error: { message: string } | null }, what: string): T {
   if (res.error) throw new Error(`${what}: ${res.error.message}`)
   return res.data
@@ -103,12 +110,13 @@ export function supabaseStore(url: string, serviceRoleKey: string): WorkerStore 
       )
     },
     async uploadScene(path, bytes) {
+      const key = objectKey(path)
       // upsert only replaces a half-uploaded file of this same version from a failed attempt.
       check(
-        await db.storage.from('scenes').upload(path, bytes, { contentType: 'model/gltf-binary', upsert: true }),
+        await db.storage.from(SCENES_BUCKET).upload(key, bytes, { contentType: 'model/gltf-binary', upsert: true }),
         `upload ${path}`,
       )
-      return db.storage.from('scenes').getPublicUrl(path).data.publicUrl
+      return db.storage.from(SCENES_BUCKET).getPublicUrl(key).data.publicUrl
     },
     assets: {
       async load(assetId) {
