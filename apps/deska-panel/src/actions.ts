@@ -124,7 +124,7 @@ export function panelManifest(version: string) {
     author: 'Claudepeteros Inc.',
     permissions: ['agent', 'clipboard-write'],
     sdk: 8,
-    contributes: { panel: { entry: 'index.html', size: { width: 420, height: 520 } } },
+    contributes: { panel: { entry: 'index.html', size: { width: 960, height: 720 } } },
     agent: {
       summary: 'Zene 3D scenes: save a scene made with the zene CLI, check it, picture it and share its link and QR.',
       actions: ACTIONS,
