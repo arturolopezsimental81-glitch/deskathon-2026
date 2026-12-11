@@ -72,6 +72,20 @@ Los handlers se registran antes de `deska.ready()` y responden en menos de 30 s.
 | `sdk: 8` es aceptado para `agent.summary` | Supuesto | Misma prueba del cubo |
 | El paquete de assets cabe en unos 5 MB | Supuesto | Medir al empaquetar el catálogo de Kenney |
 
+## Resultados de las pruebas
+
+Los paquetes de prueba y los pasos están en `panel-pruebas/LEEME.md`. Hasta el 2026-12-10
+20:30 no se ha corrido ninguna: este cuadro se llena con lo que se vea en Deska y en el Android.
+
+| Prueba | Resultado | Detalle |
+|---|---|---|
+| Cubo WebGL, panel visible, `sdk: 6` | sin probar | |
+| Cubo WebGL, página oculta (`connector`), `sdk: 6` | sin probar | |
+| Cubo WebGL, panel visible, `sdk: 8` | sin probar | |
+| Cubo WebGL, página oculta (`connector`), `sdk: 8` | sin probar | |
+| `<model-viewer>` carga el .glb (escritorio, Chrome sin interfaz, HTTP local) | ✓ | 2026-12-10 23:20: `modelo cargado ✓`, `canActivateAR: false`, lo esperado en escritorio. Comprueba el paquete, no la AR |
+| `<model-viewer>` con .glb en AR, Android sobre HTTPS | sin probar | Falta una URL con HTTPS y un Android |
+
 ## Pendientes
 
 - Prueba del cubo con WebGL y anotar el resultado aquí.

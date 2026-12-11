@@ -45,7 +45,7 @@ Paquetes: `packages/scene-core` (contrato `SceneDoc`, validador, transformacione
 parche, seguro para el panel de Deska), `packages/scene-assembler` (los tres .glb con
 glTF-Transform), `apps/api` (Fastify), `apps/web` (Vite y React) y `apps/worker` (agentes:
 planeador, corrector, edición y `runCreateScene`, más el ciclo de jobs
-`runJob` con su `Dockerfile`). Faltan `renderer`, `cli`, `deska-panel`, `viewer` y `host`. Cada app tiene
+`runJob` con su `Dockerfile`). Faltan `renderer`, `cli`, `deska-panel` y `host`. Cada app tiene
 su `Dockerfile` con la raíz del repo como contexto de build.
 
 ## Dónde está cada cosa
