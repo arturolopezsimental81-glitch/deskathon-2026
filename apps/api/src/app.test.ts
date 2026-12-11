@@ -82,6 +82,17 @@ describe('Zene API', () => {
     expect((await app.inject({ method: 'GET', url: '/scenes/not-a-uuid/events' })).statusCode).toBe(400)
   })
 
+  it('RF-API-02 GET /scenes/:id/public gives the editor the share slug in any tab, never the key', async () => {
+    const store = memoryStore()
+    const { app, body, key } = await created(store)
+    const r = await app.inject({ method: 'GET', url: `/scenes/${body.id}/public` })
+    expect(r.json()).toMatchObject({ ok: true, scene: { id: body.id, slug: body.slug } })
+    expect(r.body).not.toContain(key)
+    expect(r.body).not.toContain(hashKey(key))
+    expect((await app.inject({ method: 'GET', url: '/scenes/00000000-0000-4000-8000-000000000000/public' })).statusCode).toBe(404)
+    expect((await app.inject({ method: 'GET', url: '/scenes/not-a-uuid/public' })).statusCode).toBe(400)
+  })
+
   it('RF-API-02 GET /scenes/:id/events returns each event data, so the web can tell the steps apart', async () => {
     const store = memoryStore()
     const { app, body } = await created(store)

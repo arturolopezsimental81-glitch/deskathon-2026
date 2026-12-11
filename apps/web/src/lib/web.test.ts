@@ -118,6 +118,16 @@ describe('web', () => {
     expect(await down.getEvents('i')).toMatchObject({ ok: false, error: 'network' })
   })
 
+  it('RF-API-02 an editor in another tab finds the share slug by the scene id', async () => {
+    const urls: string[] = []
+    const api = createApi(async (url) => {
+      urls.push(String(url))
+      return new Response(JSON.stringify({ ok: true, scene: { id: 'i-1', slug: 'abcd1234', prompt: 'un museo' } }), { status: 200 })
+    })
+    expect(await api.getSceneById('i-1')).toMatchObject({ ok: true, value: { slug: 'abcd1234', prompt: 'un museo' } })
+    expect(urls[0]?.endsWith('/scenes/i-1/public')).toBe(true)
+  })
+
   it('RF-WRK-02 the editor saves one capture per ready version, and a stale version is not retried', async () => {
     const saved: number[] = []
     let answer: 'ok' | 'stale' | 'down' = 'ok'

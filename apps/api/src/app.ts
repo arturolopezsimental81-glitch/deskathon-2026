@@ -97,6 +97,15 @@ export async function createApp(config: Config, store: ApiStore | null): Promise
 
   const byId = { schema: { params: { type: 'object', properties: { id: { type: 'string', pattern: UUID } } } } }
 
+  // RF-API-02: the public view by id, so an editor opened in another tab or device finds its share
+  // link. Same fields as by slug, never the edit key (anon can already read id and slug in `scenes`).
+  app.get<{ Params: { id: string } }>('/scenes/:id/public', byId, async (req, reply) => {
+    if (!store) return unavailable(reply)
+    const scene = await store.getSceneById(req.params.id)
+    if (!scene) return fail(reply, 404, 'not_found', 'Esta escena no existe.')
+    return { ok: true, scene }
+  })
+
   // RF-API-02: the agents' timeline (the web also follows it live through Realtime).
   app.get<{ Params: { id: string } }>('/scenes/:id/events', byId, async (req, reply) => {
     if (!store) return unavailable(reply)

@@ -89,6 +89,11 @@ export function createApi(fetchFn: Fetch = (...args) => fetch(...args)) {
       const r = await call<{ scene: PublicScene }>(fetchFn, `/scenes/${encodeURIComponent(slug)}`)
       return r.ok ? { ok: true, value: r.value.scene } : r
     },
+    /** RF-API-02: the same public view by id, for an editor opened in a tab that did not create the scene */
+    getSceneById: async (id: string): Promise<ApiResult<PublicScene>> => {
+      const r = await call<{ scene: PublicScene }>(fetchFn, `/scenes/${encodeURIComponent(id)}/public`)
+      return r.ok ? { ok: true, value: r.value.scene } : r
+    },
     /** RF-API-02 */
     getEvents: async (id: string): Promise<ApiResult<SceneEvent[]>> => {
       const r = await call<{ events: SceneEvent[] }>(fetchFn, `/scenes/${encodeURIComponent(id)}/events`)

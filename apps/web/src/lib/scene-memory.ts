@@ -1,6 +1,5 @@
 // What the editor knows about a scene that GET /scenes/:id/* does not return: its public slug and the
-// first request. Kept per tab in sessionStorage. Without it the editor still works, but cannot show the
-// share link (the API has no "scene by id" route yet).
+// first request. Kept per tab in sessionStorage. Without it the editor asks GET /scenes/:id/public once.
 
 export interface SceneMemory {
   slug: string

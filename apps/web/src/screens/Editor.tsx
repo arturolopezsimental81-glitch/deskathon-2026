@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Api, SceneEvent, SceneVersion } from '../lib/api.ts'
 import { createCapturer } from '../lib/capture.ts'
 import { useDictation } from '../lib/dictation.ts'
-import { recallScene } from '../lib/scene-memory.ts'
+import { recallScene, rememberScene, type SceneMemory } from '../lib/scene-memory.ts'
 import { progressOf, toTimelineSteps, workState } from '../lib/timeline.ts'
 import { SceneModel } from './SceneModel.tsx'
 
@@ -28,7 +28,21 @@ function Bubble({ text }: { text: string }) {
 }
 
 export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: string }) {
-  const memory = recallScene(id)
+  // The tab that created the scene remembers its slug; any other tab or device asks the API once.
+  const [memory, setMemory] = useState<SceneMemory | null>(() => recallScene(id))
+  useEffect(() => {
+    if (memory) return
+    let cancelled = false
+    void api.getSceneById(id).then((r) => {
+      if (cancelled || !r.ok) return
+      const found = { slug: r.value.slug, prompt: r.value.prompt }
+      rememberScene(id, found)
+      setMemory(found)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [api, id, memory])
   const shareUrl = memory ? `${window.location.origin}/s/${memory.slug}` : null
   const [events, setEvents] = useState<SceneEvent[]>([])
   const [latest, setLatest] = useState<SceneVersion | null>(null)
