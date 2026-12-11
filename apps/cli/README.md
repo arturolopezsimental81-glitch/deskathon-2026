@@ -8,14 +8,14 @@ Necesita Node 22 o más nuevo.
 
 ## En Deska, en tres pasos
 
-```bash
-npx zene panel    # copia el panel a ./zene-panel
-npx zene skill    # enseña a tu agente a usar Zene (~/.claude/skills/zene)
-```
-
-1. En Deska: Marketplace › Yours › My panels › Create a panel › Load a folder, y elige `zene-panel`.
-2. Pídele a tu agente: «Crea con Zene un templo maya con su plaza y un altar».
-3. El agente crea la escena, la muestra en el panel y te da el enlace y el QR.
+1. En Deska, instala el panel **Zene · Mis escenas** desde Discover
+   ([deska.dev/panels](https://deska.dev/panels)).
+2. Enséñale a tu agente a usar Zene:
+   ```bash
+   npx zene skill    # instala la skill en ~/.claude/skills/zene
+   ```
+3. Pídele a tu agente: «Crea con Zene un templo maya con su plaza y un altar». El agente crea la
+   escena, la muestra en el panel y te da el enlace y el QR.
 
 ## Desde la terminal
 
@@ -31,7 +31,6 @@ El enlace secreto para editar se guarda en `~/.config/zene/keys.json`, solo en t
 |---|---|
 | `zene create "<lugar>"` | Crea la escena y espera a que esté lista |
 | `zene edit <id> "<cambio>"` | Pide un cambio a una escena que creaste |
-| `zene panel [carpeta]` | Copia el panel de Deska |
 | `zene skill [carpeta] [--print]` | Instala o imprime la skill para agentes |
 
 Proyecto del equipo Claudepeteros Inc. para el Deskathon 2026.

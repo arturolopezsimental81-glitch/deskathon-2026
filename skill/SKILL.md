@@ -42,5 +42,5 @@ change with `zene edit`; never edit coordinates by hand.
 - `create_scene` answers `invalid`: pass the CLI JSON unchanged, with no extra fields.
 - The CLI exits with an error: tell the person its message. If it says the agents could not finish,
   suggest describing the place with other words.
-- The panel is missing: the person runs `npx -y zene panel` and loads the `zene-panel` folder in
-  Deska (Marketplace › Yours › My panels › Create a panel › Load a folder).
+- The panel is missing: the person installs "Zene · Mis escenas" from Deska's Discover
+  (deska.dev/panels) and turns on its permissions.

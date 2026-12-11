@@ -72,6 +72,16 @@ Los handlers se registran antes de `deska.ready()` y responden en menos de 30 s.
 | `sdk: 8` es aceptado para `agent.summary` | Supuesto | Misma prueba del cubo |
 | El paquete de assets cabe en unos 5 MB | Supuesto | Medir al empaquetar el catálogo de Kenney |
 
+## Distribución (2026-12-11)
+
+- **Panel A**: se publica en el Marketplace de Deska (Submit… desde Build a panel), con sus assets
+  dentro del paquete. Es lo que cuenta como community panel. Los paneles con `agent` siempre pasan
+  revisión y la documentación no dice cuánto tarda: hay que enviarlo pronto. El primer envío reclama
+  `zene-scenes` para la cuenta que lo envía, y cada cambio necesita una `version` mayor.
+- **npm**: el paquete `zene` lleva solo el CLI y la skill (`npx zene create`, `edit`, `skill`). No
+  lleva el panel.
+- Para probar antes de la aprobación: Load a folder con `apps/deska-panel/dist`.
+
 ## Resultados de las pruebas
 
 Los paquetes de prueba y los pasos están en `panel-pruebas/LEEME.md`. Pruebas del cubo corridas el 2026-12-11 en Deska 2.10.0 (Linux, Intel UHD 620). **Regla para `get_screenshot`**: la captura se dibuja a mano (`renderer.render` y luego `toBlob` en la misma llamada), sin depender del frame loop de R3F. Así funciona igual en la página oculta, donde no se probó si `requestAnimationFrame` avanza.

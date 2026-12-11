@@ -1,7 +1,6 @@
 // `zene`: make 3D scenes from the terminal and bring them into Deska.
 //   zene create "<place>" [--json]         asks Zene's agents for a scene and waits for it
 //   zene edit <id | edit link> "<change>"  asks for a change to a scene you made
-//   zene panel [folder]                    copies the Deska panel, ready for "Load a folder"
 //   zene skill [folder] [--print]          installs the skill that teaches agents to use all this
 // With --json, stdout is only the input of the panel's create_scene / edit_scene actions.
 
@@ -10,7 +9,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ApiError, createClient, type Client, type PublicScene, type SceneEvent } from './api.ts'
-import { defaultSkillDir, installPanel, installSkill, keysPath, parseEditUrl, readKeys, saveKey } from './files.ts'
+import { defaultSkillDir, installSkill, keysPath, parseEditUrl, readKeys, saveKey } from './files.ts'
 import { toPanelInput } from './panel-input.ts'
 
 declare const ZENE_VERSION: string
@@ -20,7 +19,6 @@ const HELP = `zene · escenas 3D para el salón de clases
 Uso:
   zene create "<lugar>" [--json]            Crea una escena y espera a que esté lista
   zene edit <id o enlace> "<cambio>" [--json] Pide un cambio a una escena que creaste
-  zene panel [carpeta]                      Copia el panel de Deska (por defecto ./zene-panel)
   zene skill [carpeta] [--print]            Instala la skill para agentes (~/.claude/skills/zene)
 
 Opciones:
@@ -35,7 +33,8 @@ Variables: ZENE_API_URL (https://api-zene.pluver.com) y ZENE_WEB_URL (https://ze
 const DEFAULT_WEB_URL = 'https://zene.pluver.com'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-// In the published package: dist/zene.mjs, panel/ and skill/SKILL.md side by side.
+// In the published package: dist/zene.mjs and skill/SKILL.md side by side. The Deska panel is not
+// here: it is published in Deska's Marketplace as "Zene · Mis escenas" (ADR-0006).
 const packageRoot = path.resolve(here, '..')
 
 const AGENT_NAMES: Record<string, string> = {
@@ -124,12 +123,6 @@ export async function main(argv: string[]): Promise<number> {
         const text = words.join(' ').trim()
         if (!target || !text) return (process.stderr.write('Uso: zene edit <id o enlace de edición> "<cambio>"\n'), 2)
         await edit(client, target, text, opts)
-        return 0
-      }
-      case 'panel': {
-        const dest = path.resolve(rest[0] ?? 'zene-panel')
-        await installPanel(path.join(packageRoot, 'panel'), dest)
-        process.stdout.write(`Panel listo en ${dest}\nEn Deska: Marketplace › Yours › My panels › Create a panel › Load a folder, y elige esa carpeta.\n`)
         return 0
       }
       case 'skill': {

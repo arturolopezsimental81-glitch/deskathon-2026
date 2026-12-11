@@ -1,8 +1,8 @@
-import { mkdtemp, mkdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { installPanel, installSkill, keysPath, parseEditUrl, readKeys, saveKey } from './files.ts'
+import { installSkill, keysPath, parseEditUrl, readKeys, saveKey } from './files.ts'
 import { toPanelInput } from './panel-input.ts'
 
 const temp = () => mkdtemp(path.join(tmpdir(), 'zene-cli-'))
@@ -21,20 +21,6 @@ describe('zene CLI files', () => {
     expect(parseEditUrl('https://zene.pluver.com/c/3f1c-uuid?key=abc')).toEqual({ id: '3f1c-uuid', key: 'abc' })
     expect(parseEditUrl('https://zene.pluver.com/s/templo')).toBeNull()
     expect(parseEditUrl('3f1c-uuid')).toBeNull()
-  })
-
-  it('RF-05 installs the panel, updates an older copy and never overwrites another folder', async () => {
-    const dir = await temp()
-    const source = path.join(dir, 'panel')
-    await mkdir(source)
-    await writeFile(path.join(source, 'panel.json'), '{"id":"zene-scenes"}')
-    const dest = path.join(dir, 'zene-panel')
-    await installPanel(source, dest)
-    await installPanel(source, dest)
-    expect(await readFile(path.join(dest, 'panel.json'), 'utf8')).toContain('zene-scenes')
-    const other = path.join(dir, 'other')
-    await mkdir(other)
-    await expect(installPanel(source, other)).rejects.toThrow(/no es un panel de Zene/)
   })
 
   it('RF-05 installs the skill as SKILL.md', async () => {

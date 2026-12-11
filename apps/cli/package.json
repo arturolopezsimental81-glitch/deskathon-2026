@@ -1,14 +1,13 @@
 {
   "name": "zene",
   "version": "0.1.0",
-  "description": "Escenas 3D para el salón de clases: créalas desde la terminal y míralas en Deska, el celular y AR.",
+  "description": "Escenas 3D para el salón de clases: créalas desde la terminal o con tu agente en Deska, y recórrelas en el celular y en AR.",
   "type": "module",
   "bin": {
     "zene": "dist/zene.mjs"
   },
   "files": [
     "dist",
-    "panel",
     "skill"
   ],
   "engines": {

@@ -1,6 +1,6 @@
-// Local files the CLI touches: the edit keys it keeps, and the panel and skill it installs.
+// Local files the CLI touches: the edit keys it keeps and the skill it installs.
 
-import { chmod, cp, mkdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { chmod, cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
 
@@ -38,20 +38,6 @@ export function parseEditUrl(value: string): { id: string; key: string } | null 
   } catch {
     return null
   }
-}
-
-const exists = (p: string) => stat(p).then(() => true, () => false)
-
-/**
- * Copies the built panel to `dest` for Deska's "Load a folder". Overwrites an older copy of the panel,
- * never a folder that holds something else.
- */
-export async function installPanel(source: string, dest: string): Promise<void> {
-  if (!(await exists(path.join(source, 'panel.json')))) throw new Error(`El paquete no trae el panel (${source}).`)
-  if ((await exists(dest)) && !(await exists(path.join(dest, 'panel.json')))) {
-    throw new Error(`${dest} ya existe y no es un panel de Zene. Elige otra carpeta: zene panel <carpeta>.`)
-  }
-  await cp(source, dest, { recursive: true, force: true })
 }
 
 export async function installSkill(source: string, destDir: string): Promise<string> {
