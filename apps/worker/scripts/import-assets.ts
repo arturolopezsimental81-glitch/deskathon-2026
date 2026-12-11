@@ -10,6 +10,7 @@
 //   Import (needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY):
 //     node --env-file=../../.env.local --experimental-strip-types scripts/import-assets.ts --packs D:/kenney --selection catalog/selection.json
 // `--keep-colors` skips the palette below and leaves Kenney's original colors.
+// `--only <regex>` re-imports just the files whose name matches, for example `--only ^cliff_`.
 //
 // `--packs` is a folder with one unzipped pack per subfolder, named like `castle-kit`.
 
@@ -18,7 +19,7 @@ import { basename, extname, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { Logger, NodeIO } from '@gltf-transform/core'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { centerOnBase, duplicateIds, fixMaterials, measure, rowFor, type AssetRow, type SelectionEntry } from '../src/asset-import.ts'
+import { centerOnBase, duplicateIds, fixMaterials, measure, paletteFor, rowFor, type AssetRow, type PaletteRule, type SelectionEntry } from '../src/asset-import.ts'
 
 const LICENSE = 'CC0-1.0'
 const BUCKET = 'assets'
@@ -49,6 +50,12 @@ const PACK_SCALE: Record<string, number> = {
 const PALETTE: Record<string, Record<string, string>> = {
   'nature-kit': { stone: '#d9c9a3', stoneDark: '#a8956f', grass: '#4f9a3c', leafsGreen: '#3f8f3a' },
 }
+/**
+ * nature-kit's stone blocks and steps carry a grass top: a pyramid built from them read as a
+ * green hill (seen in scene 7im9tgi2, 11 Dec). Their top becomes a lighter sand, so the steps
+ * still read in the light.
+ */
+const PALETTE_RULES: PaletteRule[] = [{ pack: 'nature-kit', file: /^cliff_.*_stone$/, palette: { grass: '#e6dabb' } }]
 
 const { values: args } = parseArgs({
   options: {
@@ -57,6 +64,7 @@ const { values: args } = parseArgs({
     list: { type: 'boolean', default: false },
     'dry-run': { type: 'boolean', default: false },
     'keep-colors': { type: 'boolean', default: false },
+    only: { type: 'string' },
   },
 })
 
@@ -117,7 +125,10 @@ async function main(): Promise<void> {
   if (args.list) return listPacks(args.packs)
   if (!args.selection) throw new Error('Missing --selection <file.json>')
 
-  const selection = JSON.parse(await readFile(args.selection, 'utf8')) as SelectionEntry[]
+  const all = JSON.parse(await readFile(args.selection, 'utf8')) as SelectionEntry[]
+  // --only <regex> re-imports just the matching files (upsert keeps the rest as they are).
+  const only = args.only ? new RegExp(args.only) : null
+  const selection = only ? all.filter((e) => only.test(e.file)) : all
   const dup = duplicateIds(selection)
   if (dup.length > 0) throw new Error(`Two files share these ids, give one of them an "id": ${dup.join(', ')}`)
 
@@ -143,7 +154,7 @@ async function main(): Promise<void> {
     }
     const doc = await io.read(glbFile)
     centerOnBase(doc, PACK_SCALE[entry.pack] ?? 1)
-    fixMaterials(doc, args['keep-colors'] ? {} : (PALETTE[entry.pack] ?? {}))
+    fixMaterials(doc, args['keep-colors'] ? {} : paletteFor(entry.pack, entry.file, PALETTE, PALETTE_RULES))
     const measured = measure(doc)
     const glbPath = `kenney/${entry.pack}/${entry.file}.glb`
     const pngFile = files.png.get(entry.file)

@@ -95,6 +95,23 @@ export function fixMaterials(doc: Document, palette: Readonly<Record<string, str
   }
 }
 
+export interface PaletteRule {
+  pack: string
+  /** Matched against the file name without extension. */
+  file: RegExp
+  palette: Readonly<Record<string, string>>
+}
+
+/** The pack palette, with the rules that match this file applied on top, in order. */
+export function paletteFor(
+  pack: string,
+  file: string,
+  base: Readonly<Record<string, Readonly<Record<string, string>>>>,
+  rules: readonly PaletteRule[],
+): Record<string, string> {
+  return rules.filter((r) => r.pack === pack && r.file.test(file)).reduce((acc, r) => ({ ...acc, ...r.palette }), { ...base[pack] })
+}
+
 /** Cells a side covers: 0.98 m is one cell, 1.2 m is two. */
 export function cellsFor(sizeM: number): number {
   return Math.max(1, Math.ceil((sizeM - CELL_SLACK_M) / CELL_SIZE_M))

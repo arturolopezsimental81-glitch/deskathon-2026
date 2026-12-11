@@ -1,7 +1,7 @@
 import { Document, getBounds } from '@gltf-transform/core'
 import { addBox } from '@zene/scene-assembler'
 import { describe, expect, it } from 'vitest'
-import { cellsFor, centerOnBase, duplicateIds, fixMaterials, idFor, linearColor, measure, rowFor } from './asset-import.ts'
+import { cellsFor, centerOnBase, duplicateIds, fixMaterials, idFor, linearColor, measure, paletteFor, rowFor } from './asset-import.ts'
 
 const GREY: [number, number, number, number] = [0.5, 0.5, 0.5, 1]
 
@@ -74,6 +74,16 @@ describe('fixMaterials', () => {
     expect(linearColor('#000000')).toEqual([0, 0, 0, 1])
     expect(linearColor('#808080')[0]).toBeCloseTo(0.216, 3)
     expect(() => linearColor('red')).toThrow('#rrggbb')
+  })
+})
+
+describe('paletteFor', () => {
+  it('applies the file rules on top of the pack palette', () => {
+    const base = { 'nature-kit': { stone: '#d9c9a3', grass: '#4f9a3c' } }
+    const rules = [{ pack: 'nature-kit', file: /^cliff_.*_stone$/, palette: { grass: '#e3d6b5' } }]
+    expect(paletteFor('nature-kit', 'cliff_block_stone', base, rules)).toEqual({ stone: '#d9c9a3', grass: '#e3d6b5' })
+    expect(paletteFor('nature-kit', 'plant_bush', base, rules)).toEqual({ stone: '#d9c9a3', grass: '#4f9a3c' })
+    expect(paletteFor('castle-kit', 'wall', base, rules)).toEqual({})
   })
 })
 
