@@ -1,2 +1,2 @@
-/** Huella del código (8 caracteres hex) a partir de apps/ y packages/. */
-export function calcularBuildId(raiz: string | URL): string
+/** Build id (8 hex characters) computed from apps/ and packages/. */
+export function computeBuildId(root: string | URL): string

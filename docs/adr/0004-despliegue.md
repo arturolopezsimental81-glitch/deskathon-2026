@@ -46,7 +46,7 @@ Opción B, con Vercel como respaldo solo de `web`. Web en `zene.pluver.com` y AP
 `api-zene.pluver.com`, con registros A en Hostinger hacia el VPS (72.62.167.190).
 
 **Verificación**: cada build lleva la huella del código (`BUILD_ID`), que la web muestra
-y `GET /api/salud` devuelve junto con el estado de Supabase y de la IA. Un deploy cuenta
+y `GET /api/health` devuelve junto con el estado de Supabase y de la IA. Un deploy cuenta
 como hecho solo si `npm run verificar-deploy -- https://zene.pluver.com` da ✓. Uno
 verificado por bloque, y el último antes del sábado a las 11:30 a.m.
 

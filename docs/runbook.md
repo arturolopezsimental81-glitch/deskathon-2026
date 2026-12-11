@@ -6,7 +6,7 @@
 |---|---|
 | Principal (EasyPanel) | [[https://...]] |
 | Respaldo (Vercel) | [[https://...]] |
-| Salud | `<url>/api/salud` |
+| Salud | `<url>/api/health` |
 
 ## Desplegar
 
@@ -33,7 +33,7 @@
 ## Antes del congelamiento de código
 
 - `npm run grabar-respaldo` con la clave real: guarda respuestas reales de los casos de los
-  evals en `evals/respaldo-grabado.json`. Commit y deploy. `/api/salud` debe mostrar
+  evals en `evals/respaldo-grabado.json`. Commit y deploy. `/api/health` debe mostrar
   `respaldoGrabado` mayor que 0.
 - El respaldo cubre `/api/ia`. El agente de `/api/agente` no tiene respaldo: si el
   proveedor falla, responde con un error amable. Si el agente es lo que sale en el video,
@@ -50,7 +50,7 @@
 ## Ventana sin deploys
 
 Del congelamiento `sin-deploys` hasta que termina la revisión del jurado no se despliega
-nada. Un monitor externo hace ping a `/api/salud` cada 5 minutos.
+nada. Un monitor externo hace ping a `/api/health` cada 5 minutos.
 
 ## Si algo sale mal
 

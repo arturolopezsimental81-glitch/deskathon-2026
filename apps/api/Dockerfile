@@ -1,4 +1,4 @@
-# API de Zene (Fastify). Contexto de build: la raíz del repo.
+# Zene API (Fastify). Build context: the repo root.
 FROM node:22-slim
 WORKDIR /app
 RUN corepack enable

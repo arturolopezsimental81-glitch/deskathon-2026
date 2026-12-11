@@ -1,15 +1,15 @@
-import { calcularBuildId } from '../../../scripts/build-id.mjs'
-import { crearApp } from './app.ts'
-import { leerConfig } from './config.ts'
+import { computeBuildId } from '../../../scripts/build-id.mjs'
+import { createApp } from './app.ts'
+import { readConfig } from './config.ts'
 
-const raiz = new URL('../../../', import.meta.url)
-const config = leerConfig(process.env, calcularBuildId(raiz))
-const app = await crearApp(config)
+const repoRoot = new URL('../../../', import.meta.url)
+const config = readConfig(process.env, computeBuildId(repoRoot))
+const app = await createApp(config)
 
 try {
-  await app.listen({ port: config.puerto, host: '0.0.0.0' })
-  console.log(`API de Zene en el puerto ${config.puerto}, huella ${config.buildId}`)
+  await app.listen({ port: config.port, host: '0.0.0.0' })
+  console.log(`Zene API on port ${config.port}, build ${config.buildId}`)
 } catch (error) {
-  console.error('No se pudo iniciar la API', error)
+  console.error('Could not start the API', error)
   process.exit(1)
 }

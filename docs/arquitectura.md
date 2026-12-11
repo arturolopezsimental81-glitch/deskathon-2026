@@ -353,9 +353,9 @@ El modelo solo llena estos campos. Las coordenadas exactas y la validación las 
 | `WORKER_TRABAJOS_PARALELO` | worker | no | `1` en el VPS compartido |
 | `RENDERER_URL` | worker | no | `POST /shot` del servicio `renderer` |
 | `WEB_URL` | renderer | no | `https://zene.pluver.com`, para capturar `/render/:id` |
-| `CORS_ORIGENES` | api | no | Host de la web y orígenes de los paneles de Deska |
-| `LIMITE_POR_MINUTO` | api | no | Peticiones por IP a `POST /scenes` y a los mensajes |
-| `BUILD_ID` | api | no | Huella del código que devuelve `/api/salud` |
+| `CORS_ORIGINS` | api | no | Host de la web y orígenes de los paneles de Deska |
+| `RATE_LIMIT_PER_MINUTE` | api | no | Peticiones por IP a `POST /scenes` y a los mensajes |
+| `BUILD_ID` | api | no | Huella del código que devuelve `/api/health` |
 | `ZENE_API_URL` | cli | no | Por defecto `https://api-zene.pluver.com` |
 
 ## Reglas de oro
@@ -372,6 +372,6 @@ El modelo solo llena estos campos. Las coordenadas exactas y la validación las 
 5. **El servidor calcula lo que importa.** Montos, permisos y resultados se calculan en el
    servidor, nunca se confía en lo que manda el cliente.
 6. **Los secretos requeridos fallan al arrancar, los opcionales nunca tumban nada.** Si
-   falta la clave de IA, el servidor arranca en modo demo y lo dice en `/api/salud`.
+   falta la clave de IA, el servidor arranca en modo demo y lo dice en `/api/health`.
 7. **Una falla de red no es un dato inválido.** Se reintenta y se avisa. Nunca se le dice
    al usuario que su dato está mal porque la red falló.

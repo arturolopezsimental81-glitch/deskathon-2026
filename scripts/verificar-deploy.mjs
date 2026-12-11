@@ -1,35 +1,36 @@
-// Confirma que la web y la API publicadas tienen la misma huella que el código local.
-// Uso: pnpm verificar-deploy -- https://zene.pluver.com https://api-zene.pluver.com
+// Checks that the deployed web and API serve the same build id as the local code.
+// Usage: pnpm verificar-deploy -- https://zene.pluver.com https://api-zene.pluver.com
 
-import { calcularBuildId } from './build-id.mjs'
+import { computeBuildId } from './build-id.mjs'
 
 const [web = 'https://zene.pluver.com', api = 'https://api-zene.pluver.com'] = process.argv.slice(2)
-const esperada = calcularBuildId(new URL('../', import.meta.url))
-const TIEMPO_MS = 15_000
+const expected = computeBuildId(new URL('../', import.meta.url))
+const TIMEOUT_MS = 15_000
 
-async function huella(url, campo) {
+async function fetchBuildId(url) {
   try {
-    const r = await fetch(url, { signal: AbortSignal.timeout(TIEMPO_MS), cache: 'no-store' })
-    if (!r.ok) return { error: `respondió ${r.status}` }
+    const r = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), cache: 'no-store' })
+    if (!r.ok) return { error: `HTTP ${r.status}` }
     const json = await r.json()
-    return { valor: json[campo] }
+    return { value: json.build_id }
   } catch (e) {
     return { error: e instanceof Error ? e.message : String(e) }
   }
 }
 
-const revisiones = [
-  ['web', `${web.replace(/\/$/, '')}/version.json`],
-  ['api', `${api.replace(/\/$/, '')}/api/salud`],
+const trim = (url) => url.replace(/\/$/, '')
+const checks = [
+  ['web', `${trim(web)}/version.json`],
+  ['api', `${trim(api)}/api/health`],
 ]
 
-let todoBien = true
-console.log(`Huella esperada: ${esperada}`)
-for (const [nombre, url] of revisiones) {
-  const r = await huella(url, 'build_id')
-  const bien = r.valor === esperada
-  todoBien &&= bien
-  const detalle = r.error ? `sin respuesta (${r.error})` : `publicada ${r.valor}`
-  console.log(`${bien ? '✓' : '✗'} ${nombre}: ${detalle} · ${url}`)
+let allGood = true
+console.log(`Expected build id: ${expected}`)
+for (const [name, url] of checks) {
+  const r = await fetchBuildId(url)
+  const good = r.value === expected
+  allGood &&= good
+  const detail = r.error ? `no answer (${r.error})` : `deployed ${r.value}`
+  console.log(`${good ? '✓' : '✗'} ${name}: ${detail} · ${url}`)
 }
-process.exit(todoBien ? 0 : 1)
+process.exit(allGood ? 0 : 1)

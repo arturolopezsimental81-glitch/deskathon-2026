@@ -1,31 +1,33 @@
-// Configuración de la API desde variables de entorno. Los secretos nunca se imprimen.
+// API configuration from environment variables. Secrets are never printed.
 
 export interface Config {
-  puerto: number
+  port: number
   buildId: string
-  corsOrigenes: string[]
-  limitePorMinuto: number
+  corsOrigins: string[]
+  rateLimitPerMinute: number
   supabaseUrl: string | null
   supabaseServiceRole: string | null
 }
 
-const LIMITE_POR_DEFECTO = 10
-const PUERTO_POR_DEFECTO = 3000
+const DEFAULT_RATE_LIMIT = 10
+const DEFAULT_PORT = 3000
 
-function entero(valor: string | undefined, porDefecto: number): number {
-  const n = Number(valor)
-  return Number.isInteger(n) && n > 0 ? n : porDefecto
+function positiveInt(value: string | undefined, fallback: number): number {
+  const n = Number(value)
+  return Number.isInteger(n) && n > 0 ? n : fallback
 }
 
-export function leerConfig(env: NodeJS.ProcessEnv, buildId: string): Config {
+// The Spanish names (CORS_ORIGENES, LIMITE_POR_MINUTO) are still accepted so the
+// first deploy keeps working until EasyPanel is updated.
+export function readConfig(env: NodeJS.ProcessEnv, buildId: string): Config {
   return {
-    puerto: entero(env.PORT, PUERTO_POR_DEFECTO),
+    port: positiveInt(env.PORT, DEFAULT_PORT),
     buildId: env.BUILD_ID?.trim() || buildId,
-    corsOrigenes: (env.CORS_ORIGENES ?? '')
+    corsOrigins: (env.CORS_ORIGINS ?? env.CORS_ORIGENES ?? '')
       .split(',')
       .map((o) => o.trim())
       .filter(Boolean),
-    limitePorMinuto: entero(env.LIMITE_POR_MINUTO, LIMITE_POR_DEFECTO),
+    rateLimitPerMinute: positiveInt(env.RATE_LIMIT_PER_MINUTE ?? env.LIMITE_POR_MINUTO, DEFAULT_RATE_LIMIT),
     supabaseUrl: env.SUPABASE_URL?.trim() || null,
     supabaseServiceRole: env.SUPABASE_SERVICE_ROLE_KEY?.trim() || null,
   }

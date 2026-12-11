@@ -4,32 +4,36 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { LIMITS } from '@zene/scene-core'
 import type { Config } from './config.ts'
 
-const UN_MINUTO_MS = 60_000
+const ONE_MINUTE_MS = 60_000
+const BODY_LIMIT_BYTES = 16 * 1024
 
-export async function crearApp(config: Config): Promise<FastifyInstance> {
-  const app = Fastify({ logger: false, bodyLimit: 16 * 1024 })
+export async function createApp(config: Config): Promise<FastifyInstance> {
+  const app = Fastify({ logger: false, bodyLimit: BODY_LIMIT_BYTES })
 
   await app.register(cors, {
-    origin: config.corsOrigenes.length > 0 ? config.corsOrigenes : false,
+    origin: config.corsOrigins.length > 0 ? config.corsOrigins : false,
     methods: ['GET', 'POST'],
   })
   await app.register(rateLimit, {
     global: false,
-    max: config.limitePorMinuto,
-    timeWindow: UN_MINUTO_MS,
+    max: config.rateLimitPerMinute,
+    timeWindow: ONE_MINUTE_MS,
   })
 
-  app.get('/api/salud', async () => ({
+  const health = async () => ({
     ok: true,
-    servicio: 'api',
+    service: 'api',
     build_id: config.buildId,
     supabase: config.supabaseUrl !== null && config.supabaseServiceRole !== null,
-  }))
+  })
+  app.get('/api/health', health)
+  // Old path from the first deploy. Remove once nothing calls it.
+  app.get('/api/salud', health)
 
   app.post(
     '/scenes',
     {
-      config: { rateLimit: { max: config.limitePorMinuto, timeWindow: UN_MINUTO_MS } },
+      config: { rateLimit: { max: config.rateLimitPerMinute, timeWindow: ONE_MINUTE_MS } },
       schema: {
         body: {
           type: 'object',
@@ -40,11 +44,12 @@ export async function crearApp(config: Config): Promise<FastifyInstance> {
       },
     },
     async (_req, reply) => {
-      // El worker que arma la escena llega en el siguiente bloque. Hasta entonces se dice claro.
+      // The worker that builds the scene arrives in the next block. Until then, say so clearly.
+      // `message` is shown to the user, so it stays in Spanish.
       return reply.code(503).send({
         ok: false,
-        error: 'en_construccion',
-        mensaje: 'Zene todavía no arma escenas desde esta URL. Vuelve pronto.',
+        error: 'under_construction',
+        message: 'Zene todavía no arma escenas desde esta URL. Vuelve pronto.',
       })
     },
   )

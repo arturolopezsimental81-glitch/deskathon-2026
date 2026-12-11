@@ -1,15 +1,15 @@
-/* Estilos base provisionales. Los tokens definitivos salen de M4 (DESIGN.md). */
+/* Temporary base styles. Final tokens come from packages/ui (Tailwind v4 and shadcn/ui). */
 :root {
   color-scheme: light dark;
-  --tinta: light-dark(#14161a, #eef0f3);
-  --suave: light-dark(#5b616b, #a4abb5);
-  --fondo: light-dark(#fbfaf7, #101215);
+  --ink: light-dark(#14161a, #eef0f3);
+  --muted: light-dark(#5b616b, #a4abb5);
+  --bg: light-dark(#fbfaf7, #101215);
   --panel: light-dark(#f0eee8, #1a1d22);
-  --linea: light-dark(#dcd8ce, #2b3038);
-  --acento: #1f7a5a;
+  --line: light-dark(#dcd8ce, #2b3038);
+  --accent: #1f7a5a;
   font: 17px/1.55 system-ui, 'Segoe UI', Roboto, sans-serif;
-  color: var(--tinta);
-  background: var(--fondo);
+  color: var(--ink);
+  background: var(--bg);
 }
 
 * {
@@ -36,63 +36,63 @@ h1 {
 
 .lead {
   font-size: 19px;
-  color: var(--suave);
+  color: var(--muted);
   margin: 0 0 28px;
   max-width: 56ch;
 }
 
-.pedido {
+.prompt-form {
   display: grid;
   gap: 10px;
 }
 
-.pedido label {
+.prompt-form label {
   font-weight: 600;
 }
 
-.pedido textarea {
+.prompt-form textarea {
   font: inherit;
   min-height: 110px;
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid var(--linea);
+  border: 1px solid var(--line);
   background: var(--panel);
-  color: var(--tinta);
+  color: var(--ink);
   resize: vertical;
 }
 
-.pedido button {
+.prompt-form button {
   justify-self: start;
   min-height: 44px;
   padding: 0 20px;
   border: 0;
   border-radius: 10px;
-  background: var(--acento);
+  background: var(--accent);
   color: #fff;
   font-weight: 600;
   font-size: 16px;
   cursor: pointer;
 }
 
-.pedido button:disabled {
+.prompt-form button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-.pedido button:focus-visible,
-.pedido textarea:focus-visible {
-  outline: 3px solid var(--acento);
+.prompt-form button:focus-visible,
+.prompt-form textarea:focus-visible {
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
-.aviso {
+.notice {
   margin: 4px 0 0;
-  color: var(--suave);
+  color: var(--muted);
   font-size: 15px;
 }
 
 footer {
   margin-top: 48px;
   font-size: 13px;
-  color: var(--suave);
+  color: var(--muted);
 }

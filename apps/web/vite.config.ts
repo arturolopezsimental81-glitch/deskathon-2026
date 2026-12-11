@@ -1,10 +1,10 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
-import { calcularBuildId } from '../../scripts/build-id.mjs'
+import { computeBuildId } from '../../scripts/build-id.mjs'
 
-const buildId = process.env.VITE_BUILD_ID?.trim() || calcularBuildId(new URL('../../', import.meta.url))
+const buildId = process.env.VITE_BUILD_ID?.trim() || computeBuildId(new URL('../../', import.meta.url))
 
-// Publica la huella del código en /version.json para que `pnpm verificar-deploy` la compare.
+// Publishes the build id at /version.json so `pnpm verificar-deploy` can compare it.
 function versionJson(): Plugin {
   return {
     name: 'zene-version-json',
@@ -12,7 +12,7 @@ function versionJson(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'version.json',
-        source: JSON.stringify({ servicio: 'web', build_id: buildId }),
+        source: JSON.stringify({ service: 'web', build_id: buildId }),
       })
     },
   }

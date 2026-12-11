@@ -1,5 +1,5 @@
-# Web de Zene: build de Vite servido por nginx. El HTTPS lo pone el proxy de EasyPanel.
-# Contexto de build: la raíz del repo.
+# Zene web: Vite build served by nginx. HTTPS comes from the EasyPanel proxy.
+# Build context: the repo root.
 FROM node:22-slim AS build
 WORKDIR /app
 RUN corepack enable
