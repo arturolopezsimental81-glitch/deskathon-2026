@@ -56,7 +56,7 @@ export function PromptBox({
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
           rows={3}
-          className="block w-full resize-none bg-transparent px-4 pt-3 text-body text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-60"
+          className="block w-full resize-none bg-transparent px-4 pt-3 text-[16px] leading-6 text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-60 md:text-body"
         />
         <div className="flex items-center justify-between gap-3 px-2 pb-2">
           {onDictate ? (
