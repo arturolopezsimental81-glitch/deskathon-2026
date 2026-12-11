@@ -204,6 +204,61 @@ importers:
         specifier: ^4.0.0
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(jiti@2.7.0))
 
+  apps/deska-panel:
+    dependencies:
+      '@react-three/fiber':
+        specifier: ^9.3.0
+        version: 9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.183.2)
+      '@zene/host':
+        specifier: workspace:*
+        version: link:../../packages/host
+      '@zene/scene-core':
+        specifier: workspace:*
+        version: link:../../packages/scene-core
+      '@zene/viewer':
+        specifier: workspace:*
+        version: link:../../packages/viewer
+      qrcode:
+        specifier: ^1.5.4
+        version: 1.5.4
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      three:
+        specifier: ^0.183.2
+        version: 0.183.2
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.7
+      '@types/qrcode':
+        specifier: ^1.5.6
+        version: 1.5.6
+      '@types/react':
+        specifier: ^19.3.0
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@types/three':
+        specifier: ^0.183.1
+        version: 0.183.1
+      '@vitejs/plugin-react':
+        specifier: ^6.3.0
+        version: 6.3.1(vite@8.4.2(@types/node@22.20.7)(jiti@2.7.0))
+      typescript:
+        specifier: ~7.0.2
+        version: 7.0.2
+      vite:
+        specifier: ^8.4.0
+        version: 8.4.2(@types/node@22.20.7)(jiti@2.7.0)
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(jiti@2.7.0))
+
   apps/web:
     dependencies:
       '@google/model-viewer':
@@ -283,6 +338,15 @@ importers:
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.7
+      typescript:
+        specifier: ~7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^4.0.0
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(jiti@2.7.0))
+
+  packages/host:
+    devDependencies:
       typescript:
         specifier: ~7.0.2
         version: 7.0.2
