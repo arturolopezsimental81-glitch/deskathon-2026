@@ -8,8 +8,8 @@ dentro del producto está en `docs/adr/0002-agentes-en-el-producto.md` y en `eva
 |---|---|---|---|---|---|
 | [[jue 19:40]] | [[subagente front en worktree]] | [[RF-01 formulario]] | [[✓ prueba e2e verde]] | [[a1b2c3d]] | [[persona]] |
 | jue 13:13 | web-fetch | Releer criterios y temática Deskathon | terminó, falta revisar |  |  |
-| jue 19:45 | Claude Code (sesión de René) | M-1 transformaciones exactas en `scene-core` (RF-CORE-02) | ✓ 7 pruebas nuevas, `pnpm revisar` en verde | 281d9ce | René |
-| jue 20:30 | Claude Code (sesión de René) | A-1 planeador en `apps/worker` (RF-AG-01, RF-AG-07, RNF-AG-02, RNF-AG-03) | ✓ 8 pruebas con cliente simulado, `pnpm revisar` en verde. Sin corrida real todavía | ver git log | René |
+| jue 19:35 | Claude Code (sesión de René) | M-1 transformaciones exactas en `scene-core` (RF-CORE-02) | ✓ 7 pruebas nuevas, `pnpm revisar` en verde | 281d9ce | René |
+| jue 19:50 | Claude Code (sesión de René) | A-1 planeador en `apps/worker` (RF-AG-01, RF-AG-07, RNF-AG-02, RNF-AG-03) | ✓ 8 pruebas con cliente simulado, `pnpm revisar` en verde. Sin corrida real todavía | ver git log | René |
 
 ## Resumen (se llena al cerrar)
 
