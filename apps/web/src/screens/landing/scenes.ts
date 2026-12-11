@@ -78,7 +78,7 @@ export const SCENES: Record<SceneKey, LandingScene> = {
     tags: [
       { id: 'pyramid', size: '8.0 × 6.0 × 8.0 m', position: [12, 4, 5], normal: [0.389, 0.874, 0.291], side: 'right', line: 48 },
       { id: 'altar', size: '2.1 × 1.3 × 1.0 m', position: [10, 0.98, 13], normal: [0, 0.857, 0.514], side: 'right', line: 24 },
-      { id: 'stela', size: '0.6 × 0.6 × 1.8 m', position: [6.5, 1.75, 12.5], normal: [-0.703, 0.514, 0.492], side: 'left', line: 24, corrected: true },
+      { id: 'stela', size: '0.6 × 0.6 × 1.8 m', position: [6.5, 1.75, 12.5], normal: [-0.703, 0.514, 0.492], side: 'left', line: 24 },
     ],
   },
   castillo: {

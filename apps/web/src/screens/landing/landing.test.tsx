@@ -57,7 +57,8 @@ describe('landing scenes', () => {
   it('RF-FE-01 only the temple has the 4-stop tour and the labels, each named in Spanish and English', () => {
     expect(SCENES.templo.tour.map((s) => s.id)).toEqual(['entrance', 'plaza', 'stairs', 'top'])
     expect(SCENES.templo.tags.map((s) => s.id)).toEqual(['pyramid', 'altar', 'stela'])
-    expect(SCENES.templo.tags.filter((s) => s.corrected).map((s) => s.id)).toEqual(['stela'])
+    // The Revisor rejected nothing in pffxi2w8, so no label may claim a correction.
+    expect(SCENES.templo.tags.filter((s) => s.corrected)).toEqual([])
     expect(SCENES.castillo.tour).toHaveLength(0)
     expect(SCENES.museo.tags).toHaveLength(0)
     for (const lang of ['es', 'en'] as const) {
