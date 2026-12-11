@@ -97,6 +97,24 @@ describe('RF-ASM-01 assembleScene', () => {
     expect(exported.getRoot().listScenes()[0]?.getName()).toBe('Templo maya')
   })
 
+  it('RF-ASM-01 assets that bring the same texture keep one copy of it', async () => {
+    // Kenney kits ship one shared colormap.png; every asset of the kit embeds its own copy.
+    // PNG signature and an IHDR chunk for a 1x1 image: enough for glTF-Transform to read its size.
+    const png = new Uint8Array([
+      137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0, 0, 0, 0,
+    ])
+    const textured: AssetSource = {
+      async load(id) {
+        const doc = (await source.load(id)) as Document
+        const texture = doc.createTexture('colormap').setImage(png.slice()).setMimeType('image/png')
+        for (const m of doc.getRoot().listMaterials()) m.setBaseColorTexture(texture)
+        return doc
+      },
+    }
+    const { document } = await assembleScene(scene(), footprints, textured, 'web')
+    expect(document.getRoot().listTextures()).toHaveLength(1)
+  })
+
   it('RNF-VIS-03 uses no compression extensions (no Draco, meshopt or KTX2)', async () => {
     const { document } = await assembleScene(scene(), footprints, source, 'web')
     expect(document.getRoot().listExtensionsUsed()).toEqual([])

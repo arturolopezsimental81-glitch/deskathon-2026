@@ -5,7 +5,7 @@
 // No compression extensions (RNF-VIS-03): the Deska panel cannot decode them without WASM.
 
 import { Document, NodeIO, type Node, type Scene } from '@gltf-transform/core'
-import { mergeDocuments, prune, unpartition } from '@gltf-transform/functions'
+import { dedup, mergeDocuments, prune, unpartition } from '@gltf-transform/functions'
 import { CELL_SIZE_M, computeTransforms, type Footprint, type SceneDoc } from '@zene/scene-core'
 import { addBox } from './box.ts'
 
@@ -116,7 +116,8 @@ export async function assembleScene(
     root.setScale([k, k, k]).setTranslation([(-scene.grid.w * CELL_SIZE_M * k) / 2, 0, (-scene.grid.d * CELL_SIZE_M * k) / 2])
   }
 
-  await doc.transform(prune(), unpartition())
+  // dedup: assets of one kit each bring the same texture and materials; keep one copy.
+  await doc.transform(dedup(), prune(), unpartition())
   return { document: doc, missing: [...missing] }
 }
 
