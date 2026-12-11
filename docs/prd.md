@@ -1,7 +1,9 @@
-# PRD · Escenas 3D listas para mostrar (nombre provisional)
+# PRD · Zene, escenas 3D listas para mostrar
 
-Propuesto el 10 de diciembre de 2026 a las 3:30 p.m. Se congela con el «sí» del equipo
-(congelamiento de alcance: 5:00 p.m.).
+Propuesto el 10 de diciembre de 2026 a las 3:30 p.m. y **congelado** con el «sí» del
+equipo: los 5 obligatorios aprobados, templo maya como caso del video y castillo de
+respaldo. Respuestas en "Preguntas para continuar" del hub de Notion. La arquitectura
+está en `docs/arquitectura.md`.
 
 ## Problema y usuario
 

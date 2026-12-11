@@ -57,7 +57,7 @@ nada. Un monitor externo hace ping a `/api/salud` cada 5 minutos.
 | Qué pasa | Qué hacer |
 |---|---|
 | La URL principal no responde | Cambiar en el README la URL al respaldo de Vercel y avisar al equipo |
-| La IA falla o se acabaron los créditos | La app usa sola el respaldo grabado. Si hace falta, `IA_PROVEEDOR=openai` con el proveedor alterno y reiniciar |
+| La IA falla o se acabaron los créditos | La app usa sola el respaldo grabado. No hay proveedor alterno: el equipo decidió usar solo la API oficial de Anthropic (10 dic) |
 | Supabase no responde | Quitar `VITE_SUPABASE_*` y reconstruir: la app pasa a datos semilla |
 | Una función nueva rompe la demo | Apagar su bandera en `src/config.ts` y redesplegar |
 | [[propio del proyecto]] | [[...]] |
