@@ -24,7 +24,10 @@ export interface SceneEvent {
   ts: string
   agent: string
   kind: string
+  /** Internal note in English: never shown. */
   message: string
+  /** Numbers and step of the event (data.step: 'search' | 'check' | 'build'). Optional until the API returns it. */
+  data?: Record<string, unknown> | null
 }
 
 export interface SceneVersion {

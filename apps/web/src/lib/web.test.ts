@@ -4,7 +4,18 @@ import { createCapturer } from './capture.ts'
 import { parseRoute } from './route.ts'
 import { agentName, progressOf, toTimelineSteps, workState } from './timeline.ts'
 
-const ev = (id: number, agent: string, kind: string): SceneEvent => ({ id, ts: '2026-12-10T20:41:00Z', agent, kind, message: 'internal' })
+const ev = (id: number, agent: string, kind: string, data?: Record<string, unknown>): SceneEvent => ({ id, ts: '2026-12-10T20:41:00Z', agent, kind, message: 'internal', data })
+
+// A normal run in the worker's order (René, 2026-12-11 00:40).
+const normalRun = (): SceneEvent[] => [
+  ev(1, 'planner', 'plan', { objects: 28 }),
+  ev(2, 'placer', 'plan', { step: 'search', objects: 28, assets: 14, missing: [] }),
+  ev(3, 'reviewer', 'reject', { round: 1, issues: [{ type: 'floating', objects: [3] }, { type: 'overlap', objects: [4, 5] }] }),
+  ev(4, 'validator', 'fix', { round: 1, fixed: 3, remaining: 0 }),
+  ev(5, 'reviewer', 'plan', { step: 'check', objects: 28, issues: 0, types: [], rounds: 1, stopped: null }),
+  ev(6, 'validator', 'plan', { step: 'build', objects: 28, files: 3, missing: [] }),
+  ev(7, 'reviewer', 'done', { version: 1, objects: 28, issues: 0, cost_usd: 0.026 }),
+]
 
 describe('web', () => {
   it('RF-FE-02 routes match the links the API hands out, and the edit key comes from the query', () => {
@@ -20,13 +31,47 @@ describe('web', () => {
   it('RF-UX-02 the five worker agents show with the four design names', () => {
     expect(agentName('planner')).toBe('Planificador')
     expect(agentName('placer')).toBe('Buscador')
-    expect(agentName('meshy')).toBe('Constructor')
-    expect(agentName('validator')).toBe('Revisor')
+    expect(agentName('validator')).toBe('Constructor')
     expect(agentName('reviewer')).toBe('Revisor')
+    expect(agentName('meshy')).toBe('Constructor')
+  })
+
+  it('RF-AG-05 RF-UX-03 a normal run shows the four agents, each doing its part', () => {
+    const steps = toTimelineSteps(normalRun())
+    expect(new Set(steps.map((s) => s.agent))).toEqual(new Set(['Planificador', 'Buscador', 'Constructor', 'Revisor']))
+    expect(steps.map((s) => s.agent)).toEqual(['Planificador', 'Buscador', 'Revisor', 'Constructor', 'Revisor', 'Constructor', 'Revisor'])
+  })
+
+  it('RF-AG-05 each data.step gets its own sentence with the numbers, never the internal message', () => {
+    const [plan, search, reject, fix, check, build, done] = toTimelineSteps(normalRun()).map((s) => s.message)
+    expect(plan).toBe('Planeé la escena con 28 objetos.')
+    expect(search).toBe('Busqué 14 piezas en el catálogo.')
+    expect(reject).toBe('Rechacé el acomodo: 2 problemas (objetos flotando y objetos encimados).')
+    expect(fix).toBe('Corregí 3 problemas.')
+    expect(check).toBe('Revisé 28 objetos, sin problemas.')
+    expect(build).toBe('Armé la escena con 28 objetos.')
+    expect(done).toBe('Tu escena está lista: 28 objetos.')
+    const [missing] = toTimelineSteps([ev(1, 'placer', 'plan', { step: 'search', assets: 14, missing: ['kenney/altar'] })])
+    expect(missing?.message).toBe('Busqué 14 piezas en el catálogo. 1 no está y saldrá como caja.')
+    const [stopped] = toTimelineSteps([ev(1, 'reviewer', 'plan', { step: 'check', objects: 1, issues: 2, stopped: 'turns' })])
+    expect(stopped?.message).toBe('Revisé 1 objeto: 2 problemas quedaron sin resolver. Me detuve por el tope de intentos.')
+    const [edit] = toTimelineSteps([ev(1, 'planner', 'plan', { edit: true })])
+    expect(edit?.message).toBe('Preparé los cambios que pediste.')
+  })
+
+  it('RF-AG-05 progress follows data.step: search is Modelos, check and build are Revisión, done is Lista', () => {
+    const run = normalRun()
+    expect(progressOf(run.slice(0, 1)).step).toBe(2)
+    expect(progressOf(run.slice(0, 2)).step).toBe(3)
+    expect(progressOf(run.slice(0, 3))).toMatchObject({ step: 4, rejected: true })
+    expect(progressOf(run.slice(0, 5))).toMatchObject({ step: 4, rejected: false })
+    expect(progressOf(run.slice(0, 6)).percent).toBeGreaterThan(progressOf(run.slice(0, 5)).percent)
+    expect(progressOf(run)).toMatchObject({ step: 5, percent: 100 })
   })
 
   it('RF-UX-02 the timeline speaks Spanish in first person and highlights the rejection and its fix', () => {
-    const steps = toTimelineSteps([ev(1, 'planner', 'plan'), ev(2, 'validator', 'reject'), ev(3, 'placer', 'fix'), ev(4, 'planner', 'done')])
+    // Without data (an API that does not return it yet) every kind still gets a Spanish sentence.
+    const steps = toTimelineSteps([ev(1, 'planner', 'plan'), ev(2, 'reviewer', 'reject'), ev(3, 'validator', 'fix'), ev(4, 'reviewer', 'done')])
     expect(steps.map((s) => s.kind)).toEqual(['normal', 'rejected', 'corrected', 'done'])
     expect(steps[1]?.agent).toBe('Revisor')
     expect(steps.every((s) => !s.message.includes('internal'))).toBe(true)
@@ -38,7 +83,7 @@ describe('web', () => {
     expect(workState(events, 2)).toBe('working')
     expect(workState([...events, ev(3, 'planner', 'plan'), ev(4, 'planner', 'error')], 2)).toBe('failed')
     expect(progressOf(events, 2).step).toBe(1)
-    expect(progressOf([...events, ev(3, 'validator', 'reject')], 2)).toMatchObject({ step: 4, rejected: true })
+    expect(progressOf([...events, ev(3, 'reviewer', 'reject')], 2)).toMatchObject({ step: 4, rejected: true })
   })
 
   it('RF-FE-01 creating a scene posts the prompt and returns the links, and a failure keeps the API message', async () => {
