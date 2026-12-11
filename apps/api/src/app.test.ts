@@ -1,53 +1,140 @@
 import { describe, expect, it } from 'vitest'
 import { createApp } from './app.ts'
 import { readConfig } from './config.ts'
+import { hashKey } from './keys.ts'
+import { memoryStore, type MemoryStore } from './memory-store.ts'
 
 const config = readConfig({ CORS_ORIGINS: 'https://zene.pluver.com', RATE_LIMIT_PER_MINUTE: '3' }, 'abc12345')
+const roomy = readConfig({ CORS_ORIGINS: 'https://zene.pluver.com', RATE_LIMIT_PER_MINUTE: '100' }, 'abc12345')
+const PROMPT = 'Un templo maya con su plaza, un altar al centro y una estela junto a la escalera'
+
+async function created(store: MemoryStore) {
+  const app = await createApp(roomy, store)
+  const r = await app.inject({ method: 'POST', url: '/scenes', payload: { prompt: PROMPT } })
+  const body = r.json() as { id: string; slug: string; url: string; edit_url: string }
+  const key = new URL(body.edit_url).searchParams.get('key') ?? ''
+  return { app, r, body, key }
+}
+
+function markReady(store: MemoryStore, id: string) {
+  const scene = store.scenes.find((s) => s.id === id)
+  if (scene) Object.assign(scene, { status: 'ready', version: 1 })
+  for (const job of store.jobs) if (job.scene_id === id) job.status = 'done'
+}
 
 describe('Zene API', () => {
-  it('RF-INF-01 GET /api/health returns the build id', async () => {
-    const app = await createApp(config)
-    const r = await app.inject({ method: 'GET', url: '/api/health' })
-    expect(r.statusCode).toBe(200)
-    expect(r.json()).toMatchObject({ ok: true, service: 'api', build_id: 'abc12345', supabase: false })
+  it('RF-INF-01 GET /api/health returns the build id and whether the database is on', async () => {
+    const off = await (await createApp(config, null)).inject({ method: 'GET', url: '/api/health' })
+    const on = await (await createApp(config, memoryStore())).inject({ method: 'GET', url: '/api/health' })
+    expect(off.json()).toMatchObject({ ok: true, service: 'api', build_id: 'abc12345', supabase: false })
+    expect(on.json()).toMatchObject({ supabase: true })
   })
 
-  it('RF-INF-01 keeps the old /api/salud path for the first deploy', async () => {
-    const app = await createApp(config)
-    const r = await app.inject({ method: 'GET', url: '/api/salud' })
+  it('RF-INF-01 keeps the old /api/salud path', async () => {
+    const r = await (await createApp(config, null)).inject({ method: 'GET', url: '/api/salud' })
     expect(r.json()).toMatchObject({ build_id: 'abc12345' })
   })
 
-  it('RF-API-01 POST /scenes rejects an empty prompt', async () => {
-    const app = await createApp(config)
-    const r = await app.inject({ method: 'POST', url: '/scenes', payload: { prompt: '' } })
-    expect(r.statusCode).toBe(400)
+  it('RF-API-01 POST /scenes queues the scene and returns the share and edit links', async () => {
+    const store = memoryStore()
+    const { r, body, key } = await created(store)
+    expect(r.statusCode).toBe(201)
+    expect(body.url).toBe(`https://zene.pluver.com/s/${body.slug}`)
+    expect(body.edit_url).toMatch(new RegExp(`^https://zene.pluver.com/c/${body.id}\\?key=`))
+    expect(store.scenes[0]).toMatchObject({ id: body.id, prompt: PROMPT, status: 'queued' })
+    expect(store.jobs).toEqual([expect.objectContaining({ scene_id: body.id, kind: 'create_scene', status: 'queued' })])
+    expect(store.keys.get(body.id)).toBe(hashKey(key))
+    expect(store.keys.get(body.id)).not.toBe(key)
   })
 
-  it('RF-API-01 POST /scenes rejects a prompt longer than 500 characters', async () => {
-    const app = await createApp(config)
-    const r = await app.inject({ method: 'POST', url: '/scenes', payload: { prompt: 'a'.repeat(501) } })
-    expect(r.statusCode).toBe(400)
+  it('RF-API-01 POST /scenes rejects an empty or too long prompt', async () => {
+    const app = await createApp(roomy, memoryStore())
+    expect((await app.inject({ method: 'POST', url: '/scenes', payload: { prompt: '' } })).statusCode).toBe(400)
+    expect((await app.inject({ method: 'POST', url: '/scenes', payload: { prompt: 'a'.repeat(501) } })).statusCode).toBe(400)
+    expect((await app.inject({ method: 'POST', url: '/scenes', payload: { prompt: '     ' } })).statusCode).toBe(400)
+  })
+
+  it('RF-API-01 says it is unavailable when the database is off', async () => {
+    const r = await (await createApp(config, null)).inject({ method: 'POST', url: '/scenes', payload: { prompt: PROMPT } })
+    expect(r.statusCode).toBe(503)
+    expect(r.json()).toMatchObject({ error: 'unavailable' })
+  })
+
+  it('RF-API-02 GET /scenes/:slug returns the public scene without the edit key', async () => {
+    const store = memoryStore()
+    const { app, body, key } = await created(store)
+    const r = await app.inject({ method: 'GET', url: `/scenes/${body.slug}` })
+    expect(r.statusCode).toBe(200)
+    expect(r.json()).toMatchObject({ ok: true, scene: { id: body.id, slug: body.slug, status: 'queued' } })
+    expect(r.body).not.toContain(key)
+    expect(r.body).not.toContain(hashKey(key))
+    expect((await app.inject({ method: 'GET', url: '/scenes/nonexistent' })).statusCode).toBe(404)
+  })
+
+  it('RF-API-02 GET /scenes/:id/events lists the timeline and rejects bad ids', async () => {
+    const store = memoryStore()
+    const { app, body } = await created(store)
+    store.events.push({ id: 1, scene_id: body.id, ts: '2026-12-10T20:41:00Z', agent: 'planner', kind: 'plan', message: 'Planeé el templo.' })
+    const r = await app.inject({ method: 'GET', url: `/scenes/${body.id}/events` })
+    expect(r.json()).toMatchObject({ ok: true, events: [{ id: 1, agent: 'planner', kind: 'plan' }] })
+    expect((await app.inject({ method: 'GET', url: '/scenes/not-a-uuid/events' })).statusCode).toBe(400)
+  })
+
+  it('RF-API-03 POST /scenes/:id/messages queues an edit with the right key', async () => {
+    const store = memoryStore()
+    const { app, body, key } = await created(store)
+    markReady(store, body.id)
+    const r = await app.inject({ method: 'POST', url: `/scenes/${body.id}/messages`, payload: { text: 'Mueve el altar al centro de la plaza', key } })
+    expect(r.statusCode).toBe(202)
+    const { message_id } = r.json() as { message_id: string }
+    expect(store.messages).toEqual([expect.objectContaining({ id: message_id, role: 'user', version: 1 })])
+    expect(store.jobs.at(-1)).toMatchObject({ kind: 'edit_scene', payload: { message: 'Mueve el altar al centro de la plaza', message_id } })
+  })
+
+  it('RF-API-03 POST /scenes/:id/messages refuses a wrong key', async () => {
+    const store = memoryStore()
+    const { app, body } = await created(store)
+    markReady(store, body.id)
+    const r = await app.inject({ method: 'POST', url: `/scenes/${body.id}/messages`, payload: { text: 'Mueve el altar', key: 'x'.repeat(32) } })
+    expect(r.statusCode).toBe(403)
+    expect(store.jobs.filter((j) => j.kind === 'edit_scene')).toHaveLength(0)
+  })
+
+  it('RF-API-05 POST /scenes/:id/messages refuses while a version is being built', async () => {
+    const store = memoryStore()
+    const { app, body, key } = await created(store)
+    const r = await app.inject({ method: 'POST', url: `/scenes/${body.id}/messages`, payload: { text: 'Mueve el altar', key } })
+    expect(r.statusCode).toBe(409)
+    expect(r.json()).toMatchObject({ error: 'busy' })
+  })
+
+  it('RF-API-04 GET /scenes/:id/versions lists the versions', async () => {
+    const store = memoryStore()
+    const { app, body } = await created(store)
+    store.versions.push({ scene_id: body.id, version: 1, web_glb: 'w', ar_glb: 'a', export_glb: 'e', screenshot: null, created_at: 'now' })
+    const r = await app.inject({ method: 'GET', url: `/scenes/${body.id}/versions` })
+    expect(r.json()).toMatchObject({ ok: true, versions: [{ version: 1 }] })
   })
 
   it('RNF-API-02 POST /scenes rate limits by IP', async () => {
-    const app = await createApp(config)
-    const send = () => app.inject({ method: 'POST', url: '/scenes', payload: { prompt: 'un templo maya' } })
+    const app = await createApp(config, memoryStore())
+    const send = () => app.inject({ method: 'POST', url: '/scenes', payload: { prompt: PROMPT } })
     const codes = [(await send()).statusCode, (await send()).statusCode, (await send()).statusCode, (await send()).statusCode]
-    expect(codes.at(-1)).toBe(429)
+    expect(codes).toEqual([201, 201, 201, 429])
   })
 
   it('RNF-API-03 allows CORS only for the configured origin', async () => {
-    const app = await createApp(config)
+    const app = await createApp(config, null)
     const allowed = await app.inject({ method: 'GET', url: '/api/health', headers: { origin: 'https://zene.pluver.com' } })
     const blocked = await app.inject({ method: 'GET', url: '/api/health', headers: { origin: 'https://otro.com' } })
     expect(allowed.headers['access-control-allow-origin']).toBe('https://zene.pluver.com')
     expect(blocked.headers['access-control-allow-origin']).toBeUndefined()
   })
 
-  it('RF-INF-01 still reads the Spanish variable names of the first deploy', () => {
+  it('RF-INF-01 still reads the Spanish variable names as a fallback', () => {
     const old = readConfig({ CORS_ORIGENES: 'https://zene.pluver.com', LIMITE_POR_MINUTO: '7' }, 'x')
     expect(old.corsOrigins).toEqual(['https://zene.pluver.com'])
     expect(old.rateLimitPerMinute).toBe(7)
+    expect(old.publicWebUrl).toBe('https://zene.pluver.com')
   })
 })

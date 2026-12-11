@@ -184,6 +184,9 @@ importers:
       '@fastify/rate-limit':
         specifier: ^10.0.0
         version: 10.3.0
+      '@supabase/supabase-js':
+        specifier: ^2.120.0
+        version: 2.120.0(@opentelemetry/api@1.10.0)
       '@zene/scene-core':
         specifier: workspace:*
         version: link:../../packages/scene-core
@@ -199,7 +202,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: ^4.0.0
-        version: 4.1.12(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7))
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7))
 
   apps/web:
     dependencies:
@@ -289,7 +292,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: ^4.0.0
-        version: 4.1.12(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7))
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7))
 
 packages:
 
@@ -2420,33 +2423,6 @@ snapshots:
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
-      '@types/node': 22.20.7
-    transitivePeerDependencies:
-      - msw
-
-  vitest@4.1.12(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)):
-    dependencies:
-      '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@8.4.2(@types/node@22.20.7))
-      '@vitest/pretty-format': 4.1.12
-      '@vitest/runner': 4.1.12
-      '@vitest/snapshot': 4.1.12
-      '@vitest/spy': 4.1.12
-      '@vitest/utils': 4.1.12
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 0.30.21
-      obug: 2.2.1
-      pathe: 2.0.3
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 2.9.0
-      tinyexec: 1.5.1
-      tinyglobby: 0.2.17
-      tinyrainbow: 3.2.1
-      vite: 8.4.2(@types/node@22.20.7)
-      why-is-node-running: 2.3.0
-    optionalDependencies:
       '@types/node': 22.20.7
     transitivePeerDependencies:
       - msw
