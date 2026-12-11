@@ -1,0 +1,24 @@
+{
+  "name": "zene",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --if-present dev",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "oxlint",
+    "test": "pnpm -r --if-present test",
+    "revisar": "pnpm typecheck && pnpm lint && pnpm test",
+    "build-id": "node scripts/build-id.mjs",
+    "verificar-deploy": "node scripts/verificar-deploy.mjs"
+  },
+  "devDependencies": {
+    "oxlint": "^1.94.0",
+    "typescript": "~7.0.2",
+    "vitest": "^4.0.0"
+  }
+}

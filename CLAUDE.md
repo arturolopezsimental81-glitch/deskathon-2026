@@ -1,7 +1,8 @@
-# [[Nombre del proyecto]]
+# Zene
 
-[[Una línea: qué es, para quién y qué problema resuelve.]] Proyecto del equipo
-[[equipo]] para [[evento]].
+Una docente describe un lugar y un equipo de agentes lo arma en 3D, lo revisa y se lo
+entrega con un enlace, un QR y realidad aumentada. Proyecto del equipo Claudepeteros Inc.
+para el Deskathon 2026. Arquitectura en `docs/arquitectura.md`.
 
 Habla en el idioma de `CLAUDE.local.md` (personal, no se sube). Si no existe, en español
 de México. Lo que ve el jurado (README, `docs/`, `entrega/`, textos de la app) va en
@@ -12,10 +13,9 @@ español. Antes de decir que algo está hecho, pruébalo.
 "El código empieza en el Deskathon: no se vale llegar con código hecho." Este repo nació
 el 10 de diciembre después de la 1:00 p.m. y no trae código del producto. Todo el código
 (front, servidor, IA, panel de Deska, pruebas, CI, Dockerfile) se escribe durante el
-evento, con los generadores oficiales (`npm create vite@latest`, Hono) y las referencias
+evento, con los generadores oficiales (`npm create vite@latest`) y las referencias
 del kit como guía de método. **Nunca copies archivos de código de la plantilla del kit
-ni del repo `deskathon-2026-plantilla`.** Los comandos `npm run …` de abajo existen
-cuando se crea `package.json`. Hasta entonces el hook de commit no corre nada.
+ni del repo `deskathon-2026-plantilla`.**
 
 ## Al empezar
 
@@ -29,18 +29,22 @@ cuando se crea `package.json`. Hasta entonces el hook de commit no corre nada.
 
 ## Comandos
 
+Monorepo con pnpm (`apps/` y `packages/`). Node 22 o más nuevo.
+
 | Comando | Qué hace |
 |---|---|
-| `npm run dev` | Front y servidor en local |
-| `npm run revisar` | Tipos, lint y pruebas (lo corre el hook antes de cada commit) |
-| `npm run build` | Build de producción (front y servidor) |
-| `npm start` | Sirve el build de producción en `PORT` (3000) |
-| `npm run test:e2e` | Playwright. Con `BASE_URL` prueba la URL pública |
-| `npm run evals` | Evals del agente contra `BASE_URL/api/ia` |
+| `pnpm install` | Instala todo el monorepo |
+| `pnpm dev` | Web (Vite) y API (Fastify) en local |
+| `pnpm revisar` | Tipos, lint y pruebas de todos los paquetes (el hook lo corre antes de cada commit) |
+| `pnpm build` | Build de producción |
+| `pnpm --filter @zene/api test` | Pruebas de un solo paquete |
 | `node scripts/build-id.mjs` | La huella del código que debe publicarse |
-| `npm run verificar-deploy -- <url>` | Confirma que la URL pública tiene esa huella |
-| `npm run grabar-respaldo` | Guarda respuestas reales de la IA para cuando el proveedor falle |
-| `node scripts/grabar-tomas.mjs` | Graba las tomas de `entrega/tomas.json` en 1920×1080 (con `BASE_URL`) |
+| `pnpm verificar-deploy` | Confirma que `zene.pluver.com` y `api-zene.pluver.com` tienen esa huella |
+
+Paquetes: `packages/scene-core` (contrato `SceneDoc` y validador, seguro para el panel de
+Deska), `apps/api` (Fastify), `apps/web` (Vite y React). Faltan `worker`, `renderer`,
+`cli`, `deska-panel`, `viewer` y `host`. Cada app tiene su `Dockerfile` con la raíz del
+repo como contexto de build.
 
 ## Dónde está cada cosa
 

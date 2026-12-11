@@ -1,0 +1,98 @@
+/* Estilos base provisionales. Los tokens definitivos salen de M4 (DESIGN.md). */
+:root {
+  color-scheme: light dark;
+  --tinta: light-dark(#14161a, #eef0f3);
+  --suave: light-dark(#5b616b, #a4abb5);
+  --fondo: light-dark(#fbfaf7, #101215);
+  --panel: light-dark(#f0eee8, #1a1d22);
+  --linea: light-dark(#dcd8ce, #2b3038);
+  --acento: #1f7a5a;
+  font: 17px/1.55 system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--tinta);
+  background: var(--fondo);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+#root {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(24px, 6vw, 64px) 20px;
+}
+
+h1 {
+  font-size: clamp(36px, 7vw, 56px);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0 0 12px;
+}
+
+.lead {
+  font-size: 19px;
+  color: var(--suave);
+  margin: 0 0 28px;
+  max-width: 56ch;
+}
+
+.pedido {
+  display: grid;
+  gap: 10px;
+}
+
+.pedido label {
+  font-weight: 600;
+}
+
+.pedido textarea {
+  font: inherit;
+  min-height: 110px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--linea);
+  background: var(--panel);
+  color: var(--tinta);
+  resize: vertical;
+}
+
+.pedido button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--acento);
+  color: #fff;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.pedido button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pedido button:focus-visible,
+.pedido textarea:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.aviso {
+  margin: 4px 0 0;
+  color: var(--suave);
+  font-size: 15px;
+}
+
+footer {
+  margin-top: 48px;
+  font-size: 13px;
+  color: var(--suave);
+}

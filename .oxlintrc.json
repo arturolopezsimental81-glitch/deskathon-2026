@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": ["**/dist/**", "**/node_modules/**", "vault/**"],
+  "rules": {
+    "no-console": "off",
+    "eqeqeq": "error"
+  },
+  "overrides": [
+    {
+      "files": ["packages/scene-core/**", "packages/viewer/**", "packages/host/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["node:*"], "message": "Este paquete corre en el panel de Deska: sin APIs de Node." },
+              { "group": ["http://*", "https://*"], "message": "Sin imports por CDN: Deska solo carga archivos del paquete." }
+            ]
+          }
+        ],
+        "no-restricted-globals": [
+          "error",
+          { "name": "fetch", "message": "Usa el HostAdapter: el panel de acciones de Deska no tiene red." },
+          { "name": "localStorage", "message": "Origen opaco en Deska: usa el almacenamiento del HostAdapter." },
+          { "name": "sessionStorage", "message": "Origen opaco en Deska: usa el almacenamiento del HostAdapter." },
+          { "name": "indexedDB", "message": "Origen opaco en Deska: usa el almacenamiento del HostAdapter." }
+        ],
+        "no-eval": "error",
+        "no-new-func": "error"
+      }
+    }
+  ]
+}
