@@ -44,4 +44,9 @@ export interface ApiStore {
   queueEdit(input: { sceneId: string; text: string; version: number }): Promise<string>
   listEvents(sceneId: string): Promise<SceneEvent[]>
   listVersions(sceneId: string): Promise<SceneVersion[]>
+  /**
+   * Stores the capture of one version in the scenes bucket and points `scenes.screenshot` and
+   * `scene_versions.screenshot` of that version to it. Returns its public URL.
+   */
+  saveScreenshot(input: { sceneId: string; version: number; bytes: Uint8Array; contentType: string; ext: string }): Promise<string>
 }

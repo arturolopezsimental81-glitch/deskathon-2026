@@ -17,6 +17,7 @@ export interface MemoryStore extends ApiStore {
   events: (SceneEvent & { scene_id: string })[]
   versions: (SceneVersion & { scene_id: string })[]
   keys: Map<string, string>
+  files: Map<string, { bytes: Uint8Array; contentType: string }>
 }
 
 export function memoryStore(): MemoryStore {
@@ -27,6 +28,7 @@ export function memoryStore(): MemoryStore {
     events: [],
     versions: [],
     keys: new Map(),
+    files: new Map(),
     async createScene({ prompt, slug, keyHash }) {
       const id = randomUUID()
       s.scenes.push({
@@ -69,6 +71,14 @@ export function memoryStore(): MemoryStore {
     },
     async listVersions(sceneId) {
       return s.versions.filter((v) => v.scene_id === sceneId).map(({ scene_id: _s, ...v }) => v)
+    },
+    async saveScreenshot({ sceneId, version, bytes, contentType, ext }) {
+      const path = `${sceneId}/v${version}/shot.${ext}`
+      s.files.set(path, { bytes, contentType })
+      const url = `memory://scenes/${path}`
+      for (const v of s.versions) if (v.scene_id === sceneId && v.version === version) v.screenshot = url
+      for (const x of s.scenes) if (x.id === sceneId && x.version === version) x.screenshot = url
+      return url
     },
   }
   return s

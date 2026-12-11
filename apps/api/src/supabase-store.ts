@@ -5,6 +5,7 @@ import type { ApiStore, PublicScene, SceneEvent, SceneVersion } from './store.ts
 const PUBLIC_SCENE_COLUMNS = 'id, slug, prompt, title, status, version, web_glb, ar_glb, export_glb, screenshot, created_at'
 const MAX_EVENTS = 200
 const MAX_VERSIONS = 50
+const SCENES_BUCKET = 'scenes'
 
 interface Result<T> {
   data: T | null
@@ -78,6 +79,16 @@ export function supabaseStore(url: string, serviceRoleKey: string): ApiStore {
           .limit(MAX_VERSIONS),
         'versions',
       ) as SceneVersion[]
+    },
+    async saveScreenshot({ sceneId, version, bytes, contentType, ext }) {
+      // Same folder as the worker's .glb files of this version: scenes/{id}/v{n}/.
+      const path = `${sceneId}/v${version}/shot.${ext}`
+      check(await db.storage.from(SCENES_BUCKET).upload(path, bytes, { contentType, upsert: true }), `upload ${path}`)
+      const url = db.storage.from(SCENES_BUCKET).getPublicUrl(path).data.publicUrl
+      check(await db.from('scene_versions').update({ screenshot: url }).eq('scene_id', sceneId).eq('version', version), 'version screenshot')
+      // Only while it is still the current version: a newer one must not get an old picture.
+      check(await db.from('scenes').update({ screenshot: url }).eq('id', sceneId).eq('version', version), 'scene screenshot')
+      return url
     },
   }
 }

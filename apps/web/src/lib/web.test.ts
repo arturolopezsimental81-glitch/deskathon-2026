@@ -59,4 +59,15 @@ describe('web', () => {
     })
     expect(await down.getEvents('i')).toMatchObject({ ok: false, error: 'network' })
   })
+
+  it('RF-WRK-02 saving a capture posts the key, the version and the image', async () => {
+    let sent: unknown = null
+    const api = createApi(async (url, init) => {
+      sent = { url, body: JSON.parse(String(init?.body)) }
+      return new Response(JSON.stringify({ ok: true, screenshot: 'https://x/shot.png' }), { status: 201 })
+    })
+    const r = await api.saveScreenshot('scene-1', 'k'.repeat(32), 2, 'data:image/png;base64,AAAA')
+    expect(r).toEqual({ ok: true, value: { ok: true, screenshot: 'https://x/shot.png' } })
+    expect(sent).toMatchObject({ url: expect.stringMatching(/\/scenes\/scene-1\/screenshot$/), body: { key: 'k'.repeat(32), version: 2, image: 'data:image/png;base64,AAAA' } })
+  })
 })

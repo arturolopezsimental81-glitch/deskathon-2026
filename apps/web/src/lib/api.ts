@@ -99,6 +99,12 @@ export function createApi(fetchFn: Fetch = (...args) => fetch(...args)) {
     /** RF-API-03 */
     sendMessage: async (id: string, key: string, text: string): Promise<ApiResult<{ message_id: string; version: number }>> =>
       call(fetchFn, `/scenes/${encodeURIComponent(id)}/messages`, { method: 'POST', body: JSON.stringify({ text, key }) }),
+    /**
+     * RF-WRK-02: the capture of the version on screen, as `ModelView`'s `screenshot()` gives it (a PNG
+     * data URL). Only with the edit key. Answers 409 `stale_version` if a newer version exists.
+     */
+    saveScreenshot: async (id: string, key: string, version: number, image: string): Promise<ApiResult<{ screenshot: string }>> =>
+      call(fetchFn, `/scenes/${encodeURIComponent(id)}/screenshot`, { method: 'POST', body: JSON.stringify({ key, version, image }) }),
   }
 }
 

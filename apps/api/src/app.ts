@@ -4,6 +4,7 @@ import Fastify, { type FastifyError, type FastifyInstance, type FastifyReply } f
 import { LIMITS } from '@zene/scene-core'
 import type { Config } from './config.ts'
 import { hashKey, keyMatches, newEditKey, newSlug } from './keys.ts'
+import { parseScreenshot, SCREENSHOT_BODY_LIMIT } from './screenshot.ts'
 import type { ApiStore } from './store.ts'
 
 const ONE_MINUTE_MS = 60_000
@@ -32,6 +33,7 @@ export async function createApp(config: Config, store: ApiStore | null): Promise
   app.setErrorHandler((error: FastifyError, _req, reply) => {
     if (error.validation) return fail(reply, 400, 'invalid_request', 'Revisa lo que escribiste e inténtalo otra vez.')
     if (error.statusCode === 429) return fail(reply, 429, 'rate_limited', 'Vas muy rápido. Espera un minuto e inténtalo otra vez.')
+    if (error.statusCode === 413) return fail(reply, 413, 'too_large', 'El archivo es demasiado grande.')
     console.error('Unexpected API error', error)
     return fail(reply, 500, 'internal', 'Algo salió mal de nuestro lado. Inténtalo otra vez en un momento.')
   })
@@ -142,6 +144,46 @@ export async function createApp(config: Config, store: ApiStore | null): Promise
       if (scene.status !== 'ready') return fail(reply, 409, 'not_ready', 'La escena todavía no está lista para cambios.')
       const messageId = await store.queueEdit({ sceneId: id, text: req.body.text.trim(), version: scene.version })
       return reply.code(202).send({ ok: true, message_id: messageId, version: scene.version + 1 })
+    },
+  )
+
+  // RF-WRK-02 and RF-UX-10: the editor sends the viewer's capture of the version it shows.
+  // Needs the edit key, so only whoever made the scene sets its picture.
+  app.post<{ Params: { id: string }; Body: { key: string; version: number; image: string } }>(
+    '/scenes/:id/screenshot',
+    {
+      bodyLimit: SCREENSHOT_BODY_LIMIT,
+      config: limited,
+      schema: {
+        params: byId.schema.params,
+        body: {
+          type: 'object',
+          required: ['key', 'version', 'image'],
+          additionalProperties: false,
+          properties: {
+            key: { type: 'string', minLength: KEY_MIN, maxLength: KEY_MAX },
+            version: { type: 'integer', minimum: 1 },
+            image: { type: 'string', maxLength: SCREENSHOT_BODY_LIMIT },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      if (!store) return unavailable(reply)
+      const { id } = req.params
+      const scene = await store.getSceneById(id)
+      if (!scene) return fail(reply, 404, 'not_found', 'Esta escena no existe.')
+      const stored = await store.getKeyHash(id)
+      if (!stored || !keyMatches(req.body.key, stored)) {
+        return fail(reply, 403, 'invalid_key', 'Este enlace ya no sirve para editar. Abre el enlace que guardaste al crearla.')
+      }
+      if (scene.status !== 'ready' || scene.version !== req.body.version) {
+        return fail(reply, 409, 'stale_version', 'La escena cambió. Toma la captura de la versión nueva.')
+      }
+      const shot = parseScreenshot(req.body.image)
+      if (!shot) return fail(reply, 400, 'invalid_image', 'La captura debe ser una imagen PNG, JPEG o WebP de 3 MB como máximo.')
+      const url = await store.saveScreenshot({ sceneId: id, version: scene.version, ...shot })
+      return reply.code(201).send({ ok: true, screenshot: url })
     },
   )
 

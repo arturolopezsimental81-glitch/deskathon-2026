@@ -7,6 +7,8 @@ import { memoryStore, type MemoryStore } from './memory-store.ts'
 const config = readConfig({ CORS_ORIGINS: 'https://zene.pluver.com', RATE_LIMIT_PER_MINUTE: '3' }, 'abc12345')
 const roomy = readConfig({ CORS_ORIGINS: 'https://zene.pluver.com', RATE_LIMIT_PER_MINUTE: '100' }, 'abc12345')
 const PROMPT = 'Un templo maya con su plaza, un altar al centro y una estela junto a la escalera'
+// The smallest valid PNG: 1x1, one transparent pixel.
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 
 async function created(store: MemoryStore) {
   const app = await createApp(roomy, store)
@@ -129,6 +131,44 @@ describe('Zene API', () => {
     const blocked = await app.inject({ method: 'GET', url: '/api/health', headers: { origin: 'https://otro.com' } })
     expect(allowed.headers['access-control-allow-origin']).toBe('https://zene.pluver.com')
     expect(blocked.headers['access-control-allow-origin']).toBeUndefined()
+  })
+
+  it('RF-WRK-02 POST /scenes/:id/screenshot saves the capture of the current version', async () => {
+    const store = memoryStore()
+    const { app, body, key } = await created(store)
+    markReady(store, body.id)
+    store.versions.push({ scene_id: body.id, version: 1, web_glb: null, ar_glb: null, export_glb: null, screenshot: null, created_at: '' })
+    const r = await app.inject({ method: 'POST', url: `/scenes/${body.id}/screenshot`, payload: { key, version: 1, image: PNG } })
+    expect(r.statusCode).toBe(201)
+    const url = `memory://scenes/${body.id}/v1/shot.png`
+    expect(r.json()).toEqual({ ok: true, screenshot: url })
+    expect(store.scenes[0]?.screenshot).toBe(url)
+    expect(store.versions[0]?.screenshot).toBe(url)
+    expect(store.files.get(`${body.id}/v1/shot.png`)?.contentType).toBe('image/png')
+  })
+
+  it('RF-WRK-02 POST /scenes/:id/screenshot refuses a wrong key, an old version and a fake image', async () => {
+    const store = memoryStore()
+    const { app, body, key } = await created(store)
+    const send = (payload: object) => app.inject({ method: 'POST', url: `/scenes/${body.id}/screenshot`, payload })
+    expect((await send({ key, version: 1, image: PNG })).json()).toMatchObject({ error: 'stale_version' })
+    markReady(store, body.id)
+    expect((await send({ key: 'x'.repeat(32), version: 1, image: PNG })).statusCode).toBe(403)
+    expect((await send({ key, version: 2, image: PNG })).statusCode).toBe(409)
+    const notPng = `data:image/png;base64,${Buffer.from('<svg onload=alert(1)>').toString('base64')}`
+    expect((await send({ key, version: 1, image: notPng })).json()).toMatchObject({ error: 'invalid_image' })
+    expect((await send({ key, version: 1, image: 'https://example.com/a.png' })).statusCode).toBe(400)
+    expect(store.files.size).toBe(0)
+  })
+
+  it('RF-WRK-02 POST /scenes/:id/screenshot answers 413 to an image over the limit', async () => {
+    const store = memoryStore()
+    const { app, body, key } = await created(store)
+    markReady(store, body.id)
+    const huge = `data:image/png;base64,${'A'.repeat(5 * 1024 * 1024)}`
+    const r = await app.inject({ method: 'POST', url: `/scenes/${body.id}/screenshot`, payload: { key, version: 1, image: huge } })
+    expect(r.statusCode).toBe(413)
+    expect(r.json()).toMatchObject({ error: 'too_large' })
   })
 
   it('RF-INF-01 still reads the Spanish variable names as a fallback', () => {
