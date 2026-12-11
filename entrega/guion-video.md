@@ -1,29 +1,39 @@
 # Guion del video (2:00 como máximo)
 
-Escrito en M2, antes de construir. Lo que no está aquí no entra al MVP. Se afina en M8
-con las pantallas reales. Unas 250 palabras de voz en total. Todo lo que se ve es una
-corrida real en la URL pública; las esperas se cortan con letrero de tiempo real.
+Escrito en M2, antes de construir, y afinado el 11 de diciembre con el producto real. Unas
+220 palabras de voz. Todo lo que se ve es una corrida real en https://zene.pluver.com; las
+esperas se cortan con un letrero de tiempo real. Subtítulos quemados y voz de alguien del
+equipo.
 
 | # | Tiempo | Bloque | En pantalla | Voz | Se graba en |
 |---|---|---|---|---|---|
-| 1 | 0:00 a 0:10 | Problema | Una docente en su mesa, de noche, con su planeación de historia: "Mañana: templo maya". En su pantalla, una foto plana del templo. | "Mañana Laura tiene que explicar un templo maya. Lo único que tiene es una foto." | Toma real con una persona |
-| 2 | 0:10 a 0:25 | La persona pide | Escribe o dicta en una sola caja: "Un templo maya con su plaza y un altar, para mi clase de quinto". Botón "Armar escena". | "Lo describe con una frase. No sabe 3D ni programa." | URL pública (RF-01) |
-| 3 | 0:25 a 1:15 | Resultado terminado | La línea de tiempo de los agentes avanza: el planeador decide qué lleva el templo, el buscador consigue los modelos, el código acomoda, el validador rechaza un objeto flotando y el acomodador lo corrige. Aparece la escena, el enlace y el QR. Un alumno escanea el QR, recorre el templo en su celular y lo pone en realidad aumentada sobre su pupitre. | "Un equipo de agentes arma el lugar, revisa su propio trabajo y le entrega un enlace. Sus alumnos lo recorren o lo ponen sobre su mesa." | URL pública (RF-01, RF-02, RF-03, RF-04), celular Android |
-| 4 | 1:15 a 1:40 | Por dentro | Diagrama de los agentes. El validador en código. Números reales: tiempo por escena, objetos de librería contra generados, costo de la escena. | "El modelo solo decide qué va y dónde. El código acomoda y valida. Solo se genera con IA lo que no existe." | Pantalla de la app y diagrama |
-| 5 | 1:40 a 1:52 | En Deska | El panel "Mis escenas" en Deska con la escena en 3D. Otro agente de Deska pide una escena con `create_scene` y la ve con `get_screenshot`. | "También vive en Deska: cualquier agente puede pedir y revisar escenas." | App de Deska (RF-05) |
-| 6 | 1:52 a 2:00 | Cierre | URL, QR, repo y equipo. | "Para quien necesita mostrar un lugar sin saber 3D." | |
+| 1 | 0:00 a 0:10 | Problema | Una maestra de noche frente a su computadora (actuado por el equipo, se dice en el letrero). En el proyector, una foto plana de un templo. Abajo, en chico: «75.4 % de los docentes usa recursos que diseña él mismo · Mejoredu». | «Mañana una maestra tiene que explicar un templo maya. Lo único que tiene es una foto en el proyector.» | Toma con una persona |
+| 2 | 0:10 a 0:22 | La persona pide | Inicio de zene. Escribe en la caja: «Un templo maya escalonado con su plaza, un altar al frente, estelas y palmeras alrededor». Toca «Crear escena». | «Con zene lo describe en una frase. No sabe 3D y no lo necesita.» | URL pública (RF-01) |
+| 3 | 0:22 a 0:55 | Los agentes trabajan | La línea de tiempo avanza con Planificador, Buscador, Constructor y Revisor. Zoom al **Rechazo** del Revisor y a la **Corrección**. Letrero «tiempo real: 27 s». Aparece el templo y la cámara lo recorre. | «Cuatro agentes trabajan por ella. El Planificador decide qué lleva el templo y dónde va cada pieza. El Revisor encontró un error y lo mandó corregir. En medio minuto, la escena está lista.» | URL pública (RF-01, RF-02) |
+| 4 | 0:55 a 1:15 | Compartir y cambiar | Tarjeta «Comparte tu escena» con el QR. Un celular escanea, recorre el templo en primera persona y toca «Ver en AR»: el templo sobre un pupitre. Vuelta a la computadora: «Agrega una fuente frente al altar», sale la versión 2 con el mismo enlace. | «La comparte con un QR. Sus alumnos la recorren en el celular o la ponen sobre la mesa. ¿Quiere un cambio? Lo pide con otra frase y el enlace no cambia.» | URL pública y un Android (RF-03, RF-04) |
+| 5 | 1:15 a 1:38 | Por dentro | Diagrama de una línea: frase → Planificador (Sonnet 5.5) → validador en código → Haiku 5.5 corrige → `.glb`. Junto, los números: 97 modelos CC0 · 5 reglas del validador · unos 0.01 USD por escena con tope de 0.25 USD. | «Claude planea y corrige, pero quien decide si la escena es válida es el código: nada encimado, nada flotando, solo piezas que existen. Cada escena cuesta alrededor de un centavo y tiene un tope.» | Diagrama y la línea de tiempo |
+| 6 | 1:38 a 1:52 | En Deska | El panel de zene en Deska. Otro agente de Deska pide una escena con `create_scene` y entrega el enlace con `get_share_link`. | «Y vive en Deska: otro agente puede pedir una escena, revisarla y compartirla desde el panel.» | App de Deska (RF-05) |
+| 7 | 1:52 a 2:00 | Cierre | zene.pluver.com, el repo y «Claudepeteros Inc.». | «zene. Describe un lugar. Compártelo en 3D.» | |
 
-Palabras de la voz: unas 120 · Duración estimada: 2:00
+Palabras de la voz: unas 220 · Duración estimada: 2:00
+
+## Condiciones antes de grabar
+
+- **El rechazo del Revisor tiene que ser real.** Hasta el 11 de diciembre no ha salido en ninguna corrida real. Probar pedidos más cargados hasta que salga uno y grabar ese. Si no sale, se quita «encontró un error» de la voz de la toma 3 y no se finge.
+- **Toma 6 solo si el panel funciona en Deska.** Si no está, sus 14 segundos pasan a la toma 3 (más recorrido) y a la toma 5.
+- **Toma 4 con AR solo si se probó en Android** (tarea V-0b). Si no, se muestra el recorrido en el celular y se quita «o la ponen sobre la mesa».
+- Las cifras de la toma 5 se vuelven a medir el sábado con la corrida que se grabe.
 
 ## Lista de tomas para grabar
 
-- [ ] Toma 1: docente real (o actor del equipo) con la foto plana del templo.
+- [ ] Toma 1: la maestra (actuada) con la foto plana del templo.
 - [ ] Toma 2: escribir el pedido en la URL pública.
-- [ ] Toma 3a: línea de tiempo de agentes con la corrección del validador (corrida real acelerada).
-- [ ] Toma 3b: escanear el QR con un celular Android y recorrer el templo.
-- [ ] Toma 3c: realidad aumentada sobre una mesa.
-- [ ] Toma 4: diagrama y números de la corrida.
-- [ ] Toma 5: panel en Deska con otro agente usando `create_scene`.
+- [ ] Toma 3: línea de tiempo con el rechazo y la corrección reales, y la escena terminada.
+- [ ] Toma 4a: escanear el QR con un Android y recorrer el templo.
+- [ ] Toma 4b: realidad aumentada sobre una mesa.
+- [ ] Toma 4c: pedir el cambio y ver la versión 2.
+- [ ] Toma 5: diagrama y números de la corrida grabada.
+- [ ] Toma 6: panel en Deska con otro agente usando `create_scene` y `get_share_link`.
 
 ## Medición final
 
