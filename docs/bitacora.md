@@ -17,6 +17,25 @@
 | M-5 · Estructuras generadas por código | RF-06 | René (Motor) | pendiente (Should) | Pirámide escalonada, muros y plaza salen de parámetros. Prueba del número de escalones, la altura y la base |
 | A-7 · Revisión visual con capturas, hasta 2 rondas | RF-AG-03 | René (Agente) | pendiente (depende del renderer) | Sonnet ve la captura general y la de primera persona, y pide ajustes que quedan en la línea de tiempo |
 | W-1 · Ciclo de jobs del worker y `Dockerfile` | RF-WRK-01, RF-WRK-03, RNF-WRK-01, RNF-WRK-02 | René (Agente) | hecho (9 pruebas; `claim_job` aplicada; 1 corrida real contra Supabase: escena `ready` en 10.9 s, 0.0087 USD, 3 .glb públicos con HTTP 200). Falta el servicio en EasyPanel | El worker toma 1 job a la vez con `claim_job` (`FOR UPDATE SKIP LOCKED`), corre `create_scene`, `edit_scene` o `rebuild`, sube los tres .glb a `scenes/{id}/v{n}/`, guarda la versión, los mensajes, `job_events` y `llm_calls`, y deja la escena `ready`. Reintenta 2 veces y después deja la escena `failed` con un evento `error` |
+| D-1 · Supabase: tablas, RLS, buckets y Realtime | RF-DAT-01, RF-DAT-02, RF-DAT-03, RNF-DAT-01 | Arturo (Datos) | hecho | 8 tablas con RLS, 3 buckets, `job_events` en Realtime; 38 de 38 pruebas de acceso negado |
+| D-2 · Primer deploy de web y API | RF-INF-01, RF-INF-02 | Arturo (Deploy) | hecho | `zene.pluver.com` y `api-zene.pluver.com` con la huella `f137bb30` |
+| API-1 · Rutas de la API: crear, leer, editar y versiones | RF-API-01 a RF-API-05 | Arturo (API) | en curso: código en `main` (07669a3, pruebas en verde); falta aplicar la migración `scene_edit_keys` y desplegar (en línea sigue `27161cb0`) | `POST /scenes` encola `create_scene` y devuelve enlace público y de edición; `GET` de escena, eventos y versiones; `POST /scenes/:id/messages` encola `edit_scene` |
+| D-3 · Catálogo de modelos en Supabase (`import-assets`) | RF-CAT-01 a RF-CAT-04 | Arturo (Datos) | en curso (la tabla `assets` tiene 0 filas) | Cada modelo en el bucket `assets` con su fila, con el origen en el centro de su base |
+| D-4 · Servicio worker en EasyPanel | RF-INF-01, RNF-WRK-01 | Arturo (Deploy) | pendiente | Corre con `apps/worker/Dockerfile` y sus 3 variables |
+| D-5 · Servicio renderer de capturas | RF-WRK-02, RNF-WRK-03 | Arturo (Deploy) | pendiente | `POST /shot` devuelve la captura general y la de primera persona |
+| D-6 · Meshy para la pieza que falta | RF-MSH-01, RF-MSH-02, RNF-MSH-01 | Arturo (Datos) | pendiente | Un job `meshy_asset` crea el modelo y encola `rebuild` |
+| D-7 · Decidir si Vercel queda de respaldo | RF-INF-03 | Arturo (Deploy) | pendiente | Notion y el repo dicen lo mismo |
+| D-8 · Integrar la rama `diseno/zene-ui` a `main` | RF-FE-07, RF-UX-11 | Arturo (Diseño) | en curso | `packages/ui` en `main`, con el `DESIGN.md` igual a Notion |
+| V-0 · Prueba del cubo con WebGL en Deska | RF-DSK-01, RNF-DSK-03 | Miguel (Deska) | en curso | El cubo se ve en panel visible y oculto, con sdk 6 y 8; resultado en el ADR-0006 |
+| V-0b · AR en Android con model-viewer | RF-VIS-02, RNF-VIS-01 | Miguel (Visor) | en curso | Un .glb se pone sobre la mesa en un Android con HTTPS |
+| V-1 · `packages/viewer`: recorrido y captura | RF-VIS-01, RF-VIS-03, RF-VIS-04 | Miguel (Visor) | en curso (no está en GitHub todavía) | `SceneView` con primera persona, `screenshot()` y modelos solo por `AssetSource`, en `main` |
+| V-2 · Páginas web: inicio, editor, compartir y AR | RF-FE-01 a RF-FE-06, RF-UX-01 a RF-UX-07, RF-UX-10 | Miguel (Visor) | bloqueada: falta `packages/ui` en `main` | `/`, `/c/:id`, `/s/:slug` y `/ar/:slug` funcionan contra la API real |
+| V-3 · Panel A de Deska (acciones, sin red) | RF-DSK-01 a RF-DSK-03, RF-DSK-05 | Miguel (Deska) | pendiente (depende de V-0) | Acciones `create_scene`, `edit_scene`, `get_scene`, `get_screenshot` y `get_share_link` |
+| V-4 · Panel B de Deska (línea de tiempo en vivo) | RF-DSK-04 | Miguel (Deska) | pendiente | El panel con red muestra `job_events` en vivo |
+| C-1 · CLI `npx zene` y `SKILL.md` | RF-CLI-01 a RF-CLI-03 | sin dueño | pendiente | `npx zene create` y `edit` imprimen JSON; el skill enseña a usarlo |
+| E-1 · Guion y video de 2 minutos | RF-ENT-02 a RF-ENT-04 | Miguel (Demo) | pendiente (límite: sáb 10:30) | Video sin cuenta con una corrida real, un rechazo del validador y el panel de Deska |
+| E-2 · Entrevista con una docente | docs/entrevistas.md | Miguel (Demo) | pendiente | 5 minutos por WhatsApp anotados en `docs/entrevistas.md` |
+| E-3 · README, descripción y repo público | RF-ENT-01, RF-ENT-05, RF-ENT-06 | Arturo (Demo) | pendiente (límite: sáb 11:30) | README para el jurado con instalación del panel; repo público sin secretos |
 
 ## Despliegues
 
