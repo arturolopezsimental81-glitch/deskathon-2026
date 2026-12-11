@@ -2,13 +2,7 @@
 // Los problemas regresan al modelo como datos tipados para que corrija.
 
 import type { ObjetoEscena, SceneDoc } from './scene-doc.ts'
-
-/** Huella de un asset del catálogo, en celdas, y su altura en metros, a escala 1. */
-export interface Huella {
-  w: number
-  d: number
-  alto: number
-}
+import { huellaEnCeldas, type Huella } from './transformar.ts'
 
 export type TipoProblema = 'overlap' | 'floating' | 'out_of_bounds' | 'blocks_entrance' | 'unknown_asset'
 
@@ -31,9 +25,7 @@ interface Caja {
 }
 
 function caja(o: ObjetoEscena, h: Huella): Caja {
-  const girado = o.rot === 90 || o.rot === 270
-  const w = Math.max(1, Math.ceil((girado ? h.d : h.w) * o.scale))
-  const d = Math.max(1, Math.ceil((girado ? h.w : h.d) * o.scale))
+  const { w, d } = huellaEnCeldas(o, h)
   return { x0: o.x, z0: o.z, x1: o.x + w, z1: o.z + d, y0: o.y, y1: o.y + h.alto * o.scale }
 }
 
