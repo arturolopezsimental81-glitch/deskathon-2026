@@ -65,7 +65,7 @@ export function supabaseStore(url: string, serviceRoleKey: string): ApiStore {
     },
     async listEvents(sceneId) {
       return check(
-        await db.from('job_events').select('id, ts, agent, kind, message').eq('scene_id', sceneId).order('id').limit(MAX_EVENTS),
+        await db.from('job_events').select('id, ts, agent, kind, message, data').eq('scene_id', sceneId).order('id').limit(MAX_EVENTS),
         'events',
       ) as SceneEvent[]
     },

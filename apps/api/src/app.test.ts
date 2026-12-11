@@ -76,10 +76,19 @@ describe('Zene API', () => {
   it('RF-API-02 GET /scenes/:id/events lists the timeline and rejects bad ids', async () => {
     const store = memoryStore()
     const { app, body } = await created(store)
-    store.events.push({ id: 1, scene_id: body.id, ts: '2026-12-10T20:41:00Z', agent: 'planner', kind: 'plan', message: 'Planeé el templo.' })
+    store.events.push({ id: 1, scene_id: body.id, ts: '2026-12-10T20:41:00Z', agent: 'planner', kind: 'plan', message: 'Planeé el templo.', data: {} })
     const r = await app.inject({ method: 'GET', url: `/scenes/${body.id}/events` })
     expect(r.json()).toMatchObject({ ok: true, events: [{ id: 1, agent: 'planner', kind: 'plan' }] })
     expect((await app.inject({ method: 'GET', url: '/scenes/not-a-uuid/events' })).statusCode).toBe(400)
+  })
+
+  it('RF-API-02 GET /scenes/:id/events returns each event data, so the web can tell the steps apart', async () => {
+    const store = memoryStore()
+    const { app, body } = await created(store)
+    const check = { step: 'check', objects: 28, issues: 0, types: [], rounds: 0, stopped: null }
+    store.events.push({ id: 7, scene_id: body.id, ts: '2026-12-11T00:41:00Z', agent: 'reviewer', kind: 'plan', message: 'Checked 28 object(s), no issues', data: check })
+    const r = await app.inject({ method: 'GET', url: `/scenes/${body.id}/events` })
+    expect(r.json().events[0]).toMatchObject({ agent: 'reviewer', kind: 'plan', data: check })
   })
 
   it('RF-API-03 POST /scenes/:id/messages queues an edit with the right key', async () => {

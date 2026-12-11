@@ -21,6 +21,8 @@ export interface SceneEvent {
   agent: string
   kind: string
   message: string
+  /** Numbers and step of the event (data.step, counts, issue types). Public, like the row in Realtime. */
+  data: Record<string, unknown> | null
 }
 
 export interface SceneVersion {
