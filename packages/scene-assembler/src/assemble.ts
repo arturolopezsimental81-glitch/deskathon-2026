@@ -91,7 +91,11 @@ export async function assembleScene(
   out.addChild(root)
   // Without a default scene some viewers (Blender, Godot, online checkers) show nothing.
   doc.getRoot().setDefaultScene(out)
-  if (variant !== 'ar') addFloorAndWalls(doc, root, scene)
+  // export (RF-ASM-02): structure and objects in their own groups, easy to pick in Blender or Godot.
+  const structure = variant === 'export' ? doc.createNode('structure') : root
+  const objects = variant === 'export' ? doc.createNode('objects') : root
+  if (variant === 'export') root.addChild(structure).addChild(objects)
+  if (variant !== 'ar') addFloorAndWalls(doc, structure, scene)
 
   const missing = new Set(scene.objects.map((o) => o.asset).filter((id) => !footprints.has(id)))
   const templates = new Map<string, Node[]>()
@@ -109,9 +113,15 @@ export async function assembleScene(
       .setRotation(yRotation(t.rotationY))
       .setScale([t.scale, t.scale, t.scale])
     for (const part of template) node.addChild(cloneTree(doc, part))
-    root.addChild(node)
+    objects.addChild(node)
   }
   for (const nodes of templates.values()) nodes.forEach(disposeTree)
+
+  // Godot's importer turns a mesh node named `*-col` into the mesh plus its collision, so the
+  // exported scene can be walked without going through floors, walls or objects.
+  if (variant === 'export') {
+    for (const n of doc.getRoot().listNodes()) if (n.getMesh() && !n.getName().endsWith('-col')) n.setName(`${n.getName()}-col`)
+  }
 
   if (variant === 'ar') {
     const k = AR_SIZE_M / (Math.max(scene.grid.w, scene.grid.d) * CELL_SIZE_M)

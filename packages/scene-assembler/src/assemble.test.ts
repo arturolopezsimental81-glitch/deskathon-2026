@@ -125,6 +125,25 @@ describe('RF-ASM-01 assembleScene', () => {
     }
   })
 
+  it('RF-ASM-02 export groups the structure and the objects under one root named after the scene', async () => {
+    const { document } = await assembleScene(scene(), footprints, source, 'export')
+    const [root] = document.getRoot().listScenes()[0]?.listChildren() ?? []
+    expect(root?.getName()).toBe('Templo_maya')
+    const groups = root?.listChildren() ?? []
+    expect(groups.map((g) => g.getName())).toEqual(['structure', 'objects'])
+    expect(groups[0]?.listChildren().map((n) => n.getName())).toEqual(['floor-col', 'wall_0-col'])
+    expect(groups[1]?.listChildren().map((n) => n.getName())).toEqual(['obj_0_test_altar', 'obj_1_test_stela', 'obj_2_test_altar'])
+  })
+
+  it('RF-ASM-02 every mesh of the export has the -col suffix for Godot, and web keeps plain names', async () => {
+    const exp = await assembleScene(scene(), footprints, source, 'export')
+    const withMesh = exp.document.getRoot().listNodes().filter((n) => n.getMesh())
+    expect(withMesh.length).toBeGreaterThan(0)
+    for (const n of withMesh) expect(n.getName()).toMatch(/-col$/)
+    const web = await assembleScene(scene(), footprints, source, 'web')
+    expect(names(web.document).some((n) => n.endsWith('-col'))).toBe(false)
+  })
+
   it('RNF-VIS-03 uses no compression extensions (no Draco, meshopt or KTX2)', async () => {
     const { document } = await assembleScene(scene(), footprints, source, 'web')
     expect(document.getRoot().listExtensionsUsed()).toEqual([])
