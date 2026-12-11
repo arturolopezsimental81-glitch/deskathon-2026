@@ -4,11 +4,16 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "dev": "node --env-file=../../.env.local --experimental-strip-types --watch src/main.ts",
+    "start": "node --experimental-strip-types src/main.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
+    "@gltf-transform/core": "^4.5.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "@zene/scene-assembler": "workspace:*",
     "@zene/scene-core": "workspace:*"
   },
   "devDependencies": {
