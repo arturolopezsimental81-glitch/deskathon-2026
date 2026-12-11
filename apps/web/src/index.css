@@ -1,34 +1,3 @@
 /* The whole design system lives in @zene/ui. This file only tells Tailwind to scan the web app too. */
 @import "@zene/ui/globals.css";
 @source "./";
-
-/* Landing motion (screens/landing): only transform and opacity, the token curve. Used with motion-safe:. */
-@keyframes landing-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-/* The short green highlight over the request box when an example arrives: up fast, then fades. */
-@keyframes landing-flash {
-  25% {
-    opacity: 1;
-  }
-}
-/* «Ponlo en tu mesa»: the placement ring sweeps and the phone icon tilts while it looks for the table. */
-@keyframes landing-scan {
-  from {
-    transform: perspective(420px) rotateX(62deg) translateX(-18px);
-  }
-  to {
-    transform: perspective(420px) rotateX(62deg) translateX(18px);
-  }
-}
-@keyframes landing-tilt {
-  from {
-    transform: rotate(-8deg);
-  }
-  to {
-    transform: rotate(8deg);
-  }
-}

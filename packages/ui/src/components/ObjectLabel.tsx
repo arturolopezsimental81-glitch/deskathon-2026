@@ -16,21 +16,17 @@ export function ObjectLabel({
   name,
   size,
   state,
-  stateLabel,
   selected = false,
   className,
 }: {
   name: string
   /** For example "1.6 × 0.4 × 0.4 m". */
   size: string
-  /** Without a state the label only names the object (no badge). */
-  state?: ObjectState
-  /** Text of the state badge in the page's language. Spanish by default. */
-  stateLabel?: string
+  state: ObjectState
   selected?: boolean
   className?: string
 }) {
-  const s = state ? STATE[state] : null
+  const s = STATE[state]
   return (
     <div
       className={cn(
@@ -44,7 +40,7 @@ export function ObjectLabel({
         <span className="text-[13px] font-medium text-foreground">{name}</span>
         <span className="text-xs text-muted-foreground tabular-nums">{size}</span>
       </div>
-      {s ? <Badge tone={s.tone}>{stateLabel ?? s.text}</Badge> : null}
+      <Badge tone={s.tone}>{s.text}</Badge>
     </div>
   )
 }

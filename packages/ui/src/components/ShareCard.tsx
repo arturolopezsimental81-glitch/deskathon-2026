@@ -20,13 +20,6 @@ export interface ShareCardProps {
   versionNote?: string
   /** Texts of the card. Spanish by default (the Deska panel uses it as is). */
   labels?: Partial<ShareCardLabels>
-  /**
-   * «Copiar enlace» is the screen's primary action by default. A page whose primary action is another one
-   * (the landing: «Crear escena») passes 'secondary' to keep a single green button.
-   */
-  copyVariant?: 'primary' | 'secondary'
-  /** Heading level of the title: h2 by default, h3 when the card sits under a section's h2. */
-  headingLevel?: 'h2' | 'h3'
   className?: string
 }
 
@@ -79,19 +72,16 @@ export function ShareCard({
   exporting = false,
   versionNote,
   labels,
-  copyVariant = 'primary',
-  headingLevel = 'h2',
   className,
 }: ShareCardProps) {
   const fieldId = useId()
   const l = { ...SHARE_CARD_LABELS, ...labels }
-  const Heading = headingLevel
   return (
     <section aria-labelledby={`${fieldId}-title`} className={cn('grid gap-5 rounded-lg border bg-card p-6', className)}>
       <div className="grid gap-1">
-        <Heading id={`${fieldId}-title`} className="font-display text-2xl font-semibold tracking-tight">
+        <h2 id={`${fieldId}-title`} className="font-display text-2xl font-semibold tracking-tight">
           {l.title}
-        </Heading>
+        </h2>
         <p className="text-sm text-muted-foreground">{versionNote ?? l.anyone}</p>
       </div>
 
@@ -107,7 +97,7 @@ export function ShareCard({
             onFocus={(e) => e.currentTarget.select()}
             className="h-11 min-w-0 flex-1 rounded-md border border-input-strong bg-background px-3 text-sm text-foreground"
           />
-          <Button variant={copyVariant} onClick={onCopy}>
+          <Button onClick={onCopy}>
             {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
             {copied ? l.copied : l.copy}
           </Button>
