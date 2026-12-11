@@ -41,10 +41,12 @@ Monorepo con pnpm (`apps/` y `packages/`). Node 22 o más nuevo.
 | `node scripts/build-id.mjs` | La huella del código que debe publicarse |
 | `pnpm verificar-deploy` | Confirma que `zene.pluver.com` y `api-zene.pluver.com` tienen esa huella |
 
-Paquetes: `packages/scene-core` (contrato `SceneDoc` y validador, seguro para el panel de
-Deska), `apps/api` (Fastify), `apps/web` (Vite y React). Faltan `worker`, `renderer`,
-`cli`, `deska-panel`, `viewer` y `host`. Cada app tiene su `Dockerfile` con la raíz del
-repo como contexto de build.
+Paquetes: `packages/scene-core` (contrato `SceneDoc`, validador, transformaciones y
+parche, seguro para el panel de Deska), `packages/scene-assembler` (los tres .glb con
+glTF-Transform), `apps/api` (Fastify), `apps/web` (Vite y React) y `apps/worker` (agentes:
+planeador, corrector, edición y `runCreateScene`; todavía sin ciclo de jobs ni
+`Dockerfile`). Faltan `renderer`, `cli`, `deska-panel`, `viewer` y `host`. Cada app tiene
+su `Dockerfile` con la raíz del repo como contexto de build.
 
 ## Dónde está cada cosa
 
