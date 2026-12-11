@@ -6,14 +6,14 @@
 
 import type { Footprint } from '@zene/scene-core'
 import type { ViewerAssetSource } from '@zene/viewer'
+import { modelFileName } from './assets-names.ts'
 
 type CatalogFile = Record<string, Footprint>
 
 const catalogFiles = import.meta.glob<CatalogFile>('./bundle/catalog.json', { eager: true, import: 'default' })
 const modelFiles = import.meta.glob<string>('./bundle/models/*.gltf', { query: '?raw', import: 'default' })
 
-/** `kenney/altar_01` is stored as `kenney__altar_01.gltf`. */
-export const modelFileName = (assetId: string) => `${assetId.replaceAll('/', '__')}.gltf`
+export { modelFileName } from './assets-names.ts'
 
 export const footprints: ReadonlyMap<string, Footprint> = new Map(Object.entries(Object.values(catalogFiles)[0] ?? {}))
 

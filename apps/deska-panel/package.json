@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "bundle": "node --env-file=../../.env.local --experimental-strip-types scripts/bundle-assets.ts",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
@@ -20,6 +21,7 @@
     "three": "^0.183.2"
   },
   "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
     "@types/node": "^22.0.0",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.0",

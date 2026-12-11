@@ -1,0 +1,294 @@
+{
+ "scene_id": "pffxi2w8",
+ "version": 2,
+ "objects": [
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 6,
+   "z": 2,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 8,
+   "z": 2,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 10,
+   "z": 2,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 12,
+   "z": 2,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 6,
+   "z": 4,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 8,
+   "z": 4,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 10,
+   "z": 4,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 12,
+   "z": 4,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 6,
+   "z": 6,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 8,
+   "z": 6,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 10,
+   "z": 6,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 12,
+   "z": 6,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 7,
+   "z": 2,
+   "y": 2,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 9,
+   "z": 2,
+   "y": 2,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 11,
+   "z": 2,
+   "y": 2,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 7,
+   "z": 4,
+   "y": 2,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 9,
+   "z": 4,
+   "y": 2,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 11,
+   "z": 4,
+   "y": 2,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 8,
+   "z": 2,
+   "y": 4,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 10,
+   "z": 2,
+   "y": 4,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_block_stone",
+   "x": 9,
+   "z": 2,
+   "y": 6,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/altar_stone",
+   "x": 9,
+   "z": 2,
+   "y": 8,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_steps_stone",
+   "x": 9,
+   "z": 8,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_steps_stone",
+   "x": 9,
+   "z": 6,
+   "y": 2,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/cliff_steps_stone",
+   "x": 9,
+   "z": 4,
+   "y": 4,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/path_stone",
+   "x": 9,
+   "z": 10,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/altar_stone",
+   "x": 9,
+   "z": 12,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/path_stone",
+   "x": 9,
+   "z": 14,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/path_stone",
+   "x": 9,
+   "z": 16,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/statue_obelisk",
+   "x": 6,
+   "z": 12,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/statue_obelisk",
+   "x": 13,
+   "z": 12,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/tree_palm",
+   "x": 2,
+   "z": 3,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/tree_palmTall",
+   "x": 16,
+   "z": 3,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/tree_palmBend",
+   "x": 3,
+   "z": 10,
+   "y": 0,
+   "rot": 90,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/tree_palmDetailedTall",
+   "x": 15,
+   "z": 10,
+   "y": 0,
+   "rot": 0,
+   "scale": 1
+  },
+  {
+   "asset": "kenney/tree_palm",
+   "x": 3,
+   "z": 16,
+   "y": 0,
+   "rot": 180,
+   "scale": 1
+  }
+ ]
+}

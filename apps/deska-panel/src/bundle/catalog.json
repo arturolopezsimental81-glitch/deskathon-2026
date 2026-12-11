@@ -1,0 +1,487 @@
+{
+ "kenney/altar_stone": {
+  "w": 2,
+  "d": 2,
+  "height": 0.975
+ },
+ "kenney/altar_wood": {
+  "w": 2,
+  "d": 2,
+  "height": 1.075
+ },
+ "kenney/banner_red": {
+  "w": 1,
+  "d": 1,
+  "height": 1.679
+ },
+ "kenney/bench": {
+  "w": 1,
+  "d": 1,
+  "height": 0.94
+ },
+ "kenney/benchCushion": {
+  "w": 1,
+  "d": 1,
+  "height": 0.92
+ },
+ "kenney/bookcaseClosedWide": {
+  "w": 2,
+  "d": 1,
+  "height": 1.58
+ },
+ "kenney/bookcaseOpen": {
+  "w": 1,
+  "d": 1,
+  "height": 1.76
+ },
+ "kenney/bridge_draw": {
+  "w": 3,
+  "d": 3,
+  "height": 0.3
+ },
+ "kenney/candle_multiple": {
+  "w": 1,
+  "d": 1,
+  "height": 0.4
+ },
+ "kenney/chair": {
+  "w": 1,
+  "d": 1,
+  "height": 0.94
+ },
+ "kenney/chairCushion": {
+  "w": 1,
+  "d": 1,
+  "height": 0.92
+ },
+ "kenney/cliff_block_stone": {
+  "w": 2,
+  "d": 2,
+  "height": 2
+ },
+ "kenney/cliff_blockHalf_stone": {
+  "w": 2,
+  "d": 2,
+  "height": 1
+ },
+ "kenney/cliff_blockQuarter_stone": {
+  "w": 2,
+  "d": 2,
+  "height": 0.5
+ },
+ "kenney/cliff_steps_stone": {
+  "w": 2,
+  "d": 2,
+  "height": 2
+ },
+ "kenney/cliff_stepsCorner_stone": {
+  "w": 2,
+  "d": 2,
+  "height": 2
+ },
+ "kenney/cliff_stepsCornerInner_stone": {
+  "w": 2,
+  "d": 2,
+  "height": 2
+ },
+ "kenney/cliff_top_stone": {
+  "w": 2,
+  "d": 1,
+  "height": 2
+ },
+ "kenney/column_large": {
+  "w": 1,
+  "d": 1,
+  "height": 2.26
+ },
+ "kenney/detail_bowl": {
+  "w": 1,
+  "d": 1,
+  "height": 0.26
+ },
+ "kenney/detail_chalice": {
+  "w": 1,
+  "d": 1,
+  "height": 0.498
+ },
+ "kenney/door": {
+  "w": 1,
+  "d": 1,
+  "height": 1.816
+ },
+ "kenney/doorwayFront": {
+  "w": 1,
+  "d": 1,
+  "height": 2.019
+ },
+ "kenney/fire_basket": {
+  "w": 1,
+  "d": 1,
+  "height": 0.336
+ },
+ "kenney/flag_banner_long": {
+  "w": 1,
+  "d": 2,
+  "height": 6.51
+ },
+ "kenney/flag_pennant": {
+  "w": 1,
+  "d": 2,
+  "height": 2.597
+ },
+ "kenney/fountain_center": {
+  "w": 2,
+  "d": 2,
+  "height": 0.28
+ },
+ "kenney/fountain_round": {
+  "w": 4,
+  "d": 4,
+  "height": 0.56
+ },
+ "kenney/furniture_wall": {
+  "w": 2,
+  "d": 1,
+  "height": 2.579
+ },
+ "kenney/gate": {
+  "w": 1,
+  "d": 2,
+  "height": 2.731
+ },
+ "kenney/hanging_moss": {
+  "w": 1,
+  "d": 1,
+  "height": 0.957
+ },
+ "kenney/hedge": {
+  "w": 1,
+  "d": 2,
+  "height": 0.5
+ },
+ "kenney/hedge_large": {
+  "w": 1,
+  "d": 2,
+  "height": 1.2
+ },
+ "kenney/lampRoundFloor": {
+  "w": 1,
+  "d": 1,
+  "height": 1.72
+ },
+ "kenney/lampSquareFloor": {
+  "w": 1,
+  "d": 1,
+  "height": 1.72
+ },
+ "kenney/lampWall": {
+  "w": 1,
+  "d": 1,
+  "height": 0.186
+ },
+ "kenney/lantern": {
+  "w": 1,
+  "d": 1,
+  "height": 3.112
+ },
+ "kenney/lantern_candle": {
+  "w": 1,
+  "d": 1,
+  "height": 0.775
+ },
+ "kenney/metal_gate": {
+  "w": 1,
+  "d": 2,
+  "height": 2.19
+ },
+ "kenney/path_stone": {
+  "w": 2,
+  "d": 2,
+  "height": 0.1
+ },
+ "kenney/path_stoneCircle": {
+  "w": 2,
+  "d": 2,
+  "height": 0.1
+ },
+ "kenney/pillar_large": {
+  "w": 1,
+  "d": 1,
+  "height": 2.251
+ },
+ "kenney/pillar_obelisk": {
+  "w": 1,
+  "d": 1,
+  "height": 2.024
+ },
+ "kenney/pillar_square": {
+  "w": 1,
+  "d": 1,
+  "height": 2.3
+ },
+ "kenney/pillar_stone": {
+  "w": 1,
+  "d": 1,
+  "height": 2
+ },
+ "kenney/plant_bush": {
+  "w": 1,
+  "d": 1,
+  "height": 0.489
+ },
+ "kenney/plant_bushLarge": {
+  "w": 1,
+  "d": 1,
+  "height": 0.486
+ },
+ "kenney/plant_flatTall": {
+  "w": 1,
+  "d": 1,
+  "height": 0.569
+ },
+ "kenney/platform_stone": {
+  "w": 2,
+  "d": 2,
+  "height": 0.165
+ },
+ "kenney/pot_large": {
+  "w": 1,
+  "d": 1,
+  "height": 0.4
+ },
+ "kenney/pottedPlant": {
+  "w": 1,
+  "d": 1,
+  "height": 1.308
+ },
+ "kenney/rock_largeA": {
+  "w": 2,
+  "d": 2,
+  "height": 0.52
+ },
+ "kenney/rocks_tall": {
+  "w": 2,
+  "d": 2,
+  "height": 1.175
+ },
+ "kenney/rugRectangle": {
+  "w": 3,
+  "d": 2,
+  "height": 0.02
+ },
+ "kenney/rugRound": {
+  "w": 2,
+  "d": 2,
+  "height": 0.02
+ },
+ "kenney/sideTable": {
+  "w": 1,
+  "d": 1,
+  "height": 0.769
+ },
+ "kenney/stairs_stone": {
+  "w": 1,
+  "d": 3,
+  "height": 2.025
+ },
+ "kenney/stall": {
+  "w": 2,
+  "d": 2,
+  "height": 0.731
+ },
+ "kenney/statue_block": {
+  "w": 1,
+  "d": 1,
+  "height": 0.8
+ },
+ "kenney/statue_column": {
+  "w": 1,
+  "d": 1,
+  "height": 2
+ },
+ "kenney/statue_columnDamaged": {
+  "w": 1,
+  "d": 1,
+  "height": 1.4
+ },
+ "kenney/statue_head": {
+  "w": 2,
+  "d": 1,
+  "height": 2
+ },
+ "kenney/statue_obelisk": {
+  "w": 1,
+  "d": 1,
+  "height": 1.751
+ },
+ "kenney/statue_ring": {
+  "w": 2,
+  "d": 1,
+  "height": 1.593
+ },
+ "kenney/stone_largeA": {
+  "w": 2,
+  "d": 2,
+  "height": 0.52
+ },
+ "kenney/stone_tallA": {
+  "w": 2,
+  "d": 2,
+  "height": 1.992
+ },
+ "kenney/stone_wall": {
+  "w": 2,
+  "d": 1,
+  "height": 1.45
+ },
+ "kenney/stone_wall_column": {
+  "w": 2,
+  "d": 1,
+  "height": 1.7
+ },
+ "kenney/stone_wall_damaged": {
+  "w": 2,
+  "d": 1,
+  "height": 1.45
+ },
+ "kenney/table": {
+  "w": 2,
+  "d": 1,
+  "height": 0.653
+ },
+ "kenney/tableCloth": {
+  "w": 2,
+  "d": 1,
+  "height": 0.653
+ },
+ "kenney/tableGlass": {
+  "w": 2,
+  "d": 1,
+  "height": 0.653
+ },
+ "kenney/tower_hexagon_base": {
+  "w": 3,
+  "d": 3,
+  "height": 3.93
+ },
+ "kenney/tower_hexagon_roof": {
+  "w": 3,
+  "d": 3,
+  "height": 2.49
+ },
+ "kenney/tower_square": {
+  "w": 3,
+  "d": 3,
+  "height": 3.93
+ },
+ "kenney/tower_square_base": {
+  "w": 3,
+  "d": 3,
+  "height": 3.03
+ },
+ "kenney/tower_square_mid": {
+  "w": 3,
+  "d": 3,
+  "height": 3.03
+ },
+ "kenney/tower_square_top_roof": {
+  "w": 3,
+  "d": 3,
+  "height": 3
+ },
+ "kenney/town_stairs_stone": {
+  "w": 2,
+  "d": 1,
+  "height": 2
+ },
+ "kenney/tree": {
+  "w": 2,
+  "d": 2,
+  "height": 4.826
+ },
+ "kenney/tree_detailed": {
+  "w": 2,
+  "d": 2,
+  "height": 2.665
+ },
+ "kenney/tree_fat": {
+  "w": 2,
+  "d": 2,
+  "height": 2.301
+ },
+ "kenney/tree_large": {
+  "w": 3,
+  "d": 3,
+  "height": 5.548
+ },
+ "kenney/tree_palm": {
+  "w": 2,
+  "d": 2,
+  "height": 3.029
+ },
+ "kenney/tree_palmBend": {
+  "w": 2,
+  "d": 2,
+  "height": 2.76
+ },
+ "kenney/tree_palmDetailedTall": {
+  "w": 2,
+  "d": 2,
+  "height": 2.847
+ },
+ "kenney/tree_palmTall": {
+  "w": 2,
+  "d": 2,
+  "height": 2.711
+ },
+ "kenney/urn_round": {
+  "w": 1,
+  "d": 1,
+  "height": 0.768
+ },
+ "kenney/urn_square": {
+  "w": 1,
+  "d": 1,
+  "height": 0.768
+ },
+ "kenney/wall": {
+  "w": 3,
+  "d": 3,
+  "height": 3.93
+ },
+ "kenney/wall_corner": {
+  "w": 3,
+  "d": 3,
+  "height": 3.93
+ },
+ "kenney/wall_doorway": {
+  "w": 2,
+  "d": 3,
+  "height": 3.93
+ },
+ "kenney/wall_half": {
+  "w": 3,
+  "d": 3,
+  "height": 3.93
+ },
+ "kenney/wall_pillar": {
+  "w": 3,
+  "d": 3,
+  "height": 3.93
+ },
+ "kenney/wallDoorway": {
+  "w": 2,
+  "d": 1,
+  "height": 2.579
+ },
+ "kenney/wallDoorwayWide": {
+  "w": 2,
+  "d": 1,
+  "height": 2.579
+ },
+ "kenney/wallWindow": {
+  "w": 2,
+  "d": 1,
+  "height": 2.579
+ }
+}
