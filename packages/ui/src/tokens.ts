@@ -25,7 +25,7 @@ export const COLORS = {
   input: { light: '#B5A796', dark: '#5A5048' },
   /** Zene AA extension: border of interactive fields, 3:1 against background and card. */
   'input-strong': { light: '#867868', dark: '#7A6E63' },
-  ring: { light: '#2F8F7A', dark: '#7FB8A0' },
+  ring: { light: '#2B8572', dark: '#7FB8A0' },
   /** Neutral warm stage behind the 3D scene: the scene brings the color. */
   stage: { light: '#E6DED2', dark: '#191613' },
   'stage-light': { light: '#F2ECE3', dark: '#2A2420' },
@@ -62,5 +62,7 @@ export const UI_PAIRS: ReadonlyArray<readonly [ColorToken, ColorToken]> = [
   ['input-strong', 'stage-light'],
   ['ring', 'background'],
   ['ring', 'card'],
+  ['ring', 'stage'],
+  ['ring', 'stage-light'],
   ['primary', 'secondary'],
 ]
