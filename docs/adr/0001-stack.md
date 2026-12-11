@@ -51,16 +51,15 @@ empieza en el evento y la única clave externa permitida por el equipo es la de 
 | Capacidad | ¿Pasa la compuerta? | Motivo |
 |---|---|---|
 | Meshy o Rodin por fal.ai | No | El equipo no usará fal.ai |
-| API directa de Meshy con cuenta del equipo | Por confirmar | Notion la elige. Arturo dijo que la pieza que falta la hace Claude. Si entra Meshy: es lenta (minutos por modelo, se espera en el worker) y cuesta créditos. Si no: Claude diseña la pieza con figuras básicas (ADR-0002) |
+| API directa de Meshy con cuenta del equipo | Sí, acotada | Hace mejor el resultado: la pieza central (un Chac Mool, una estela) que el catálogo CC0 no tiene. Se usa solo para esa pieza, con caché por prompt y tope diario de créditos. Es lenta (minutos), así que se espera en el worker y la escena sale antes con una caja provisional. Meshy es patrocinador, aunque eso por sí solo no da puntos |
 | Pasarela de modelos cheapllm.wtf | No | El equipo decidió usar solo la API oficial de Anthropic, ni siquiera de respaldo |
 | Panel de Deska y acciones para agentes | Sí | Da hasta +10 y no cuesta. Ver ADR-0006 |
 
 ## Decisión
 
 Monorepo con pnpm en Node y TypeScript (opción B). Supabase hospedado para datos y
-archivos. Claude por `@anthropic-ai/sdk` como único proveedor externo. Sin Meshy, fal.ai
-ni cheapllm. Meshy directo, por confirmar.
-La API usa Fastify en lugar de Hono.
+archivos. Claude por `@anthropic-ai/sdk` para los agentes y la API directa de Meshy solo
+para la pieza que falta en el catálogo. Sin fal.ai ni cheapllm. La API usa Fastify.
 
 ## Consecuencias
 

@@ -87,4 +87,4 @@ demuestra. El nombre de la prueba lleva el ID del requisito.
 | RNF-03 | Costo del LLM por escena menor a 0.25 USD (tope del harness). Si entra Meshy, su crédito se cuenta aparte | Registro de costo por corrida |
 | RNF-04 | El .glb pesa menos de 10 MB y abre en un celular de gama media | Tamaño del archivo y prueba en un Android real |
 | RNF-05 | Accesibilidad AA en la pantalla del pedido y en la del enlace | axe en e2e |
-| RNF-06 | Ningún secreto en el frontend ni en el repo. La clave de fal.ai solo en el servidor | Gate de calidad |
+| RNF-06 | Ningún secreto en el frontend ni en el repo. Las claves de Anthropic y Meshy solo en el servidor | Gate de calidad |

@@ -195,8 +195,8 @@ Tres servicios permanentes y un job que se corre una vez, todos del mismo repo c
 
 | Servicio | Imagen base | Expuesto | Variables de entorno | Notas |
 | --- | --- | --- | --- | --- |
-| `web` | `nginx:alpine` sirviendo `apps/web/dist` | `hackaton.pluver.com` (443) | URL de Supabase y anon key (en el build) | Fallback del SPA a `index.html` |
-| `api` | `node:22-slim` | `api.hackaton.pluver.com` (443) | Service role key, ajustes de límite de peticiones | Sin estado; CORS permite [hackaton.pluver.com](http://hackaton.pluver.com) |
+| `web` | `nginx:alpine` sirviendo `apps/web/dist` | `zene.pluver.com` (443) | URL de Supabase y anon key (en el build) | Fallback del SPA a `index.html` |
+| `api` | `node:22-slim` | `api-zene.pluver.com` (443) | Service role key, ajustes de límite de peticiones | Sin estado; CORS permite `zene.pluver.com` |
 | `worker` | `mcr.microsoft.com/playwright` (Node y Chromium) | Nada | Claves de Anthropic, Meshy y service role; `WEB_URL` para `/render` | 1 job a la vez (VPS con menos de 4 GB de RAM); las capturas van a `renderer` |
 | `import-assets` | La misma que `worker` | Nada | Service role key | Se corre una vez a mano: descarga paquetes, normaliza, sube e inserta filas en `assets` |
 
@@ -215,7 +215,7 @@ Los límites del sandbox del brief se confirman, y la documentación agrega uno 
 | `.glb` no es un tipo de archivo permitido; páginas y código con tope de 20 MB en total | El paquete de assets va como glTF JSON con buffers embebidos (`.json`) más texturas `.png`; presupuesto de unos 5 MB para 100 assets de Kenney |
 | Origen opaco: `localStorage`, IndexedDB y cookies fallan | El almacenamiento del `HostAdapter` usa `deska.storage` (50 MB) y `deska.files` (32 MB por archivo) |
 | Descargas y `navigator.clipboard` rechazados | Exportar usa `deska.files.save`; copiar usa `deska.clipboard.write` (requiere `clipboard-write`) |
-| Sin iframes; embeds solo con `deska.embed` en hosts declarados, revisados en cada versión | El paquete B puede embeber `hackaton.pluver.com`; prever el tiempo de revisión |
+| Sin iframes; embeds solo con `deska.embed` en hosts declarados, revisados en cada versión | El paquete B puede embeber `zene.pluver.com`; prever el tiempo de revisión |
 | WebGL y canvas no aparecen en la documentación | Sin verificar: probar un cubo hoy, en un panel visible y en una página oculta |
 | Acciones: máximo 16; 30 s para responder; los strings requieren `maxLength` de hasta 4,000; los arrays requieren `maxItems` de hasta 100; profundidad 4; salida de lectura de hasta 65,536 caracteres | `SceneDoc` tiene una forma compacta: máximo 100 objetos `{asset, x, y, z, rot, scale}` que cabe en estos límites |
 | Imágenes de salida: `format: deska-file`, recodificadas como PNG de hasta 2,048 px, 10 por respuesta | `get_screenshot` renderiza, `canvas.toBlob`, `deska.files.put` y devuelve el id |
@@ -257,7 +257,7 @@ Decidido el 2026-12-10:
 | --- | --- |
 | Runtime | Node en todo; el CLI corre en Node con `npx` (brief actualizado) |
 | Framework de la API | Fastify |
-| Dominios | Web en `hackaton.pluver.com`, API en `api.hackaton.pluver.com` (CORS permite el host de la web) |
+| Dominios | Web en `zene.pluver.com`, API en `api-zene.pluver.com` (CORS permite el host de la web). Confirmado por Arturo a las 6:55 p.m. |
 | Servidor web | nginx; HTTPS del proxy de EasyPanel |
 | Acceso para editar | Enlace secreto de edición para quien crea la escena, enlace para ver para los demás; sin inicio de sesión |
 | Ediciones en curso | La caja del chat queda desactivada hasta que la versión nueva está lista |
@@ -294,13 +294,13 @@ Estas notas mandan sobre lo escrito arriba.
 
 - **Nombre: Zene.** Los ids de paquete y el CLI pasan a `zene` (`zene-scenes`,
   `zene-live`, `npx zene create`, `npx zene edit`).
-- **Por confirmar: dominios.** Notion dice `hackaton.pluver.com` y
-  `api.hackaton.pluver.com`. Arturo dijo `zene.pluver.com` y `api-zene.pluver.com`. Los
-  registros A van hacia el VPS (72.62.167.190) cuando se decida.
-- **Por confirmar: piezas que faltan.** Notion dice API de Meshy directa con cuenta del
-  equipo. Arturo dijo que será la API de Claude (la pieza diseñada con figuras básicas).
-  Si gana Claude: `request_meshy` pasa a `request_piece`, `meshy_tasks` a `pieces` y el
-  bucket `meshy-raw` sobra. Assets CC0 bajados en `D:\hackaton-assets\deskathon-2026`.
+- **Dominios (decidido 6:55 p.m.):** web en `zene.pluver.com` y API en
+  `api-zene.pluver.com`. Registros A en Hostinger hacia el VPS (72.62.167.190).
+- **Piezas que faltan (decidido 6:55 p.m.): API de Meshy directa**, con cuenta del
+  equipo, como dice el flujo de arriba (`request_meshy`, `meshy_tasks`, `meshy-raw` y el
+  job `rebuild`). Meshy se usa solo para la pieza central que falta. Lo demás sale del
+  catálogo CC0 (bajado en `D:\hackaton-assets\deskathon-2026`) para gastar pocos
+  créditos. La clave va solo en las variables de EasyPanel del worker.
 - **VPS revisado** (2 núcleos, 7.8 GB de RAM, 3.7 GB disponibles, sin swap, 69 GB libres,
   21 contenedores de Pluver). Límites de memoria: renderer (Chromium) 1.5 GB, worker 512 MB,
   api 256 MB, web 64 MB. Un job a la vez. Zene usa su propio Supabase hospedado, no el de Pluver.
@@ -331,23 +331,24 @@ El modelo solo llena estos campos. Las coordenadas exactas y la validación las 
 |---|---|---|---|
 | `VITE_SUPABASE_URL` | web (build) | sí | URL del Supabase de Zene |
 | `VITE_SUPABASE_ANON_KEY` | web (build) | sí | Lectura pública protegida por RLS |
-| `VITE_API_URL` | web (build) | sí | URL pública de la API |
+| `VITE_API_URL` | web (build) | sí | `https://api-zene.pluver.com` |
 | `VITE_BUILD_ID` | web (build) | sí | Huella del código. Si falta, la calcula el build |
 | `SUPABASE_URL` | api, worker | no | URL del Supabase de Zene |
 | `SUPABASE_SERVICE_ROLE_KEY` | api, worker | **secreto** | Única forma de escribir en la base |
 | `ANTHROPIC_API_KEY` | worker | **secreto** | Clave de Claude |
-| `MESHY_API_KEY` | worker | **secreto** | Solo si se confirma Meshy para las piezas que faltan |
+| `MESHY_API_KEY` | worker | **secreto** | Pieza central que falta en el catálogo |
+| `MESHY_TOPE_CREDITOS_DIA` | worker | no | Al llegar, la pieza queda como caja con etiqueta |
 | `IA_MODELO_PLAN` | worker | no | `claude-sonnet-5-5` (plan, parches de edición y revisión visual) |
 | `IA_MODELO_RAPIDO` | worker | no | `claude-haiku-5-5` (elegir assets y corregir) |
 | `IA_TOPE_COSTO_ESCENA_USD` | worker | no | `0.25` |
 | `IA_TOPE_DIARIO_USD` | api, worker | no | Al llegar, se sirven escenas de ejemplo |
 | `WORKER_TRABAJOS_PARALELO` | worker | no | `1` en el VPS compartido |
 | `RENDERER_URL` | worker | no | `POST /shot` del servicio `renderer` |
-| `WEB_URL` | renderer | no | URL pública de la web, para capturar `/render/:id` |
+| `WEB_URL` | renderer | no | `https://zene.pluver.com`, para capturar `/render/:id` |
 | `CORS_ORIGENES` | api | no | Host de la web y orígenes de los paneles de Deska |
 | `LIMITE_POR_MINUTO` | api | no | Peticiones por IP a `POST /scenes` y a los mensajes |
 | `BUILD_ID` | api | no | Huella del código que devuelve `/api/salud` |
-| `ZENE_API_URL` | cli | no | URL pública de la API |
+| `ZENE_API_URL` | cli | no | Por defecto `https://api-zene.pluver.com` |
 
 ## Reglas de oro
 

@@ -38,17 +38,18 @@ alguien va a intentar gastar los créditos de IA o inyectar instrucciones en el 
 Opción B.
 
 - **Qué se guarda**: tablas `assets`, `scenes`, `scene_versions`, `scene_messages`,
-  `jobs`, `job_events`, `pieces` (o `meshy_tasks`) y `llm_calls`. Buckets públicos `assets` y `scenes`. No se guardan datos personales: el
+  `jobs`, `job_events`, `meshy_tasks` y `llm_calls`. Buckets públicos `assets` y `scenes`, y
+  privado `meshy-raw`. No se guardan datos personales: el
   pedido es la descripción de un lugar y la pantalla pide no escribir datos personales.
 - **RLS**: toda tabla nace con RLS activo y `revoke` explícito a `anon`. Después se abre
-  solo `select` para `anon` en `scenes`, `job_events` y `assets`. `scene_messages`, `jobs`, `pieces` y
+  solo `select` para `anon` en `scenes`, `job_events` y `assets`. `scene_messages`, `jobs`, `meshy_tasks` y
   `llm_calls` no se leen desde el navegador: el chat solo lo ve quien edita, por la API. Todo `insert` o `update` lo hace el VPS con
   la service role.
 - **Entrada como jurado**: sin cuenta. Cada escena tiene un `slug` corto y difícil de
   adivinar que es el enlace para ver. Quien la crea recibe además un enlace secreto de
   edición (`/c/:id?key=…`). La API guarda solo el hash de esa llave y la exige en
   `POST /scenes/:id/messages`.
-- **Nunca llega al frontend**: la clave de Anthropic y la service role de Supabase. Viven
+- **Nunca llega al frontend**: las claves de Anthropic y de Meshy y la service role de Supabase. Viven
   solo en las variables de EasyPanel de `api` y `worker`. En el navegador solo van la URL
   y la anon key.
 - **Abuso**: límite de peticiones por IP en `POST /scenes`, tope de costo por escena y

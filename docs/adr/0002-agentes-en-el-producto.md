@@ -20,7 +20,7 @@ encimados o tapando la entrada. El LLM tiene un tope de 0.25 USD por escena (RNF
 
 ### B · Harness propio con herramientas: el modelo elige, el código calcula y valida
 - Bucle sobre `@anthropic-ai/sdk` con herramientas `search_catalog(tags)`,
-  `propose_layout(plan)`, `validate()`, `render_views()` y `request_piece(prompt)`.
+  `propose_layout(plan)`, `validate()`, `render_views()` y `request_meshy(prompt)`.
 - Router de modelos: **Claude Sonnet 5.5** planea, diseña la pieza que falta y revisa
   las capturas. **Claude Haiku 5.5** elige assets del catálogo y corrige lo que marca el
   validador.
@@ -41,10 +41,12 @@ encimados o tapando la entrada. El LLM tiene un tope de 0.25 USD por escena (RNF
 - **Por qué se rechazó**: el equipo eligió Sonnet para pensar y Haiku para lo repetido.
   Si la prueba de calidad falla, se sube solo el revisor visual a Opus.
 
-### E · Generar la pieza que falta con Meshy
-- **Por confirmar**: Notion la elige con cuenta del equipo. Arturo eligió que Claude la
-  diseñe con figuras básicas en JSON y el worker la arme, del mismo estilo low-poly que el
-  catálogo. Ver ADR-0001.
+### E · Que Claude diseñe la pieza que falta con figuras básicas
+- A favor: cuesta centavos, tarda segundos y queda del estilo low-poly del catálogo.
+- En contra: un Chac Mool hecho de cajas y cilindros puede no reconocerse.
+- **Por qué se rechazó**: el equipo prefirió la calidad de Meshy para la pieza central
+  (decisión de Arturo, 6:55 p.m.). Queda como respaldo si Meshy falla o se acaban los
+  créditos.
 
 ## Decisión
 
@@ -60,9 +62,11 @@ exactamente**, valida y arma.
   Haiku y hasta 2 de revisión visual con Sonnet. Tope de 8 turnos y tope de costo de
   0.25 USD por escena. Si se agotan, la escena sale con lo último válido y el motivo en la línea de
   tiempo.
-- **Pieza que falta**: `request_piece` pide a Sonnet un JSON de figuras (caja, cilindro,
-  cono, esfera con posición, giro, tamaño y color). El worker la arma y la guarda en la
-  tabla `pieces` con caché por prompt normalizado.
+- **Pieza que falta**: `request_meshy` crea una tarea en la API de Meshy (tabla
+  `meshy_tasks`, única por prompt normalizado, así un prompt repetido reutiliza el modelo).
+  La escena sale con una caja provisional. Cuando Meshy termina, el worker normaliza el
+  modelo, lo agrega al catálogo y un job `rebuild` arma una versión nueva sin el LLM. Tope
+  diario de créditos: al llegar, la pieza se queda como caja con etiqueta.
 - **Edición por conversación**: cada mensaje de seguimiento crea un job `edit_scene`.
   Sonnet recibe el `SceneDoc` actual y el mensaje, y devuelve un parche solo sobre los
   objetos afectados. Después corren el validador, el armado, las capturas y la revisión
@@ -90,7 +94,7 @@ exactamente**, valida y arma.
 |---|---|---|
 | Sonnet 5.5 cuesta 2 / 10 USD y Haiku 5.5 0.10 / 0.50 USD por millón de tokens | Evidencia | Precios de la API de Anthropic, 10 dic 2026 |
 | Una escena cuesta menos de 0.25 USD | Supuesto | Tabla `llm_calls` en los 10 pedidos del banco |
-| Un Chac Mool hecho de figuras básicas se reconoce | Supuesto | Prueba de 20 minutos esta noche, junto a la pirámide |
+| Meshy entrega un Chac Mool usable en menos de 5 minutos | Supuesto | Prueba con la cuenta del equipo esta noche, junto a la pirámide |
 | Haiku corrige lo que marca el validador en 3 rondas o menos | Supuesto | Contar rondas por escena en el banco de evals |
 
 ## Pendientes

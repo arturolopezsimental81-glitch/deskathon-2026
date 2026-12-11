@@ -37,7 +37,7 @@ aumentada. La misma escena aparece en el panel de Deska.
 **Should**
 - Pirámide escalonada y muros generados por código para lugares sin modelo en el
   catálogo (lo pide el caso del templo).
-- Una pieza central generada con IA (Meshy o Rodin por fal.ai) con caché.
+- Una pieza central generada con IA (API directa de Meshy) con caché.
 - Agente probador que recorre la escena y confirma que se llega a cada punto.
 - Crítico visual que revisa una captura de la escena.
 - Realidad aumentada en iPhone (Quick Look).
@@ -68,7 +68,7 @@ aumentada. La misma escena aparece en el panel de Deska.
 
 Roles (se asignan nombres en `vault/equipo.md`): **Agente y prompts**, **Motor**
 (acomodo, validador, .glb), **Visor y Deska** (web, AR, QR, panel), **Datos y deploy**
-(catálogo, fal.ai, Supabase Storage, EasyPanel o Vercel), **Demo** (guion, video,
+(catálogo, Meshy, Supabase Storage, EasyPanel o Vercel), **Demo** (guion, video,
 descripción desde el viernes).
 
 | Bloque | Horario | Dueño | Objetivo | Congelamiento |

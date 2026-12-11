@@ -42,13 +42,12 @@ sábado a las 11:30 a.m.
 
 ## Decisión
 
-Opción B, con Vercel como respaldo solo de `web`. Dominios por confirmar: Notion dice
-`hackaton.pluver.com` y `api.hackaton.pluver.com`, y Arturo dijo `zene.pluver.com` y
-`api-zene.pluver.com`. Los registros A van en Hostinger hacia el VPS (72.62.167.190).
+Opción B, con Vercel como respaldo solo de `web`. Web en `zene.pluver.com` y API en
+`api-zene.pluver.com`, con registros A en Hostinger hacia el VPS (72.62.167.190).
 
 **Verificación**: cada build lleva la huella del código (`BUILD_ID`), que la web muestra
 y `GET /api/salud` devuelve junto con el estado de Supabase y de la IA. Un deploy cuenta
-como hecho solo si `npm run verificar-deploy -- <url de la web>` da ✓. Uno
+como hecho solo si `npm run verificar-deploy -- https://zene.pluver.com` da ✓. Uno
 verificado por bloque, y el último antes del sábado a las 11:30 a.m.
 
 ## Consecuencias
@@ -70,5 +69,5 @@ verificado por bloque, y el último antes del sábado a las 11:30 a.m.
 
 ## Pendientes
 
-- Confirmar los dominios y crear los registros A en Hostinger.
+- Crear los registros A `zene` y `api-zene` en Hostinger.
 - Tokens de EasyPanel y Vercel en `.env.local` del kit para desplegar desde aquí.
