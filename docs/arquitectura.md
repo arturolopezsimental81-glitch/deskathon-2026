@@ -1,7 +1,7 @@
 # Arquitectura
 
 > Zene · Equipo Claudepeteros Inc. · 10 de diciembre de 2026 · RekDev.
-> Traída de la página "Arquitectura" del hub del proyecto en Notion (versión de las 6:33 p.m.).
+> Traída de la página "Arquitectura" del hub del proyecto en Notion (versión de las 7:20 p.m.).
 > El original también está en el artifact [Arquitectura de Claudepeteros](https://claude.ai/artifact/14fLEVPzwWnvShDZhmhaSg).
 > Si cambia aquí, se cambia también en Notion, o al revés. Los ajustes del equipo están al final y mandan sobre lo de arriba.
 
@@ -102,6 +102,8 @@ Un monorepo con pnpm, todo en TypeScript, para compartir los tipos de la escena 
 | `apps/deska-panel` | Deska | Sí | Se construye después; solo `deskaHost`, un paquete de assets incluido y los handlers de acciones |
 | `skill/` | Agentes de Deska | n/a | `SKILL.md` que enseña a los agentes a correr el CLI y llamar las acciones del panel |
 
+**Estilos de la interfaz:** Tailwind CSS v4 y shadcn/ui, compilados en el build de Vite, así que funcionan también en el panel de Deska (sin CDN). La escena 3D sigue en React Three Fiber. Un paquete `packages/ui` guarda los tokens del diseñador (colores, tipografía, espaciado, radios) mapeados a las variables de shadcn (`--primary`, `--background`, `--foreground`, `--muted`, `--border`, `--radius`) en `globals.css`, y los componentes base: Button, Input, Card, elemento de la línea de tiempo y tarjeta para compartir. La web y los dos panels usan ese paquete.
+
 ### Harness de agentes (en `apps/worker`)
 
 - **Loop**: mensajes + llamadas a herramientas hasta que el modelo termina, con tope de turnos (8) y tope de costo de 0.25 USD por escena; sin LangChain.
@@ -134,7 +136,7 @@ La escena se sigue editando por conversación en el mismo chat, con el mismo enl
 ### Interfaz
 
 - **Chat y vista 3D lado a lado.** A la izquierda, la caja del pedido (escribir, o dictar con la Web Speech API del navegador) y la línea de tiempo de los agentes (planeó, el validador rechazó, corrigió). A la derecha, la escena 3D en vivo, que se actualiza mientras los agentes trabajan.
-- **Al terminar**, una tarjeta con el enlace, el QR, "Ver en AR" y "Exportar .glb".
+- **Al terminar**, una tarjeta con el enlace, un botón "Copiar enlace" (no hace falta usar el QR), el QR, "Ver en AR" y "Exportar .glb".
 - **Quien recibe el enlace** solo ve el recorrido y la AR, nunca el chat.
 - **El panel de Deska** reutiliza el mismo diseño.
 
@@ -304,6 +306,12 @@ Estas notas mandan sobre lo escrito arriba.
 - **VPS revisado** (2 núcleos, 7.8 GB de RAM, 3.7 GB disponibles, sin swap, 69 GB libres,
   21 contenedores de Pluver). Límites de memoria: renderer (Chromium) 1.5 GB, worker 512 MB,
   api 256 MB, web 64 MB. Un job a la vez. Zene usa su propio Supabase hospedado, no el de Pluver.
+- **Documentos hermanos** traídos del hub: `docs/stack.md` (paquetes, cuentas y costos),
+  `docs/requerimientos.md` (requerimientos por componente con su criterio de la rúbrica) y
+  `docs/ui.md` (pantallas, estados y preguntas para el diseñador).
+- **Lint con oxlint, no ESLint.** El generador oficial de Vite trae oxlint. Las mismas reglas
+  (`no-restricted-imports`, `no-restricted-globals`, `no-eval`) viven en `.oxlintrc.json`.
+  TypeScript corre directo con `node --experimental-strip-types` en lugar de `tsx`.
 - **Monorepo con pnpm.** El `package.json` de la raíz lleva el script `revisar` (tipos,
   lint y pruebas de todos los paquetes), porque los hooks del repo lo usan.
 

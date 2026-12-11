@@ -3,6 +3,10 @@
 Cada requisito funcional tiene un "Hecho cuando" verificable y la prueba que lo
 demuestra. El nombre de la prueba lleva el ID del requisito.
 
+Estos son los requisitos de punta a punta que se prueban en `e2e/`. El catálogo completo por
+componente (FE, UX, VIS, CORE, AG, API, WRK, DAT, CAT, MSH, CLI, DSK, INF y ENT), con el
+criterio de la rúbrica que mueve cada uno, está en `docs/requerimientos.md`.
+
 ## Funcionales
 
 ### RF-01 · Pedir un lugar con una frase y recibir la escena armada
