@@ -5,6 +5,19 @@
 > está en el artifact [Arquitectura de Claudepeteros](https://claude.ai/artifact/14fLEVPzwWnvShDZhmhaSg).
 > Si cambia aquí, se cambia también en Notion, o al revés. Lo que falta alinear está al final.
 
+## Contexto (C4 nivel 1)
+
+```mermaid
+flowchart LR
+  docente(["Docente de primaria o secundaria"]) -->|describe un lugar y comparte el QR| zene["Zene"]
+  alumnos(["Alumnos"]) -->|recorren en el celular o ven en AR| zene
+  agente(["Agente de Deska"]) -->|CLI y acciones del panel| zene
+  zene -->|planea, diseña piezas, revisa capturas| claude[("API de Anthropic")]
+  zene -->|guarda datos, archivos y eventos| supa[("Supabase de Zene")]
+```
+
+Los contenedores (C4 nivel 2) están en la vista general de abajo.
+
 ## Resumen
 
 Supabase solo guarda datos: el catálogo de assets, las escenas, los jobs, la línea de tiempo de los agentes y todos los archivos (.glb, capturas). El VPS ejecuta todo el código: una API, un worker que contiene el harness de agentes y el motor de escenas, y la web app estática. Nada secreto corre en el navegador ni en Edge Functions de Supabase; la clave de Anthropic, la de Meshy y la service role key de Supabase viven solo en los contenedores del VPS.
@@ -215,7 +228,7 @@ Los resultados de escritura solo pueden llevar `ok`, `revision` y un código de 
 - [Deska panel sandbox](https://deska.dev/docs/panel-sandbox)
 - [Deska panel MCP (acciones para agentes)](https://deska.dev/docs/panel-mcp)
 - [Versión en inglés de este documento](https://claude.ai/artifact/CyGuGaz4L2NeURTshrz9SZ)
-## Ajustes del equipo (10 de diciembre, 7:15 p.m.)
+## Ajustes del equipo (10 de diciembre, 6:15 p.m.)
 
 Estas respuestas mandan sobre lo escrito arriba.
 
@@ -239,3 +252,62 @@ Estas respuestas mandan sobre lo escrito arriba.
   - Zene usa su propio Supabase hospedado. No toca el Supabase de Pluver del VPS.
 - **Monorepo con pnpm.** El `package.json` de la raíz lleva el script `revisar` (tipos,
   lint y pruebas de todos los paquetes), porque los hooks del repo lo usan.
+
+## Borrador del contrato `SceneDoc`
+
+Propuesta del 10 de diciembre para el bloque 1. Lo cierran Agente y Motor, y vive como
+tipos en `packages/scene-core`. Cabe en los límites de las acciones de Deska.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `version` | `1` | Sube si el contrato cambia |
+| `title` | texto, hasta 80 | Lo muestra la página y el panel |
+| `prompt` | texto, hasta 500 | El pedido original |
+| `grid` | `{ w, d, cell_m }` | Celdas a lo ancho y a lo hondo, metros por celda |
+| `entrance` | `{ x, z, side }` | Celda de la entrada y lado (`n`, `s`, `e`, `o`) |
+| `walls` | lista de `{ from: [x, z], to: [x, z], height_m }`, hasta 40 | Opcional en exteriores |
+| `objects` | lista de `{ asset, x, z, rot }`, hasta 100 | `asset` es un id del catálogo o de `pieces`, `rot` es 0, 90, 180 o 270 |
+| `notes` | texto, hasta 300 | Lo que el planeador quiso lograr, para la revisión visual |
+
+El modelo solo llena estos campos. Las coordenadas exactas, la altura sobre el piso y la
+validación las calcula `scene-core` a partir de las celdas y la huella de cada asset.
+
+## Variables de entorno (sin valores)
+
+| Variable | Servicio | Pública | Para qué |
+|---|---|---|---|
+| `VITE_SUPABASE_URL` | web (build) | sí | URL del Supabase de Zene |
+| `VITE_SUPABASE_ANON_KEY` | web (build) | sí | Lectura pública protegida por RLS |
+| `VITE_API_URL` | web (build) | sí | `https://api-zene.pluver.com` |
+| `VITE_BUILD_ID` | web (build) | sí | Huella del código. Si falta, la calcula el build |
+| `SUPABASE_URL` | api, worker | no | URL del Supabase de Zene |
+| `SUPABASE_SERVICE_ROLE_KEY` | api, worker | **secreto** | Única forma de escribir en la base |
+| `ANTHROPIC_API_KEY` | worker | **secreto** | Clave de Claude |
+| `IA_MODELO_PLAN` | worker | no | `claude-sonnet-5-5` (plan, pieza y revisión visual) |
+| `IA_MODELO_RAPIDO` | worker | no | `claude-haiku-5-5` (elegir assets y corregir) |
+| `IA_TOPE_COSTO_ESCENA_USD` | worker | no | Corta el bucle de una escena |
+| `IA_TOPE_DIARIO_USD` | api, worker | no | Al llegar, se sirven escenas de ejemplo |
+| `WORKER_TRABAJOS_PARALELO` | worker | no | `1` en el VPS compartido |
+| `WEB_URL` | worker | no | `https://zene.pluver.com`, para capturar `/render/:id` |
+| `CORS_ORIGENES` | api | no | Orígenes permitidos, separados por comas |
+| `LIMITE_POR_MINUTO` | api | no | Peticiones por IP a `POST /scenes` |
+| `BUILD_ID` | api | no | Huella del código que devuelve `/api/salud` |
+| `ZENE_API_URL` | cli | no | Por defecto `https://api-zene.pluver.com` |
+
+## Reglas de oro
+
+1. **Ningún secreto en el frontend.** Todo lo que empieza con `VITE_` termina en el
+   navegador de cualquiera. Ahí solo van la URL y la anon key de Supabase. Las claves de
+   IA viven en el servidor.
+2. **Nada importante se activa desde la página de "gracias" ni desde el cliente.** Si hay
+   pagos o webhooks, se activa desde el webhook con firma verificada.
+3. **Toda operación es idempotente.** Repetir una petición no duplica nada (id de evento
+   o de operación guardado y revisado).
+4. **RLS cerrada por defecto.** Toda tabla nueva nace con RLS activo, políticas por
+   `auth.uid()` y `revoke` explícito a `anon`. Revocar de `public` no basta.
+5. **El servidor calcula lo que importa.** Montos, permisos y resultados se calculan en el
+   servidor, nunca se confía en lo que manda el cliente.
+6. **Los secretos requeridos fallan al arrancar, los opcionales nunca tumban nada.** Si
+   falta la clave de IA, el servidor arranca en modo demo y lo dice en `/api/salud`.
+7. **Una falla de red no es un dato inválido.** Se reintenta y se avisa. Nunca se le dice
+   al usuario que su dato está mal porque la red falló.

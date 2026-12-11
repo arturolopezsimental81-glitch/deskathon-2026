@@ -1,0 +1,71 @@
+# ADR-0004 · ¿Dónde y cómo se despliega y verifica Zene?
+
+- **Estado**: aceptado por el equipo el 2026-12-10 (opción B)
+- **Fecha**: 2026-12-10 18:35
+- **Alcance**: Dockerfiles, EasyPanel, DNS, verificación de cada deploy
+
+## Contexto
+
+Zene necesita un servicio que corra minutos con Chromium (el worker), una API pública y
+una web estática con HTTPS (la realidad aumentada lo exige). El VPS disponible tiene 2
+núcleos, 7.8 GB de RAM con 3.7 GB libres y sin swap, y ya corre 21 contenedores de otro
+proyecto. El primer deploy es el jueves a las 10:00 p.m. y no se despliega desde el
+sábado a las 11:30 a.m.
+
+## Opciones consideradas
+
+### A · Todo en Vercel
+- A favor: deploy en un comando y HTTPS solo.
+- En contra: las funciones tienen límite de tiempo y no hay dónde correr Chromium por
+  minutos ni un worker que espere trabajos.
+- **Por qué se rechazó**: el worker no cabe. Vercel queda solo como respaldo de la web.
+
+### B · EasyPanel en el VPS con tres servicios y límites de memoria
+- `web`: Caddy con el build de Vite en `zene.pluver.com`, límite de 64 MB.
+- `api`: Node 22 en `api-zene.pluver.com`, límite de 256 MB.
+- `worker`: imagen de Playwright (Node y Chromium), sin dominio, límite de 1.5 GB y **un
+  trabajo a la vez**.
+- `import-assets`: se corre una vez a mano para subir el catálogo.
+- A favor: sin costo extra, Docker igual que en desarrollo, y el worker sin límite de
+  tiempo.
+- En contra: comparte VPS con otro proyecto. Sin límites, Zene podría dejarlo sin memoria.
+
+### C · Un VPS o un servicio nuevo (Fly, Render)
+- A favor: aislado del todo.
+- En contra: cuentas nuevas, costo y tiempo de configuración el mismo día.
+- **Por qué se rechazó**: con límites de memoria, el VPS actual alcanza.
+
+### D · Correr el worker en una laptop del equipo
+- **Por qué se rechazó**: el jurado prueba cuando quiere. La laptop no estará prendida.
+
+## Decisión
+
+Opción B, con Vercel como respaldo solo de `web`. Registros A `zene` y `api-zene` en
+Hostinger hacia el VPS (72.62.167.190).
+
+**Verificación**: cada build lleva la huella del código (`BUILD_ID`), que la web muestra
+y `GET /api/salud` devuelve junto con el estado de Supabase y de la IA. Un deploy cuenta
+como hecho solo si `npm run verificar-deploy -- https://zene.pluver.com` da ✓. Uno
+verificado por bloque, y el último antes del sábado a las 11:30 a.m.
+
+## Consecuencias
+
+- (+) Sin costo de infraestructura y el mismo Docker en local y en el VPS.
+- (+) Los límites de memoria protegen los servicios que ya corren en el VPS.
+- (−) Un trabajo a la vez: si dos personas piden escenas, la segunda espera. Las escenas
+  de la demo se generan antes y quedan en caché.
+- (−) Vigilar la RAM del VPS durante el jurado. Si falta, el worker separa Chromium en un
+  servicio `renderer` (el código ya lo llama por una sola función).
+
+## Evidencia frente a supuestos
+
+| Afirmación | ¿Evidencia o supuesto? | Fuente o cómo se comprobará |
+|---|---|---|
+| El VPS tiene 3.7 GB de RAM disponibles y 2 núcleos | Evidencia | `free -h` y `nproc` por SSH, 10 dic 18:15 |
+| Chromium con SwiftShader captura una escena en menos de 30 s con 1.5 GB | Supuesto | Medir en el primer deploy |
+| La realidad aumentada pide HTTPS | Evidencia | Documentación de `<model-viewer>` y de Scene Viewer |
+
+## Pendientes
+
+- Crear los registros A `zene` y `api-zene` en Hostinger.
+- Tokens de EasyPanel y Vercel en `.env.local` del kit para desplegar desde aquí.
