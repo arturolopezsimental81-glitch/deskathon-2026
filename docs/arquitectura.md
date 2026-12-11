@@ -160,16 +160,16 @@ El .glb de export es la versión limpia: nombres de objetos, jerarquía y mallas
 
 ## Modelo de datos
 
-Seis tablas y dos buckets públicos cubren el MVP. `scenes.doc` guarda el JSON de `SceneDoc`, el contrato que comparte todo el equipo; los .glb siempre se reconstruyen a partir de él.
+Ocho tablas (las seis de abajo más `scene_messages` y `scene_versions`, de la sección de edición por conversación), dos buckets públicos y uno privado cubren el MVP. Las migraciones están en `supabase/migrations/` y la prueba de acceso negado en `apps/api/src/supabase-rls.test.ts`. `scenes.doc` guarda el JSON de `SceneDoc`, el contrato que comparte todo el equipo; los .glb siempre se reconstruyen a partir de él.
 
 | Tabla | Columnas clave | Notas |
 | --- | --- | --- |
 | `assets` | `id` text (`kenney/altar_01`), `pack`, `name`, `tags` text[], `category`, `footprint_w`, `footprint_d` (celdas), `height_m`, `tri_count`, `glb_path`, `thumb_path`, `license`, `source_url`, `origin` (`library` o `meshy`) | 50 a 100 filas de Kenney; índice GIN en `tags` |
 | `scenes` | `id` uuid, `slug` (corto, público), `prompt`, `title`, `status` (`queued`, `running`, `ready`, `failed`), `doc` jsonb, `version` int, `web_glb`, `ar_glb`, `export_glb`, `screenshot`, `cost_usd`, `created_at` | Anon puede leer; el slug es el enlace para compartir |
-| `jobs` | `id`, `scene_id`, `kind` (`create_scene`, `meshy_asset`, `rebuild`), `status`, `attempt`, `run_after`, `locked_by`, `locked_at`, `payload` jsonb, `error` | El worker los toma con `FOR UPDATE SKIP LOCKED` |
-| `job_events` | `id` bigserial, `job_id`, `scene_id`, `ts`, `agent` (`planner`, `placer`, `validator`, `reviewer`, `meshy`), `kind` (`plan`, `reject`, `fix`, `image`, `done`), `message`, `data` jsonb | En la publicación de Realtime; es la línea de tiempo |
+| `jobs` | `id`, `scene_id`, `kind` (`create_scene`, `edit_scene`, `meshy_asset`, `rebuild`), `status` (`queued`, `running`, `done`, `failed`), `attempt`, `run_after`, `locked_by`, `locked_at`, `payload` jsonb, `error` | El worker los toma con `FOR UPDATE SKIP LOCKED` |
+| `job_events` | `id` bigserial, `job_id`, `scene_id`, `ts`, `agent` (`planner`, `placer`, `validator`, `reviewer`, `meshy`), `kind` (`plan`, `reject`, `fix`, `image`, `done`, `error`), `message`, `data` jsonb | En la publicación de Realtime; es la línea de tiempo. `error` guarda el motivo de una escena `failed` |
 | `meshy_tasks` | `id`, `meshy_task_id`, `prompt_norm`, `status`, `asset_id`, `credits`, `created_at` | Único por `prompt_norm`, así un prompt repetido reutiliza el asset |
-| `llm_calls` | `id`, `scene_id`, `model`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `cost_usd`, `ts` | Alimenta el costo por escena |
+| `llm_calls` | `id`, `scene_id`, `model`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_write_tokens`, `cost_usd`, `ts` | Alimenta el costo por escena |
 
 Buckets: `assets/{pack}/{id}.glb` y `.png`; `scenes/{scene_id}/v{n}/web.glb`, `ar.glb`, `export.glb`, `shot-overview.png`, `shot-fp.png`. Un bucket privado `meshy-raw` guarda las descargas originales de Meshy.
 
