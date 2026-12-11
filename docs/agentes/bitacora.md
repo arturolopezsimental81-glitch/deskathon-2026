@@ -15,6 +15,7 @@ dentro del producto está en `docs/adr/0002-agentes-en-el-producto.md` y en `eva
 | jue 20:03 | Claude Code (sesión de René) | M-2 `applyPatch` en `scene-core` (RF-08) | ✓ 8 pruebas, `pnpm revisar` en verde | ver git log | René |
 | jue 20:07 | Claude Code (sesión de René) | `runCreateScene` en `apps/worker`: planeador, validador, corrector y transformaciones en una función, con costo y tope de 0.25 USD (RF-01, RF-02, RF-AG-06, RNF-AG-01) | ✓ 4 pruebas, `pnpm revisar` en verde | ver git log | René |
 | jue 20:09 | Claude Code (sesión de René) | A-6 `editScene` en `apps/worker` (RF-AG-04, RF-08) | ✓ 6 pruebas. Corrida real: "mueve el altar al centro de la plaza y agrega dos palmeras junto a la entrada" cambió 1 objeto, agregó 2 y dejó 25 de 26 iguales, versión 1 a 2, 0.0088 USD, 10 s | ver git log | René |
+| jue 20:16 | Claude Code (sesión de René) | M-3 `packages/scene-assembler`: web, AR y export con glTF-Transform (RF-ASM-01, RF-ASM-03, RNF-VIS-03) | ✓ 7 pruebas con assets de cajas, `pnpm revisar` en verde. Sin probar con los .glb de Kenney | ver git log | René |
 
 ## Resumen (se llena al cerrar)
 

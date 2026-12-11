@@ -1,0 +1,114 @@
+import { Document, NodeIO, type Node } from '@gltf-transform/core'
+import { getBounds } from '@gltf-transform/functions'
+import { computeTransforms, type Footprint, type SceneDoc } from '@zene/scene-core'
+import { describe, expect, it } from 'vitest'
+import { AR_SIZE_M, assembleScene, buildGlbs, versionPaths, type AssetSource } from './index.ts'
+import { addBox } from './box.ts'
+
+const footprints = new Map<string, Footprint>([
+  ['test/altar', { w: 1, d: 1, height: 1 }],
+  ['test/stela', { w: 1, d: 2, height: 2 }],
+])
+
+/** Test assets: one colored box per id, with its origin at the center of its base. */
+const source: AssetSource = {
+  async load(id) {
+    const f = footprints.get(id)
+    if (!f) return null
+    const doc = new Document()
+    doc.createBuffer()
+    const node = addBox(doc, id, [f.w, f.height, f.d], [0, f.height / 2, 0], [0.8, 0.5, 0.2, 1])
+    doc.createScene('asset').addChild(node)
+    return doc
+  },
+}
+
+const scene = (): SceneDoc => ({
+  version: 2,
+  title: 'Templo maya',
+  prompt: 'un templo maya',
+  grid: { w: 10, d: 8 },
+  entrance: { x: 5, z: 0, side: 's' },
+  walls: [{ from: [0, 8], to: [10, 8] }],
+  objects: [
+    { asset: 'test/altar', x: 4, y: 0, z: 4, rot: 0, scale: 1 },
+    { asset: 'test/stela', x: 1, y: 0, z: 1, rot: 90, scale: 1 },
+    { asset: 'test/altar', x: 8, y: 0, z: 5, rot: 0, scale: 1 },
+  ],
+})
+
+const names = (doc: Document) => doc.getRoot().listNodes().map((n) => n.getName())
+const objectNodes = (doc: Document): Node[] => doc.getRoot().listNodes().filter((n) => /^obj_\d+_/.test(n.getName()))
+
+describe('RF-ASM-01 assembleScene', () => {
+  it('RF-ASM-01 web has floor, walls and one node per object at the computed position', async () => {
+    const { document, missing } = await assembleScene(scene(), footprints, source, 'web')
+    expect(missing).toEqual([])
+    expect(names(document)).toContain('floor')
+    expect(names(document)).toContain('wall_0')
+    const objs = objectNodes(document)
+    expect(objs.map((n) => n.getName())).toEqual(['obj_0_test_altar', 'obj_1_test_stela', 'obj_2_test_altar'])
+    const expected = computeTransforms(scene(), footprints)
+    objs.forEach((n, i) => expect(n.getTranslation()).toEqual(expected[i]?.position))
+    const q = objs[1]?.getRotation() ?? [0, 0, 0, 1]
+    expect(q[1]).toBeCloseTo(Math.sin(Math.PI / 4))
+    expect(q[3]).toBeCloseTo(Math.cos(Math.PI / 4))
+  })
+
+  it('RF-ASM-01 ar has no floor or walls, fits on a table and is centered', async () => {
+    const { document } = await assembleScene(scene(), footprints, source, 'ar')
+    expect(names(document)).not.toContain('floor')
+    expect(names(document).some((n) => n.startsWith('wall_'))).toBe(false)
+    expect(objectNodes(document)).toHaveLength(3)
+    const root = document.getRoot().listScenes()[0]
+    if (!root) throw new Error('no scene')
+    const { min, max } = getBounds(root)
+    expect(Math.max(max[0] - min[0], max[2] - min[2])).toBeLessThanOrEqual(AR_SIZE_M + 1e-6)
+    const node = root.listChildren()[0]
+    const t = node?.getTranslation() ?? [0, 0, 0]
+    const s = node?.getScale()[0] ?? 1
+    expect(t[0] + (scene().grid.w / 2) * s).toBeCloseTo(0)
+    expect(t[2] + (scene().grid.d / 2) * s).toBeCloseTo(0)
+  })
+
+  it('RF-ASM-01 repeated assets share one mesh instead of copying it', async () => {
+    const { document } = await assembleScene(scene(), footprints, source, 'ar')
+    expect(document.getRoot().listMeshes()).toHaveLength(2)
+  })
+
+  it('RF-ASM-01 skips an asset the source does not have and reports it', async () => {
+    const doc = scene()
+    doc.objects.push({ asset: 'test/dragon', x: 0, y: 0, z: 0, rot: 0, scale: 1 })
+    const { missing, document } = await assembleScene(doc, footprints, source, 'web')
+    expect(missing).toEqual(['test/dragon'])
+    expect(objectNodes(document)).toHaveLength(3)
+  })
+
+  it('RF-ASM-01 buildGlbs writes three valid .glb files that read back', async () => {
+    const glbs = await buildGlbs(scene(), footprints, source)
+    const io = new NodeIO()
+    for (const key of ['web', 'ar', 'export'] as const) {
+      const bytes = glbs[key]
+      expect(new TextDecoder().decode(bytes.slice(0, 4))).toBe('glTF')
+      const back = await io.readBinary(bytes)
+      expect(objectNodes(back)).toHaveLength(3)
+    }
+    const exported = await io.readBinary(glbs.export)
+    expect(exported.getRoot().listScenes()[0]?.getName()).toBe('Templo maya')
+  })
+
+  it('RNF-VIS-03 uses no compression extensions (no Draco, meshopt or KTX2)', async () => {
+    const { document } = await assembleScene(scene(), footprints, source, 'web')
+    expect(document.getRoot().listExtensionsUsed()).toEqual([])
+  })
+})
+
+describe('RF-ASM-03 versionPaths', () => {
+  it('RF-ASM-03 each version has its own folder', () => {
+    expect(versionPaths('abc', 3)).toEqual({
+      web: 'scenes/abc/v3/web.glb',
+      ar: 'scenes/abc/v3/ar.glb',
+      export: 'scenes/abc/v3/export.glb',
+    })
+  })
+})
