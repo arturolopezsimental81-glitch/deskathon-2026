@@ -5,11 +5,9 @@
 //   node --env-file=../../.env.local --experimental-strip-types scripts/try-plan.ts "un templo maya con su plaza y un altar"
 
 import Anthropic from '@anthropic-ai/sdk'
-import { computeTransforms } from '@zene/scene-core'
-import { footprintsOf, type CatalogEntry } from '../src/catalog.ts'
-import { fixScene } from '../src/fixer.ts'
-import { anthropicClient, type LlmCall } from '../src/model-client.ts'
-import { planScene } from '../src/planner.ts'
+import type { CatalogEntry } from '../src/catalog.ts'
+import { anthropicClient } from '../src/model-client.ts'
+import { runCreateScene } from '../src/pipeline.ts'
 
 const TEST_CATALOG: CatalogEntry[] = [
   { id: 'test/pyramid_base', tags: ['maya', 'pyramid', 'temple', 'stone'], footprint: { w: 6, d: 6, height: 3 } },
@@ -26,37 +24,17 @@ const TEST_CATALOG: CatalogEntry[] = [
   { id: 'test/bench', tags: ['bench', 'seat', 'stone'], footprint: { w: 2, d: 1, height: 0.5 } },
 ]
 
-// USD per million tokens (Claude API list prices). Cache writes cost 1.25x input.
-const PRICES: Record<string, { input: number; output: number; cacheRead: number }> = {
-  'claude-sonnet-5-5': { input: 2, output: 10, cacheRead: 0.1 },
-  'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01 },
-}
-
-function cost(calls: LlmCall[]): number {
-  return calls.reduce((sum, c) => {
-    const p = PRICES[c.model]
-    if (!p) return sum
-    return sum + (c.inputTokens * p.input + c.cacheWriteTokens * p.input * 1.25 + c.cacheReadTokens * p.cacheRead + c.outputTokens * p.output) / 1e6
-  }, 0)
-}
-
 const prompt = process.argv[2] ?? 'un templo maya con su plaza y un altar'
 const client = anthropicClient(new Anthropic())
 const started = Date.now()
 
-const plan = await planScene({ prompt, catalog: TEST_CATALOG, client })
-console.log(`\nReply: ${plan.reply}`)
-console.log(`Title: ${plan.doc.title} | grid ${plan.doc.grid.w}x${plan.doc.grid.d} | ${plan.doc.objects.length} objects | planner calls: ${plan.calls.length}`)
-
-const fixed = await fixScene({ doc: plan.doc, catalog: TEST_CATALOG, client })
+const r = await runCreateScene({ prompt, catalog: TEST_CATALOG, client })
+console.log(`\nReply: ${r.reply}`)
+console.log(`Title: ${r.doc.title} | grid ${r.doc.grid.w}x${r.doc.grid.d} | ${r.doc.objects.length} objects`)
 console.log('\nTimeline:')
-for (const e of fixed.events) console.log(`  ${e.agent} ${e.kind}: ${e.message} ${JSON.stringify(e.data)}`)
-console.log(fixed.issues.length === 0 ? '  validator: scene passes' : `  issues left: ${JSON.stringify(fixed.issues)}`)
-
-const transforms = computeTransforms(fixed.doc, footprintsOf(TEST_CATALOG))
-console.log(`\nTransforms computed: ${transforms.length}`)
-for (const t of transforms.slice(0, 5)) console.log(`  ${t.asset} at [${t.position.join(', ')}] rot ${t.rotationY.toFixed(2)}`)
-
-const calls = [...plan.calls, ...fixed.calls]
-const tokens = calls.reduce((s, c) => s + c.inputTokens + c.outputTokens + c.cacheReadTokens + c.cacheWriteTokens, 0)
-console.log(`\nCalls: ${calls.length} | tokens: ${tokens} | cost: ${cost(calls).toFixed(4)} USD | time: ${((Date.now() - started) / 1000).toFixed(1)} s`)
+for (const e of r.events) console.log(`  ${e.agent} ${e.kind}: ${e.message} ${JSON.stringify(e.data)}`)
+console.log(r.issues.length === 0 ? '  validator: scene passes' : `  issues left: ${JSON.stringify(r.issues)}`)
+console.log(`\nTransforms computed: ${r.transforms.length}`)
+for (const t of r.transforms.slice(0, 5)) console.log(`  ${t.asset} at [${t.position.join(', ')}] rot ${t.rotationY.toFixed(2)}`)
+const tokens = r.calls.reduce((s, c) => s + c.inputTokens + c.outputTokens + c.cacheReadTokens + c.cacheWriteTokens, 0)
+console.log(`\nCalls: ${r.calls.length} | tokens: ${tokens} | cost: ${r.costUsd.toFixed(4)} USD${r.overBudget ? ' (over budget)' : ''} | time: ${((Date.now() - started) / 1000).toFixed(1)} s`)
