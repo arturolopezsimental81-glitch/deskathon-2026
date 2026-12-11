@@ -1,9 +1,9 @@
 # Arquitectura
 
 > Zene · Equipo Claudepeteros Inc. · 10 de diciembre de 2026 · RekDev.
-> Traída de la página "Arquitectura" del hub del proyecto en Notion. El original también
-> está en el artifact [Arquitectura de Claudepeteros](https://claude.ai/artifact/14fLEVPzwWnvShDZhmhaSg).
-> Si cambia aquí, se cambia también en Notion, o al revés. Lo que falta alinear está al final.
+> Traída de la página "Arquitectura" del hub del proyecto en Notion (versión de las 6:33 p.m.).
+> El original también está en el artifact [Arquitectura de Claudepeteros](https://claude.ai/artifact/14fLEVPzwWnvShDZhmhaSg).
+> Si cambia aquí, se cambia también en Notion, o al revés. Los ajustes del equipo están al final y mandan sobre lo de arriba.
 
 ## Contexto (C4 nivel 1)
 
@@ -17,6 +17,7 @@ flowchart LR
 ```
 
 Los contenedores (C4 nivel 2) están en la vista general de abajo.
+
 
 ## Resumen
 
@@ -37,10 +38,10 @@ flowchart TB
   subgraph Clientes
     phone["Teléfono o navegador<br/>enlace, recorrido, AR"]
     cli["CLI o agente de Deska<br/>npx claudepeteros create"]
-    panel["Panel A de Deska (después)<br/>sin red, recibe escenas por acción"]
+    panel["Panels A y B de Deska<br/>A sin red por acción, B en vivo"]
   end
   subgraph VPS["VPS, EasyPanel"]
-    web["web<br/>Caddy, build de Vite<br/>visor R3F, página AR"]
+    web["web<br/>nginx, build de Vite<br/>visor R3F, página AR"]
     api["api<br/>POST /scenes<br/>service role key"]
     worker["worker<br/>harness + motor<br/>glTF-Transform, Chromium"]
   end
@@ -79,7 +80,7 @@ Regla: Supabase guarda y transmite, el VPS calcula. Los navegadores leen datos p
 | API y secretos | Solo la anon key, solo lectura vía RLS | Claves de Anthropic, Meshy y service role |
 | Loop de agentes, acomodo, validación, armado del .glb | Nada | Contenedor worker |
 | Capturas | Guarda los PNG | Chromium headless en el worker |
-| Web app | Nada | Build estático servido con Caddy o nginx |
+| Web app | Nada | Build estático servido con nginx; HTTPS del proxy de EasyPanel |
 | Auth | Apagado en el MVP; las escenas son públicas con un slug difícil de adivinar | La API limita peticiones por IP |
 
 RLS: anon puede hacer `select` en `scenes`, `job_events` y `assets` y leer los dos buckets públicos; todo insert o update usa la service role desde el VPS. No se necesitan Edge Functions: las esperas de Meshy viven en el worker, lo que evita los límites de tiempo de las Edge Functions. pgvector queda opcional; el MVP elige assets por etiquetas más una selección de Haiku sobre una lista corta.
@@ -94,7 +95,7 @@ Un monorepo con pnpm, todo en TypeScript, para compartir los tipos de la escena 
 | `packages/scene-assembler` | Node | No | glTF-Transform: unir assets, renombrar nodos, armar las variantes web, AR y export, agregar cajas de colisión `-col` |
 | `packages/viewer` | Navegador, Deska | Sí | `<SceneView>` de R3F, controles en primera persona, `screenshot()`; carga assets por una interfaz `AssetSource`, nunca por una URL fija |
 | `packages/host` | Navegador, Deska | Sí | Interfaz `HostAdapter`: `loadScene`, `saveFile`, `copyText`, `openLink`, `onAgentAction`; implementaciones `webHost` y `deskaHost` |
-| `apps/api` | VPS | No | Hono o Fastify: `POST /scenes`, `GET /scenes/:id`, `GET /scenes/:id/events`, límites de peticiones |
+| `apps/api` | VPS | No | Fastify: `POST /scenes`, `GET /scenes/:id`, `GET /scenes/:id/events`, límites de peticiones |
 | `apps/worker` | VPS | No | Harness de agentes, pipeline del motor, poller de Meshy y capturas con Chromium |
 | `apps/web` | VPS (estático) | Usa los paquetes seguros | Rutas `/` crear, `/s/:slug` recorrido y QR, `/ar/:slug` model-viewer, `/render/:id` para el worker |
 | `apps/cli` | Máquina del usuario o del agente | No | CLI de Node, cliente delgado de la API (`create`, `status`, `get`); imprime JSON para agentes |
@@ -103,7 +104,7 @@ Un monorepo con pnpm, todo en TypeScript, para compartir los tipos de la escena 
 
 ### Harness de agentes (en `apps/worker`)
 
-- **Loop**: mensajes + llamadas a herramientas hasta que el modelo termina, con tope de turnos (8) y tope de costo por escena; sin LangChain.
+- **Loop**: mensajes + llamadas a herramientas hasta que el modelo termina, con tope de turnos (8) y tope de costo de 0.25 USD por escena; sin LangChain.
 - **Router de modelos**: Sonnet 5.5 para el plan y la revisión visual, Haiku 5.5 para elegir assets y corregir lo que marca el validador.
 - **Herramientas** que el modelo puede llamar: `search_catalog(tags)`, `propose_layout(plan)`, `validate()`, `render_views()`, `request_meshy(prompt)`. Cada una es una capa delgada sobre `scene-core` o el worker.
 - **Salida estructurada**: el plan y las correcciones son JSON validado contra el esquema de `SceneDoc`; una respuesta inválida regresa al modelo con los errores del esquema.
@@ -113,11 +114,47 @@ Un monorepo con pnpm, todo en TypeScript, para compartir los tipos de la escena 
 
 ### Motor de procesamiento de escenas
 
-El LLM elige celdas y assets; el código calcula cada coordenada. `scene-core` convierte un plan (tamaño de cuadrícula, muros, entrada, objetos con celda y rotación) en transformaciones exactas usando la huella de cada asset, y luego el validador devuelve problemas tipados (`overlap`, `floating`, `out_of_bounds`, `blocks_entrance`). Después `scene-assembler` escribe tres .glb con las mismas transformaciones. Los assets van sin comprimir (sin Draco, meshopt ni KTX2), porque el panel de Deska no puede decodificarlos sin WASM.
+El LLM elige celdas y assets; el código calcula cada coordenada. `scene-core` convierte un plan (tamaño de cuadrícula, muros, entrada, objetos con celda, rotación, altura y y escala; un objeto con y mayor que 0 debe apoyarse sobre otro) en transformaciones exactas usando la huella de cada asset, y luego el validador devuelve problemas tipados (`overlap`, `floating`, `out_of_bounds`, `blocks_entrance`). Después `scene-assembler` escribe tres .glb con las mismas transformaciones. Los assets van sin comprimir (sin Draco, meshopt ni KTX2), porque el panel de Deska no puede decodificarlos sin WASM.
 
 ### Frontend
 
 `apps/web` es una capa delgada sobre `packages/viewer` y `webHost`. Lee la fila de la escena y las URLs de los .glb desde Supabase, se suscribe a `job_events` por Realtime para la línea de tiempo en vivo y dibuja el QR en el navegador. La página de AR usa model-viewer con el .glb de AR; model-viewer genera solo el USDZ para iPhone. La ruta `/render/:id` no tiene interfaz y expone `window.renderReady` para que el worker sepa cuándo capturar.
+
+## Edición y experiencia de uso
+
+La escena se sigue editando por conversación en el mismo chat, con el mismo enlace para compartir. La edición manual (arrastrar y soltar) queda fuera del alcance hasta después del sábado.
+
+### Edición por conversación
+
+- Cada mensaje de seguimiento ("agrega árboles alrededor de la plaza", "mueve el altar al centro") crea un job `edit_scene`.
+- El agente recibe el `SceneDoc` actual y el mensaje, y devuelve un cambio solo sobre los objetos afectados; el resto de la escena no se toca.
+- El validador vuelve a revisar la escena completa, y el ciclo de correcciones funciona igual que al crearla.
+- Se arman .glb nuevos como una versión nueva bajo el mismo slug. El enlace y el QR siempre muestran la última versión, y las anteriores quedan guardadas (sin botón para restaurarlas en el MVP). Mientras se arma una versión, la caja del chat queda desactivada.
+
+### Interfaz
+
+- **Chat y vista 3D lado a lado.** A la izquierda, la caja del pedido (escribir, o dictar con la Web Speech API del navegador) y la línea de tiempo de los agentes (planeó, el validador rechazó, corrigió). A la derecha, la escena 3D en vivo, que se actualiza mientras los agentes trabajan.
+- **Al terminar**, una tarjeta con el enlace, el QR, "Ver en AR" y "Exportar .glb".
+- **Quien recibe el enlace** solo ve el recorrido y la AR, nunca el chat.
+- **El panel de Deska** reutiliza el mismo diseño.
+
+### Exportar .glb
+
+El .glb de export es la versión limpia: nombres de objetos, jerarquía y mallas de colisión `-col`; se importa en Godot o Blender como glTF 2.0. Es distinto de la variante de AR, que no lleva piso ni muros y va a escala de mesa.
+
+### Cambios en la arquitectura
+
+| Parte | Cambio |
+| --- | --- |
+| Modelo de datos | Tabla nueva `scene_messages` (`id`, `scene_id`, `role` (`user` o `agent`), `text`, `version`, `created_at`). Tabla nueva `scene_versions` (`scene_id`, `version`, `doc` jsonb, `message_id`, `web_glb`, `ar_glb`, `export_glb`, `screenshot`, `created_at`). `scenes.doc` y `scenes.version` siempre apuntan a la última versión. |
+| Archivos | Cada versión vive en `scenes/{scene_id}/v{n}/`; nunca se sobrescribe una versión anterior. |
+| API | `POST /scenes/:id/messages {text}` guarda el mensaje, encola `edit_scene` y devuelve `{version}`. `GET /scenes/:id/versions` lista las versiones. |
+| Worker | Job `edit_scene`: Sonnet recibe el `SceneDoc` actual y el mensaje y devuelve un parche; después corren los pasos 5 a 10 del flujo de `create_scene`. |
+| Web | `/` y `/c/:id` son el editor (chat y vista 3D). `/s/:slug` y `/ar/:slug` siguen siendo solo para ver. |
+| CLI | `npx claudepeteros edit <slug> "<mensaje>" --json` imprime el `SceneDoc` nuevo. |
+| Panel A de Deska | Acción nueva `edit_scene` (write): `scene_id`, `version` y `objects[]` (máx. 100), con la salida del CLI. Devuelve `{ok, revision}`. Son 5 acciones de un máximo de 16. |
+
+**Acceso para editar:** quien crea la escena recibe un enlace secreto de edición (`/c/:id?key=…`); los demás reciben el enlace que solo sirve para ver. No hay inicio de sesión en el MVP.
 
 ## Modelo de datos
 
@@ -158,12 +195,12 @@ Tres servicios permanentes y un job que se corre una vez, todos del mismo repo c
 
 | Servicio | Imagen base | Expuesto | Variables de entorno | Notas |
 | --- | --- | --- | --- | --- |
-| `web` | `caddy:2-alpine` sirviendo `apps/web/dist` | `scenes.<domain>` (443) | URL de Supabase y anon key (en el build) | Fallback del SPA a `index.html` |
-| `api` | `node:22-slim` | `api.<domain>` (443) | Service role key, ajustes de límite de peticiones | Sin estado; escalar a 2 si hace falta |
-| `worker` | `mcr.microsoft.com/playwright` (Node y Chromium) | Nada | Claves de Anthropic, Meshy y service role; `WEB_URL` para `/render` | 2 jobs en paralelo; necesita unos 2 GB de RAM por Chromium |
+| `web` | `nginx:alpine` sirviendo `apps/web/dist` | `hackaton.pluver.com` (443) | URL de Supabase y anon key (en el build) | Fallback del SPA a `index.html` |
+| `api` | `node:22-slim` | `api.hackaton.pluver.com` (443) | Service role key, ajustes de límite de peticiones | Sin estado; CORS permite [hackaton.pluver.com](http://hackaton.pluver.com) |
+| `worker` | `mcr.microsoft.com/playwright` (Node y Chromium) | Nada | Claves de Anthropic, Meshy y service role; `WEB_URL` para `/render` | 1 job a la vez (VPS con menos de 4 GB de RAM); las capturas van a `renderer` |
 | `import-assets` | La misma que `worker` | Nada | Service role key | Se corre una vez a mano: descarga paquetes, normaliza, sube e inserta filas en `assets` |
 
-El worker llega a `/render/:id` por la URL pública de `web`, así que no hace falta configurar una red privada. Si falta memoria, Chromium se separa en su propio servicio `renderer` con un endpoint `POST /shot`; el código ya lo llama a través de una sola función.
+Chromium corre en su propio servicio `renderer` (la misma imagen de Playwright, sin puerto público) con un endpoint `POST /shot`, porque el VPS tiene menos de 4 GB de RAM. El renderer llega a `/render/:id` por la URL pública de `web`, así que no hace falta configurar una red privada.
 
 ## Preparación para panels de Deska
 
@@ -171,16 +208,16 @@ Los límites del sandbox del brief se confirman, y la documentación agrega uno 
 
 | Restricción (según la documentación) | Regla de diseño desde ahora |
 | --- | --- |
-| Panels con agent: sin `network`, `embeds`, `account`, `open-url`; permanente por id | Paquete A `claudepeteros-scenes` (acciones para agentes, sin red). Paquete B `claudepeteros-live` (con red, sin agent), opcional |
+| Panels con agent: sin `network`, `embeds`, `account`, `open-url`; permanente por id | Paquete A `claudepeteros-scenes` (acciones para agentes, sin red). Paquete B `claudepeteros-live` (con red, sin agent), también se construye para el sábado |
 | Scripts y hojas de estilo solo desde el paquete; sin CDN | Vite empaqueta three.js, R3F y las fuentes; nada se importa desde una URL |
 | WebAssembly no disponible; `.wasm` rechazado como tipo de archivo | Nada de Draco, meshopt, KTX2/Basis, Rapier ni Havok en el pipeline; desactivar el loader de Draco que drei usa por defecto |
 | `eval`, `new Function` y timers con strings rechazados | Sin validadores compilados en tiempo de ejecución (Ajv); validaciones escritas a mano o precompiladas en `scene-core` |
 | `.glb` no es un tipo de archivo permitido; páginas y código con tope de 20 MB en total | El paquete de assets va como glTF JSON con buffers embebidos (`.json`) más texturas `.png`; presupuesto de unos 5 MB para 100 assets de Kenney |
 | Origen opaco: `localStorage`, IndexedDB y cookies fallan | El almacenamiento del `HostAdapter` usa `deska.storage` (50 MB) y `deska.files` (32 MB por archivo) |
 | Descargas y `navigator.clipboard` rechazados | Exportar usa `deska.files.save`; copiar usa `deska.clipboard.write` (requiere `clipboard-write`) |
-| Sin iframes; embeds solo con `deska.embed` en hosts declarados, revisados en cada versión | El paquete B puede embeber `scenes.<domain>`; prever el tiempo de revisión |
+| Sin iframes; embeds solo con `deska.embed` en hosts declarados, revisados en cada versión | El paquete B puede embeber `hackaton.pluver.com`; prever el tiempo de revisión |
 | WebGL y canvas no aparecen en la documentación | Sin verificar: probar un cubo hoy, en un panel visible y en una página oculta |
-| Acciones: máximo 16; 30 s para responder; los strings requieren `maxLength` de hasta 4,000; los arrays requieren `maxItems` de hasta 100; profundidad 4; salida de lectura de hasta 65,536 caracteres | `SceneDoc` tiene una forma compacta: máximo 100 objetos `{asset, x, z, rot}` que cabe en estos límites |
+| Acciones: máximo 16; 30 s para responder; los strings requieren `maxLength` de hasta 4,000; los arrays requieren `maxItems` de hasta 100; profundidad 4; salida de lectura de hasta 65,536 caracteres | `SceneDoc` tiene una forma compacta: máximo 100 objetos `{asset, x, y, z, rot, scale}` que cabe en estos límites |
 | Imágenes de salida: `format: deska-file`, recodificadas como PNG de hasta 2,048 px, 10 por respuesta | `get_screenshot` renderiza, `canvas.toBlob`, `deska.files.put` y devuelve el id |
 | Página oculta (`place === 'connector'`) debe llamar `ready()` en 15 s y se cierra tras 60 s sin uso | El panel carga el visor de forma diferida; los handlers de acciones se registran antes de `ready()` |
 | La página del manifest limita `sdk` a 6, pero `agent.summary` requiere 8 y los valores de 32 MB en storage requieren 7 | La documentación se contradice; empezar con `sdk: 6` y probar 8 en la prueba del cubo |
@@ -199,7 +236,7 @@ Los assets hechos con Meshy no están en el paquete incluido, así que el panel 
 
 | Acción | Tipo | Entrada | Salida |
 | --- | --- | --- | --- |
-| `create_scene` | write | `title` (80), `prompt` (500), `share_url` (300), `objects[]` (máx. 100: `asset`, `x`, `z`, `rot`), `grid` (`w`, `d`) | `{ok, revision: id de escena}` |
+| `create_scene` | write | `title` (80), `prompt` (500), `share_url` (300), `objects[]` (máx. 100: `asset`, `x`, `y`, `z`, `rot`, `scale`), `grid` (`w`, `d`) | `{ok, revision: id de escena}` |
 | `get_scene` | read | `scene_id` (opcional, por defecto la última) | `title`, `prompt`, `objects[]`, `issues[]` (máx. 50) |
 | `get_screenshot` | read | `scene_id`, `view` (`overview`, `first_person`, `top`) | `image` (`deska-file`) |
 | `get_share_link` | read | `scene_id` | `url`, `qr` (`deska-file`) |
@@ -212,13 +249,35 @@ Los resultados de escritura solo pueden llevar `ok`, `revision` y un código de 
 - El visor obtiene los modelos con `AssetSource.get(assetId)`: `webHost` lo traduce a una URL de Supabase Storage y `deskaHost` al paquete incluido.
 - Regla de lint: `no-restricted-imports` y `no-restricted-globals` en esos tres paquetes, para que un import que rompa Deska falle en CI ahora y no el día que se construya el panel.
 
-## Decisiones abiertas y riesgos
+## Decisiones y pruebas pendientes
 
-- **Deno o Node: resuelto, Node.** Se acordó Node; glTF-Transform, Playwright y supabase-js están pensados primero para Node, y un solo runtime mantiene una sola cadena de herramientas. El "CLI en Deno" del brief pasa a ser `apps/cli` en Node, que se corre con `npx`. Hay que actualizar la tabla de stack del brief.
-- **WebGL en un panel de Deska no está probado.** La documentación no dice nada. Si la prueba del cubo falla, el panel muestra la última captura más la línea de tiempo, y el recorrido queda en el enlace web (el respaldo del brief).
-- **Línea de tiempo en vivo dentro de Deska.** El paquete A no tiene red, así que solo muestra la línea de tiempo que el CLI devuelve al final. Una línea de tiempo en vivo necesita el paquete B, cuyos hosts de Supabase deben responder CORS con `*` y cuyo websocket de Realtime debe pasar la política del sandbox; ambas cosas sin verificar.
-- **Versión de `sdk`.** La página del manifest limita `sdk` a 6, mientras la página del SDK documenta 7 y 8. Confirmar en la prueba del cubo.
-- **Pendiente desde el brief:** los 3 pedidos de la demo y los campos finales de `SceneDoc`. La forma compacta de arriba (máximo 100 objetos) es la propuesta.
+Decidido el 2026-12-10:
+
+| Tema | Decisión |
+| --- | --- |
+| Runtime | Node en todo; el CLI corre en Node con `npx` (brief actualizado) |
+| Framework de la API | Fastify |
+| Dominios | Web en `hackaton.pluver.com`, API en `api.hackaton.pluver.com` (CORS permite el host de la web) |
+| Servidor web | nginx; HTTPS del proxy de EasyPanel |
+| Acceso para editar | Enlace secreto de edición para quien crea la escena, enlace para ver para los demás; sin inicio de sesión |
+| Ediciones en curso | La caja del chat queda desactivada hasta que la versión nueva está lista |
+| Versiones | Solo se guardan; sin botón para restaurar en el MVP |
+| `SceneDoc` | Cuadrícula `w`, `d` y hasta 100 objetos `{asset, x, y, z, rot, scale}`; `y` permite apilar y `scale` cambiar el tamaño |
+| Pedidos de la demo | Templo maya, castillo de cuento, cuarto de museo |
+| Modelos faltantes | API de Meshy directa, con cuenta propia del equipo |
+| Tope de costo del LLM | 0.25 USD por escena |
+| Dictado | Web Speech API del navegador |
+| Deska | Se construyen el paquete A y el paquete B para el sábado |
+| VPS | Menos de 4 GB de RAM: el worker corre 1 job a la vez; Chromium en su propio servicio `renderer` |
+
+Pruebas pendientes:
+
+- **Cubo con WebGL en un panel de Deska**, visible y en página oculta. Si falla, el panel muestra la última captura y la línea de tiempo, y el recorrido queda en el enlace web.
+- **Versión de `sdk`.** La página del manifest limita `sdk` a 6 y la del SDK documenta 7 y 8; confirmarlo en la prueba del cubo.
+- **Red del paquete B.** Supabase debe responder CORS al panel y el websocket de Realtime debe pasar la política del sandbox.
+- **AR en Android** con model-viewer sobre HTTPS.
+- **Pirámide maya hecha por código.** Si no se ve bien, el castillo encabeza la demo.
+- **Tiempo de captura** con SwiftShader en el renderer: unos pocos segundos por vista como máximo.
 
 ## Fuentes
 
@@ -228,49 +287,43 @@ Los resultados de escritura solo pueden llevar `ok`, `revision` y un código de 
 - [Deska panel sandbox](https://deska.dev/docs/panel-sandbox)
 - [Deska panel MCP (acciones para agentes)](https://deska.dev/docs/panel-mcp)
 - [Versión en inglés de este documento](https://claude.ai/artifact/CyGuGaz4L2NeURTshrz9SZ)
-## Ajustes del equipo (10 de diciembre, 6:15 p.m.)
 
-Estas respuestas mandan sobre lo escrito arriba.
+## Ajustes del equipo (10 de diciembre, 6:45 p.m.)
+
+Estas notas mandan sobre lo escrito arriba.
 
 - **Nombre: Zene.** Los ids de paquete y el CLI pasan a `zene` (`zene-scenes`,
-  `zene-live`, `npx zene create`).
-- **Sin Meshy ni fal.ai.** La pieza que falta en el catálogo la diseña Claude con
-  figuras básicas (cajas, cilindros, conos, esferas) en JSON validado, y el worker la arma
-  como .glb. La herramienta `request_meshy` pasa a `request_piece`, la tabla `meshy_tasks`
-  pasa a `pieces` (caché por prompt normalizado) y el bucket `meshy-raw` sobra. La única
-  clave externa es la de Anthropic. Los assets CC0 bajados están en
-  `D:\hackaton-assets\deskathon-2026` (Poly Haven ya, Kenney a mano).
-- **Dominios:** web en `zene.pluver.com`, API en `api-zene.pluver.com`. Registros A en
-  Hostinger hacia el VPS (72.62.167.190). Faltan por crear.
-- **VPS revisado** (2 núcleos, 7.8 GB de RAM, 3.7 GB disponibles, sin swap, 69 GB libres
-  en disco, 21 contenedores de Pluver). Zene cabe, con estas reglas para no tumbar lo que
-  ya corre ahí:
-  - Límite de memoria en cada servicio: worker 1.5 GB, api 256 MB, web 64 MB.
-  - El worker toma **un job a la vez**, no dos. Chromium con SwiftShader usa CPU y solo
-    hay 2 núcleos.
-  - Las escenas de la demo se generan antes y quedan en caché.
-  - Zene usa su propio Supabase hospedado. No toca el Supabase de Pluver del VPS.
+  `zene-live`, `npx zene create`, `npx zene edit`).
+- **Por confirmar: dominios.** Notion dice `hackaton.pluver.com` y
+  `api.hackaton.pluver.com`. Arturo dijo `zene.pluver.com` y `api-zene.pluver.com`. Los
+  registros A van hacia el VPS (72.62.167.190) cuando se decida.
+- **Por confirmar: piezas que faltan.** Notion dice API de Meshy directa con cuenta del
+  equipo. Arturo dijo que será la API de Claude (la pieza diseñada con figuras básicas).
+  Si gana Claude: `request_meshy` pasa a `request_piece`, `meshy_tasks` a `pieces` y el
+  bucket `meshy-raw` sobra. Assets CC0 bajados en `D:\hackaton-assets\deskathon-2026`.
+- **VPS revisado** (2 núcleos, 7.8 GB de RAM, 3.7 GB disponibles, sin swap, 69 GB libres,
+  21 contenedores de Pluver). Límites de memoria: renderer (Chromium) 1.5 GB, worker 512 MB,
+  api 256 MB, web 64 MB. Un job a la vez. Zene usa su propio Supabase hospedado, no el de Pluver.
 - **Monorepo con pnpm.** El `package.json` de la raíz lleva el script `revisar` (tipos,
   lint y pruebas de todos los paquetes), porque los hooks del repo lo usan.
 
-## Borrador del contrato `SceneDoc`
+## Contrato `SceneDoc`
 
-Propuesta del 10 de diciembre para el bloque 1. Lo cierran Agente y Motor, y vive como
-tipos en `packages/scene-core`. Cabe en los límites de las acciones de Deska.
+Lo cierran Agente y Motor como tipos en `packages/scene-core`. Cabe en los límites de las
+acciones de Deska.
 
 | Campo | Tipo | Notas |
 |---|---|---|
-| `version` | `1` | Sube si el contrato cambia |
+| `version` | entero | Versión de la escena (sube con cada edición) |
 | `title` | texto, hasta 80 | Lo muestra la página y el panel |
 | `prompt` | texto, hasta 500 | El pedido original |
-| `grid` | `{ w, d, cell_m }` | Celdas a lo ancho y a lo hondo, metros por celda |
+| `grid` | `{ w, d }` | Celdas a lo ancho y a lo hondo |
 | `entrance` | `{ x, z, side }` | Celda de la entrada y lado (`n`, `s`, `e`, `o`) |
-| `walls` | lista de `{ from: [x, z], to: [x, z], height_m }`, hasta 40 | Opcional en exteriores |
-| `objects` | lista de `{ asset, x, z, rot }`, hasta 100 | `asset` es un id del catálogo o de `pieces`, `rot` es 0, 90, 180 o 270 |
-| `notes` | texto, hasta 300 | Lo que el planeador quiso lograr, para la revisión visual |
+| `walls` | lista de `{ from: [x, z], to: [x, z] }`, hasta 40 | Opcional en exteriores |
+| `objects` | lista de `{ asset, x, y, z, rot, scale }`, hasta 100 | `y` mayor que 0 debe apoyarse sobre otro objeto. `rot` es 0, 90, 180 o 270 |
 
-El modelo solo llena estos campos. Las coordenadas exactas, la altura sobre el piso y la
-validación las calcula `scene-core` a partir de las celdas y la huella de cada asset.
+El modelo solo llena estos campos. Las coordenadas exactas y la validación las calcula
+`scene-core` con la huella de cada asset. Tope de costo del LLM: 0.25 USD por escena.
 
 ## Variables de entorno (sin valores)
 
@@ -278,21 +331,23 @@ validación las calcula `scene-core` a partir de las celdas y la huella de cada 
 |---|---|---|---|
 | `VITE_SUPABASE_URL` | web (build) | sí | URL del Supabase de Zene |
 | `VITE_SUPABASE_ANON_KEY` | web (build) | sí | Lectura pública protegida por RLS |
-| `VITE_API_URL` | web (build) | sí | `https://api-zene.pluver.com` |
+| `VITE_API_URL` | web (build) | sí | URL pública de la API |
 | `VITE_BUILD_ID` | web (build) | sí | Huella del código. Si falta, la calcula el build |
 | `SUPABASE_URL` | api, worker | no | URL del Supabase de Zene |
 | `SUPABASE_SERVICE_ROLE_KEY` | api, worker | **secreto** | Única forma de escribir en la base |
 | `ANTHROPIC_API_KEY` | worker | **secreto** | Clave de Claude |
-| `IA_MODELO_PLAN` | worker | no | `claude-sonnet-5-5` (plan, pieza y revisión visual) |
+| `MESHY_API_KEY` | worker | **secreto** | Solo si se confirma Meshy para las piezas que faltan |
+| `IA_MODELO_PLAN` | worker | no | `claude-sonnet-5-5` (plan, parches de edición y revisión visual) |
 | `IA_MODELO_RAPIDO` | worker | no | `claude-haiku-5-5` (elegir assets y corregir) |
-| `IA_TOPE_COSTO_ESCENA_USD` | worker | no | Corta el bucle de una escena |
+| `IA_TOPE_COSTO_ESCENA_USD` | worker | no | `0.25` |
 | `IA_TOPE_DIARIO_USD` | api, worker | no | Al llegar, se sirven escenas de ejemplo |
 | `WORKER_TRABAJOS_PARALELO` | worker | no | `1` en el VPS compartido |
-| `WEB_URL` | worker | no | `https://zene.pluver.com`, para capturar `/render/:id` |
-| `CORS_ORIGENES` | api | no | Orígenes permitidos, separados por comas |
-| `LIMITE_POR_MINUTO` | api | no | Peticiones por IP a `POST /scenes` |
+| `RENDERER_URL` | worker | no | `POST /shot` del servicio `renderer` |
+| `WEB_URL` | renderer | no | URL pública de la web, para capturar `/render/:id` |
+| `CORS_ORIGENES` | api | no | Host de la web y orígenes de los paneles de Deska |
+| `LIMITE_POR_MINUTO` | api | no | Peticiones por IP a `POST /scenes` y a los mensajes |
 | `BUILD_ID` | api | no | Huella del código que devuelve `/api/salud` |
-| `ZENE_API_URL` | cli | no | Por defecto `https://api-zene.pluver.com` |
+| `ZENE_API_URL` | cli | no | URL pública de la API |
 
 ## Reglas de oro
 

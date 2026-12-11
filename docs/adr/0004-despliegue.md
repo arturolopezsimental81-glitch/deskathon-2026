@@ -1,6 +1,6 @@
 # ADR-0004 · ¿Dónde y cómo se despliega y verifica Zene?
 
-- **Estado**: aceptado por el equipo el 2026-12-10 (opción B)
+- **Estado**: aceptado por el equipo el 2026-12-10 (opción B). Revisado a las 6:45 p.m. con la arquitectura de Notion de las 6:33
 - **Fecha**: 2026-12-10 18:35
 - **Alcance**: Dockerfiles, EasyPanel, DNS, verificación de cada deploy
 
@@ -20,11 +20,13 @@ sábado a las 11:30 a.m.
   minutos ni un worker que espere trabajos.
 - **Por qué se rechazó**: el worker no cabe. Vercel queda solo como respaldo de la web.
 
-### B · EasyPanel en el VPS con tres servicios y límites de memoria
-- `web`: Caddy con el build de Vite en `zene.pluver.com`, límite de 64 MB.
-- `api`: Node 22 en `api-zene.pluver.com`, límite de 256 MB.
-- `worker`: imagen de Playwright (Node y Chromium), sin dominio, límite de 1.5 GB y **un
+### B · EasyPanel en el VPS con cuatro servicios y límites de memoria
+- `web`: nginx con el build de Vite, HTTPS del proxy de EasyPanel, límite de 64 MB.
+- `api`: Node 22 con Fastify, límite de 256 MB.
+- `worker`: Node 22 con el harness y el motor, sin dominio, límite de 512 MB y **un
   trabajo a la vez**.
+- `renderer`: imagen de Playwright (Chromium) con `POST /shot`, sin dominio, límite de
+  1.5 GB.
 - `import-assets`: se corre una vez a mano para subir el catálogo.
 - A favor: sin costo extra, Docker igual que en desarrollo, y el worker sin límite de
   tiempo.
@@ -40,12 +42,13 @@ sábado a las 11:30 a.m.
 
 ## Decisión
 
-Opción B, con Vercel como respaldo solo de `web`. Registros A `zene` y `api-zene` en
-Hostinger hacia el VPS (72.62.167.190).
+Opción B, con Vercel como respaldo solo de `web`. Dominios por confirmar: Notion dice
+`hackaton.pluver.com` y `api.hackaton.pluver.com`, y Arturo dijo `zene.pluver.com` y
+`api-zene.pluver.com`. Los registros A van en Hostinger hacia el VPS (72.62.167.190).
 
 **Verificación**: cada build lleva la huella del código (`BUILD_ID`), que la web muestra
 y `GET /api/salud` devuelve junto con el estado de Supabase y de la IA. Un deploy cuenta
-como hecho solo si `npm run verificar-deploy -- https://zene.pluver.com` da ✓. Uno
+como hecho solo si `npm run verificar-deploy -- <url de la web>` da ✓. Uno
 verificado por bloque, y el último antes del sábado a las 11:30 a.m.
 
 ## Consecuencias
@@ -54,8 +57,8 @@ verificado por bloque, y el último antes del sábado a las 11:30 a.m.
 - (+) Los límites de memoria protegen los servicios que ya corren en el VPS.
 - (−) Un trabajo a la vez: si dos personas piden escenas, la segunda espera. Las escenas
   de la demo se generan antes y quedan en caché.
-- (−) Vigilar la RAM del VPS durante el jurado. Si falta, el worker separa Chromium en un
-  servicio `renderer` (el código ya lo llama por una sola función).
+- (−) Vigilar la RAM del VPS durante el jurado. Chromium ya va aparte en `renderer`, así
+  que si falta memoria se apaga primero ese servicio y las escenas salen sin captura nueva.
 
 ## Evidencia frente a supuestos
 
@@ -67,5 +70,5 @@ verificado por bloque, y el último antes del sábado a las 11:30 a.m.
 
 ## Pendientes
 
-- Crear los registros A `zene` y `api-zene` en Hostinger.
+- Confirmar los dominios y crear los registros A en Hostinger.
 - Tokens de EasyPanel y Vercel en `.env.local` del kit para desplegar desde aquí.

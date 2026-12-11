@@ -1,6 +1,6 @@
 # ADR-0006 · ¿Zene funciona como panel de Deska y qué acciones expone?
 
-- **Estado**: aceptado por el equipo el 2026-12-10 (opción B)
+- **Estado**: aceptado por el equipo el 2026-12-10 (opción B). Revisado a las 6:45 p.m.: 5 acciones y los dos paneles para el sábado
 - **Fecha**: 2026-12-10 18:45
 - **Alcance**: `apps/deska-panel`, `apps/cli`, `skill/`, paquetes seguros para el sandbox
 
@@ -39,14 +39,15 @@ posteriores del mismo id. El panel tampoco permite WebAssembly, `eval`, archivos
 
 ## Decisión
 
-Opción B. El panel A es obligatorio y el B entra solo si sobra tiempo el viernes.
+Opción B. Se construyen los dos paneles para el sábado. El A va primero.
 
 **Acciones del panel A** (para cualquier agente de Deska, por ejemplo Claude Code dentro
 de Deska):
 
 | Acción | Tipo | Entrada | Salida |
 |---|---|---|---|
-| `create_scene` | write | `title` (80), `prompt` (500), `share_url` (300), `objects[]` (máx. 100: `asset`, `x`, `z`, `rot`), `grid` (`w`, `d`) | `{ok, revision}` |
+| `create_scene` | write | `title` (80), `prompt` (500), `share_url` (300), `objects[]` (máx. 100: `asset`, `x`, `y`, `z`, `rot`, `scale`), `grid` (`w`, `d`) | `{ok, revision}` |
+| `edit_scene` | write | `scene_id`, `version`, `objects[]` (máx. 100: `asset`, `x`, `y`, `z`, `rot`, `scale`), salida de `npx zene edit` | `{ok, revision}` |
 | `get_scene` | read | `scene_id` (opcional, la última por defecto) | `title`, `prompt`, `objects[]`, `issues[]` (máx. 50) |
 | `get_screenshot` | read | `scene_id`, `view` (`overview`, `first_person`, `top`) | `image` (`deska-file`) |
 | `get_share_link` | read | `scene_id` | `url`, `qr` (`deska-file`) |

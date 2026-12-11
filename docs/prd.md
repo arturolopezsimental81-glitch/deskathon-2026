@@ -86,3 +86,4 @@ Nada se despliega del sábado 11:30 a.m. a la premiación de las 2:00 p.m.
 
 | Fecha | Cambio | Qué se cayó para hacerle espacio | Aprobó |
 |---|---|---|---|
+| 2026-12-10 18:33 | Edición por conversación (RF-08, Must): cada mensaje crea una versión nueva bajo el mismo enlace. Dictado con la Web Speech API (RF-09, Should). Panel B de Deska también para el sábado | Edición manual con arrastrar y soltar queda fuera. Si falta tiempo, el probador (RF-07) baja a Won't | RekDev, en la arquitectura de Notion |

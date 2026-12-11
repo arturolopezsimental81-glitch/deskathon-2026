@@ -1,6 +1,6 @@
 # ADR-0001 · ¿Con qué stack construimos Zene?
 
-- **Estado**: aceptado por el equipo el 2026-12-10 (opción B)
+- **Estado**: aceptado por el equipo el 2026-12-10 (opción B). Revisado a las 6:45 p.m. con la arquitectura de Notion de las 6:33
 - **Fecha**: 2026-12-10 18:20
 - **Alcance**: todo el repo: paquetes, apps, herramientas y proveedores externos
 
@@ -27,8 +27,8 @@ empieza en el evento y la única clave externa permitida por el equipo es la de 
 
 ### B · Monorepo con pnpm, todo en TypeScript sobre Node
 - `packages/scene-core`, `viewer` y `host` (seguros para el sandbox), `scene-assembler`
-  (glTF-Transform). Apps: `api` (Hono), `worker` (harness de agentes, motor y Chromium
-  con Playwright), `web` (Vite con React Three Fiber y `<model-viewer>`), `cli` y
+  (glTF-Transform). Apps: `api` (Fastify), `worker` (harness de agentes y motor), `renderer`
+  (Chromium con Playwright, para las capturas), `web` (nginx con el build de Vite), (Vite con React Three Fiber y `<model-viewer>`), `cli` y
   `deska-panel`.
 - A favor: un solo lenguaje y los tipos de `SceneDoc` compartidos del motor al panel.
   glTF-Transform, Playwright y supabase-js están pensados primero para Node.
@@ -50,7 +50,8 @@ empieza en el evento y la única clave externa permitida por el equipo es la de 
 
 | Capacidad | ¿Pasa la compuerta? | Motivo |
 |---|---|---|
-| 3D generativo de Meshy o Hyper3D (directo o por fal.ai) | No | La API pide plan de pago, no hay créditos confirmados, tarda minutos por modelo y el evento no da premios por patrocinador. La pieza que falta la diseña Claude con figuras básicas (ADR-0002) |
+| Meshy o Rodin por fal.ai | No | El equipo no usará fal.ai |
+| API directa de Meshy con cuenta del equipo | Por confirmar | Notion la elige. Arturo dijo que la pieza que falta la hace Claude. Si entra Meshy: es lenta (minutos por modelo, se espera en el worker) y cuesta créditos. Si no: Claude diseña la pieza con figuras básicas (ADR-0002) |
 | Pasarela de modelos cheapllm.wtf | No | El equipo decidió usar solo la API oficial de Anthropic, ni siquiera de respaldo |
 | Panel de Deska y acciones para agentes | Sí | Da hasta +10 y no cuesta. Ver ADR-0006 |
 
@@ -58,7 +59,8 @@ empieza en el evento y la única clave externa permitida por el equipo es la de 
 
 Monorepo con pnpm en Node y TypeScript (opción B). Supabase hospedado para datos y
 archivos. Claude por `@anthropic-ai/sdk` como único proveedor externo. Sin Meshy, fal.ai
-ni cheapllm.
+ni cheapllm. Meshy directo, por confirmar.
+La API usa Fastify en lugar de Hono.
 
 ## Consecuencias
 

@@ -63,13 +63,28 @@ demuestra. El nombre de la prueba lleva el ID del requisito.
 - **Prioridad**: Should
 - **Estado**: pendiente
 
+### RF-08 · Editar la escena por conversación
+- **Hecho cuando**: con el enlace de edición, al escribir "mueve el altar al centro" la
+  escena cambia solo en los objetos pedidos, pasa el validador, y el enlace para ver y el
+  QR muestran la versión nueva. La anterior queda guardada.
+- **Prueba**: `e2e/rf-08-editar-escena.spec.ts` y prueba unitaria del parche en `scene-core`.
+- **Prioridad**: Must
+- **Estado**: pendiente
+
+### RF-09 · Dictar el pedido
+- **Hecho cuando**: en Chrome de Android, el botón del micrófono escribe el pedido con la
+  Web Speech API. Si el navegador no la tiene, el botón no aparece.
+- **Prueba**: prueba de componente con la API simulada.
+- **Prioridad**: Should
+- **Estado**: pendiente
+
 ## No funcionales
 
 | ID | Requisito | Cómo se mide |
 |---|---|---|
 | RNF-01 | Una escena de unos 20 objetos queda lista en menos de 3 minutos en el percentil 90 | Tiempos de la línea de tiempo en 10 corridas |
 | RNF-02 | La app funciona completa en modo demo, sin cuenta ni clave, con escenas grabadas | e2e en CI sin secretos |
-| RNF-03 | Costo de IA por escena menor a 0.50 USD (texto más, si acaso, una pieza 3D) | Registro de costo por corrida |
+| RNF-03 | Costo del LLM por escena menor a 0.25 USD (tope del harness). Si entra Meshy, su crédito se cuenta aparte | Registro de costo por corrida |
 | RNF-04 | El .glb pesa menos de 10 MB y abre en un celular de gama media | Tamaño del archivo y prueba en un Android real |
 | RNF-05 | Accesibilidad AA en la pantalla del pedido y en la del enlace | axe en e2e |
 | RNF-06 | Ningún secreto en el frontend ni en el repo. La clave de fal.ai solo en el servidor | Gate de calidad |

@@ -1,6 +1,6 @@
 # ADR-0002 · ¿Qué decide la IA en Zene y qué no?
 
-- **Estado**: aceptado por el equipo el 2026-12-10 (opción B)
+- **Estado**: aceptado por el equipo el 2026-12-10 (opción B). Revisado a las 6:45 p.m. con la edición por conversación
 - **Fecha**: 2026-12-10 18:25
 - **Alcance**: `apps/worker` (harness), `packages/scene-core` (contrato y validador)
 
@@ -8,7 +8,7 @@
 
 La rúbrica da 25 puntos a "los agentes hacen el trabajo" y pide que se note cómo se
 reparten y coordinan. El riesgo R3 es que el LLM coloque mal los objetos: flotando,
-encimados o tapando la entrada. Una escena debe costar menos de 0.50 USD (RNF-03).
+encimados o tapando la entrada. El LLM tiene un tope de 0.25 USD por escena (RNF-03).
 
 ## Opciones consideradas
 
@@ -41,9 +41,10 @@ encimados o tapando la entrada. Una escena debe costar menos de 0.50 USD (RNF-03
 - **Por qué se rechazó**: el equipo eligió Sonnet para pensar y Haiku para lo repetido.
   Si la prueba de calidad falla, se sube solo el revisor visual a Opus.
 
-### E · Generar la pieza que falta con Meshy o Rodin
-- **Por qué se rechazó**: ver ADR-0001. Claude la diseña con figuras básicas en JSON y el
-  worker la arma, del mismo estilo low-poly que el catálogo.
+### E · Generar la pieza que falta con Meshy
+- **Por confirmar**: Notion la elige con cuenta del equipo. Arturo eligió que Claude la
+  diseñe con figuras básicas en JSON y el worker la arme, del mismo estilo low-poly que el
+  catálogo. Ver ADR-0001.
 
 ## Decisión
 
@@ -56,18 +57,23 @@ exactamente**, valida y arma.
   `strict: true`.
 - **Compuerta**: el validador de `scene-core` devuelve problemas tipados (`overlap`,
   `floating`, `out_of_bounds`, `blocks_entrance`). Hasta 3 rondas de corrección con
-  Haiku y hasta 2 de revisión visual con Sonnet. Tope de 8 turnos y tope de costo por
-  escena. Si se agotan, la escena sale con lo último válido y el motivo en la línea de
+  Haiku y hasta 2 de revisión visual con Sonnet. Tope de 8 turnos y tope de costo de
+  0.25 USD por escena. Si se agotan, la escena sale con lo último válido y el motivo en la línea de
   tiempo.
 - **Pieza que falta**: `request_piece` pide a Sonnet un JSON de figuras (caja, cilindro,
   cono, esfera con posición, giro, tamaño y color). El worker la arma y la guarda en la
   tabla `pieces` con caché por prompt normalizado.
+- **Edición por conversación**: cada mensaje de seguimiento crea un job `edit_scene`.
+  Sonnet recibe el `SceneDoc` actual y el mensaje, y devuelve un parche solo sobre los
+  objetos afectados. Después corren el validador, el armado, las capturas y la revisión
+  igual que al crear. Cada edición es una versión nueva bajo el mismo enlace.
 - **Registro**: cada paso en `job_events` (la línea de tiempo) y cada llamada en
   `llm_calls` (tokens y costo).
 - **Evals**: banco de 10 pedidos (templo maya, castillo, cuarto de museo y variantes) más
   3 trampas (lugar imposible, pedido vacío, intento de inyección). **Umbral**: 8 de 10
   escenas pasan el validador sin quedar con problemas, la revisión visual aprueba 7 de
-  10, y el costo medio por escena queda bajo 0.50 USD.
+  10, y el costo medio por escena queda bajo 0.25 USD. Más 3 ediciones de seguimiento
+  que solo cambian los objetos pedidos.
 
 ## Consecuencias
 
@@ -83,7 +89,7 @@ exactamente**, valida y arma.
 | Afirmación | ¿Evidencia o supuesto? | Fuente o cómo se comprobará |
 |---|---|---|
 | Sonnet 5.5 cuesta 2 / 10 USD y Haiku 5.5 0.10 / 0.50 USD por millón de tokens | Evidencia | Precios de la API de Anthropic, 10 dic 2026 |
-| Una escena cuesta menos de 0.50 USD | Supuesto | Tabla `llm_calls` en los 10 pedidos del banco |
+| Una escena cuesta menos de 0.25 USD | Supuesto | Tabla `llm_calls` en los 10 pedidos del banco |
 | Un Chac Mool hecho de figuras básicas se reconoce | Supuesto | Prueba de 20 minutos esta noche, junto a la pirámide |
 | Haiku corrige lo que marca el validador en 3 rondas o menos | Supuesto | Contar rondas por escena en el banco de evals |
 
