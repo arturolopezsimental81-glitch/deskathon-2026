@@ -7,7 +7,7 @@ import type { Group } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { Footprint, SceneDoc } from '@zene/scene-core'
 import { loadModels, type ViewerAssetSource } from './asset-source.ts'
-import { EYE_HEIGHT_M, framingFromDoc, orbitLimits, type Framing, type WalkerPose } from './layout.ts'
+import { EYE_HEIGHT_M, framingFromDoc, orbitLimits, scaleOverview, type Framing, type WalkerPose } from './layout.ts'
 import { buildSceneGroup } from './scene-graph.ts'
 import { stepWalker, type WalkInput } from './walker.ts'
 
@@ -28,6 +28,8 @@ export interface SceneViewProps {
   mode?: ViewMode
   /** Turn off the slow automatic orbit (reduced motion). */
   reduceMotion?: boolean
+  /** Distance of the overview camera, as a factor of the default (below 1 comes closer). */
+  overviewDistance?: number
   /** Called once the models are loaded and the first frame is drawn. */
   onReady?: (info: { missing: string[] }) => void
   ref?: Ref<SceneViewHandle>
@@ -199,7 +201,7 @@ function Content({ doc, footprints, models }: { doc: SceneDoc; footprints: Reado
   return <primitive object={group} />
 }
 
-export function SceneView({ doc, footprints, source, mode = 'overview', reduceMotion = false, onReady, ref }: SceneViewProps) {
+export function SceneView({ doc, footprints, source, mode = 'overview', reduceMotion = false, overviewDistance = 1, onReady, ref }: SceneViewProps) {
   const [models, setModels] = useState<ReadonlyMap<string, Group>>(new Map())
   const onReadyRef = useRef(onReady)
   onReadyRef.current = onReady
@@ -217,7 +219,10 @@ export function SceneView({ doc, footprints, source, mode = 'overview', reduceMo
     }
   }, [source, doc.objects])
 
-  const framing = useMemo(() => framingFromDoc(doc), [doc])
+  const framing = useMemo(() => {
+    const f = framingFromDoc(doc)
+    return overviewDistance === 1 ? f : { ...f, overview: scaleOverview(f.overview, overviewDistance) }
+  }, [doc, overviewDistance])
 
   return (
     <Canvas

@@ -1,7 +1,7 @@
 import { CELL_SIZE_M, computeTransforms, type Footprint, type SceneDoc } from '@zene/scene-core'
 import { Group } from 'three'
 import { describe, expect, it } from 'vitest'
-import { framingFromBox, loadModels, orbitLimits, startPose, stepWalker, wallSegments, buildSceneGroup, type ViewerAssetSource } from './index.ts'
+import { framingFromBox, loadModels, orbitLimits, scaleOverview, startPose, stepWalker, wallSegments, buildSceneGroup, type ViewerAssetSource } from './index.ts'
 
 // Node has no ProgressEvent, which three's loader uses when it reads an embedded data: URI.
 globalThis.ProgressEvent ??= class extends Event {} as unknown as typeof ProgressEvent
@@ -124,5 +124,13 @@ describe('viewer', () => {
     expect(limits.minDistance).toBeLessThanOrEqual(2)
     expect(limits.maxDistance).toBeCloseTo(start * 1.5)
     expect(limits.maxPolarAngle).toBeLessThan(Math.PI / 2)
+  })
+
+  it('RF-05 scaleOverview brings the overview camera closer along the same line', () => {
+    const pose = { position: [10, 8, 12] as [number, number, number], target: [4, 0, 4] as [number, number, number] }
+    const near = scaleOverview(pose, 0.5)
+    expect(near.target).toEqual([4, 0, 4])
+    expect(near.position).toEqual([7, 4, 8])
+    expect(scaleOverview(pose, 1)).toEqual(pose)
   })
 })

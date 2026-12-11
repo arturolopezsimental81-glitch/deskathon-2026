@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import type { HostAdapter } from '@zene/host'
 import { SceneView, type ViewMode } from '@zene/viewer'
-import { bundledSource, footprints } from './assets.ts'
+import { bundledSource, footprints, PANEL_OVERVIEW_DISTANCE } from './assets.ts'
 import type { Labels } from './labels.ts'
 import type { Panel, SavedScene } from './scenes.ts'
 
@@ -73,6 +73,7 @@ export default function App({ host, panel, labels, subscribe }: AppProps) {
           source={bundledSource}
           mode={mode}
           reduceMotion={reduceMotion}
+          overviewDistance={PANEL_OVERVIEW_DISTANCE}
           onReady={({ missing: m }) => setMissing(m.length)}
         />
       </div>

@@ -76,6 +76,16 @@ export function overviewPose(doc: SceneDoc): OverviewPose {
   }
 }
 
+/**
+ * The same overview, `factor` times as far from the target: below 1 comes closer, so the scene fills
+ * more of a wide frame (the Deska panel uses it).
+ */
+export function scaleOverview(pose: OverviewPose, factor: number): OverviewPose {
+  const [tx, ty, tz] = pose.target
+  const [px, py, pz] = pose.position
+  return { target: pose.target, position: [tx + (px - tx) * factor, ty + (py - ty) * factor, tz + (pz - tz) * factor] }
+}
+
 /** Limits of the free camera in the overview: zoom from close up to 1.5 times the start, never below the floor. */
 export interface OrbitLimits {
   minDistance: number

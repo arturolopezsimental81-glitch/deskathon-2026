@@ -5,7 +5,8 @@
 import { Color, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer, type Group } from 'three'
 import QRCode from 'qrcode'
 import type { Footprint, SceneDoc } from '@zene/scene-core'
-import { buildSceneGroup, EYE_HEIGHT_M, loadModels, overviewPose, startPose, type ViewerAssetSource } from '@zene/viewer'
+import { buildSceneGroup, EYE_HEIGHT_M, loadModels, overviewPose, scaleOverview, startPose, type ViewerAssetSource } from '@zene/viewer'
+import { PANEL_OVERVIEW_DISTANCE } from './assets.ts'
 import type { View } from './actions.ts'
 
 const WIDTH = 1280
@@ -28,7 +29,7 @@ function placeCamera(camera: PerspectiveCamera, doc: SceneDoc, view: View) {
     camera.rotation.set(pose.pitch, pose.yaw, 0, 'YXZ')
     return
   }
-  const { position, target } = overviewPose(doc)
+  const { position, target } = scaleOverview(overviewPose(doc), PANEL_OVERVIEW_DISTANCE)
   if (view === 'top') {
     const span = Math.max(doc.grid.w, doc.grid.d)
     // A hair off straight down, so lookAt keeps north at the top of the picture.

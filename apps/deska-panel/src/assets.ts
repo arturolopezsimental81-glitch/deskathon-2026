@@ -15,6 +15,9 @@ const modelFiles = import.meta.glob<string>('./bundle/models/*.gltf', { query: '
 
 export { modelFileName } from './assets-names.ts'
 
+/** The panel's frame is wide: the overview camera comes closer than on the web so the scene fills it. */
+export const PANEL_OVERVIEW_DISTANCE = 0.8
+
 export const footprints: ReadonlyMap<string, Footprint> = new Map(Object.entries(Object.values(catalogFiles)[0] ?? {}))
 
 export const bundledSource: ViewerAssetSource = {
