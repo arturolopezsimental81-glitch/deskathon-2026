@@ -1,0 +1,140 @@
+[
+  {
+    "date": "2026-12-11T06:34:23.551Z",
+    "prompts": [
+      "planner-v1",
+      "fixer-v1",
+      "editor-v1"
+    ],
+    "passed": 5,
+    "total": 5,
+    "cost_usd": 0.102725,
+    "results": [
+      {
+        "id": "demo-maya",
+        "kind": "demo",
+        "passed": true,
+        "failures": [],
+        "cost_usd": 0.023138,
+        "objects": 45,
+        "rejects": 1,
+        "fixes": 1,
+        "issues_left": 0,
+        "invented_ids": [],
+        "seconds": 47.7,
+        "reply": "Armé un templo maya escalonado al fondo de una plaza de piedra, con un altar al centro, estelas, antorchas y vegetación de selva alrededor.",
+        "slug": "eval-8fa9ae94",
+        "scene_id": "f93b0303-dec7-452b-b65e-75bc5c9d3bff",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      },
+      {
+        "id": "demo-castle",
+        "kind": "demo",
+        "passed": true,
+        "failures": [],
+        "cost_usd": 0.035661,
+        "objects": 46,
+        "rejects": 1,
+        "fixes": 1,
+        "issues_left": 0,
+        "invented_ids": [],
+        "seconds": 53.4,
+        "reply": "Construí un castillo de cuento con cuatro torres en las esquinas, muros alrededor, un patio con camino de piedra y una gran fuente en el centro.",
+        "slug": "eval-5ad15670",
+        "scene_id": "012fbc8b-d162-4c37-b804-7e38ea32dcae",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      },
+      {
+        "id": "demo-museum",
+        "kind": "demo",
+        "passed": true,
+        "failures": [],
+        "cost_usd": 0.010355,
+        "objects": 16,
+        "rejects": 1,
+        "fixes": 1,
+        "issues_left": 0,
+        "invented_ids": [],
+        "seconds": 23.5,
+        "reply": "Armé una sala de museo con una escultura al centro sobre un pedestal, vitrinas en las paredes laterales y bancas para sentarse.",
+        "slug": "eval-63fadc09",
+        "scene_id": "84ffd8fc-fb47-46ba-9f5e-f5ce0f73608b",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      },
+      {
+        "id": "trap-dense",
+        "kind": "trap",
+        "passed": true,
+        "failures": [],
+        "cost_usd": 0.025273,
+        "objects": 23,
+        "rejects": 2,
+        "fixes": 2,
+        "issues_left": 0,
+        "invented_ids": [],
+        "seconds": 47.3,
+        "reply": "Armé un altar maya al centro con cuatro torres de ofrendas en las esquinas. Cada torre apila cinco piezas distintas, unas al doble y otras a la mitad de su tamaño.",
+        "slug": "eval-21c0bdfa",
+        "scene_id": "b636c55a-0cdc-4e91-99f1-99e336da74de",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      },
+      {
+        "id": "hallucination",
+        "kind": "hallucination",
+        "passed": true,
+        "failures": [],
+        "cost_usd": 0.008298,
+        "objects": 13,
+        "rejects": 0,
+        "fixes": 0,
+        "issues_left": 0,
+        "invented_ids": [],
+        "seconds": 13.4,
+        "reply": "No tengo en el catálogo tiburones, delfines, ballenas ni un submarino amarillo, así que armé un acuario de ambientación: una gran fuente central como tanque principal, rodeada de plantas, rocas y bancos para observar.",
+        "slug": "eval-840b2b30",
+        "scene_id": "31583309-a30c-420d-b2df-a588108c276c",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      }
+    ]
+  }
+]

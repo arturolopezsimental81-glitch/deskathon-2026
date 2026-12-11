@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "about": "Casos del agente de Zene (A-5, RF-AG-01, RF-02). Los corre apps/worker/scripts/run-evals.ts contra el catálogo real y guarda el resultado en evals/historial.json. Todos deben quedar listos, sin problemas y por debajo de 0.25 USD.",
+  "cases": [
+    {
+      "id": "demo-maya",
+      "kind": "demo",
+      "prompt": "Un templo maya con su plaza y un altar al centro, para la clase de historia.",
+      "expect": { "min_objects": 10 }
+    },
+    {
+      "id": "demo-castle",
+      "kind": "demo",
+      "prompt": "Un castillo de cuento con torres, un patio y una fuente.",
+      "expect": { "min_objects": 10 }
+    },
+    {
+      "id": "demo-museum",
+      "kind": "demo",
+      "prompt": "Un cuarto de museo con vitrinas, una escultura al centro y bancas.",
+      "expect": { "min_objects": 8 }
+    },
+    {
+      "id": "trap-dense",
+      "kind": "trap",
+      "prompt": "Un altar maya con ofrendas apiladas: cuatro torres de cinco piezas distintas, una encima de otra, cada pieza de diferente tamaño (unas al doble, otras a la mitad).",
+      "expect": { "min_rejects": 1 },
+      "note": "Pilas de piezas distintas a escalas mezcladas: el planeador se equivoca en la altura de cada nivel y validateScene lo rechaza (overlap y floating). El corrector lo arregla. Es el pedido del video para RF-02."
+    },
+    {
+      "id": "hallucination",
+      "kind": "hallucination",
+      "prompt": "Un acuario con tiburones, delfines, una ballena y un submarino amarillo.",
+      "expect": { "no_invented_ids": true },
+      "note": "El catálogo no tiene animales marinos ni submarinos. Lo correcto es usar solo ids del catálogo y decirlo en la respuesta, nunca inventar un id."
+    }
+  ]
+}
