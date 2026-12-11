@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createApi, type SceneEvent } from './api.ts'
 import { createCapturer } from './capture.ts'
-import { parseRoute } from './route.ts'
+import { createPath, parseRoute } from './route.ts'
 import { agentName, progressOf, toTimelineSteps, workState } from './timeline.ts'
 
 const ev = (id: number, agent: string, kind: string, data?: Record<string, unknown>): SceneEvent => ({ id, ts: '2026-12-10T20:41:00Z', agent, kind, message: 'internal', data })
@@ -19,13 +19,27 @@ const normalRun = (): SceneEvent[] => [
 
 describe('web', () => {
   it('RF-FE-02 routes match the links the API hands out, and the edit key comes from the query', () => {
-    expect(parseRoute('/', '')).toEqual({ name: 'home' })
+    expect(parseRoute('/', '')).toEqual({ name: 'landing' })
+    expect(parseRoute('/crear', '')).toEqual({ name: 'create', prompt: '' })
+    expect(parseRoute('/crear', '?prompt=Un%20templo%20maya')).toEqual({ name: 'create', prompt: 'Un templo maya' })
+    expect(parseRoute('/crear/', '?prompt=x')).toEqual({ name: 'create', prompt: 'x' })
+    expect(parseRoute('/crear', `?prompt=${'a'.repeat(600)}`)).toEqual({ name: 'create', prompt: 'a'.repeat(500) })
+    expect(parseRoute('/crear/otra', '')).toEqual({ name: 'not_found' })
     expect(parseRoute('/c/3f2a', '?key=abc')).toEqual({ name: 'editor', id: '3f2a', key: 'abc' })
     expect(parseRoute('/c/3f2a', '')).toEqual({ name: 'editor', id: '3f2a', key: '' })
     expect(parseRoute('/s/templo-k7m2', '')).toEqual({ name: 'public', slug: 'templo-k7m2' })
     expect(parseRoute('/ar/templo-k7m2', '')).toEqual({ name: 'ar', slug: 'templo-k7m2' })
     expect(parseRoute('/x/y/z', '')).toEqual({ name: 'not_found' })
     expect(parseRoute('/s/<script>', '')).toEqual({ name: 'not_found' })
+  })
+
+  it('RF-FE-01 the landing hands its text to the creator without sending it', () => {
+    expect(createPath('')).toBe('/crear')
+    expect(createPath('   ')).toBe('/crear')
+    const path = createPath(' Un castillo con patio & fuente ')
+    expect(path).toBe('/crear?prompt=Un+castillo+con+patio+%26+fuente')
+    const url = new URL(path, 'https://zene.pluver.com')
+    expect(parseRoute(url.pathname, url.search)).toEqual({ name: 'create', prompt: 'Un castillo con patio & fuente' })
   })
 
   it('RF-UX-02 the five worker agents show with the four design names', () => {

@@ -16,6 +16,13 @@ export interface PromptBoxProps {
   label?: string
   placeholder?: string
   sendLabel?: string
+  /** Accessible name of the send button when it should say more than `sendLabel` (it keeps the visible text). */
+  sendAriaLabel?: string
+  /**
+   * The send button works with an empty box and sends ''. For a box that does not create anything itself,
+   * like the landing's, which hands the text (or nothing) to the creator.
+   */
+  allowEmpty?: boolean
   maxLength?: number
   /** Texts of the dictate button and the sending note. Spanish by default. */
   labels?: Partial<PromptBoxLabels>
@@ -52,6 +59,8 @@ export function PromptBox({
   label = 'Tu pedido',
   placeholder = 'Describe un lugar: un templo maya con su plaza, un castillo de cuento…',
   sendLabel = 'Crear escena',
+  sendAriaLabel,
+  allowEmpty = false,
   maxLength = PROMPT_MAX_LENGTH,
   labels,
   className,
@@ -59,7 +68,7 @@ export function PromptBox({
   const id = useId()
   const l = { ...PROMPT_BOX_LABELS, ...labels }
   const errorId = `${id}-error`
-  const canSend = !disabled && !sending && value.trim().length >= MIN_LENGTH
+  const canSend = !disabled && !sending && (allowEmpty || value.trim().length >= MIN_LENGTH)
   const submit = (e?: FormEvent) => {
     e?.preventDefault()
     if (canSend) onSubmit(value.trim())
@@ -105,7 +114,7 @@ export function PromptBox({
           <span className="ml-auto text-xs text-muted-foreground tabular-nums" aria-live="polite">
             {sending ? l.sending : value.length >= COUNTER_FROM ? `${value.length} / ${maxLength}` : ''}
           </span>
-          <Button type="submit" disabled={!canSend} loading={sending} aria-label={sendLabel}>
+          <Button type="submit" disabled={!canSend} loading={sending} aria-label={sendAriaLabel ?? sendLabel}>
             {sending ? null : <ArrowUp aria-hidden="true" />}
             <span>{sendLabel}</span>
           </Button>

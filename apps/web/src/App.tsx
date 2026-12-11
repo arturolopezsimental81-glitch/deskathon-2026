@@ -3,9 +3,10 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import { LangSwitch } from './components/LangSwitch.tsx'
 import { createApi } from './lib/api.ts'
 import { useLang } from './lib/i18n.ts'
-import { parseRoute, type Route } from './lib/route.ts'
+import { CREATE_PATH, parseRoute, type Route } from './lib/route.ts'
 import { Editor } from './screens/Editor.tsx'
 import { Home } from './screens/Home.tsx'
+import { Landing } from './screens/Landing.tsx'
 import { PublicScene } from './screens/PublicScene.tsx'
 
 // model-viewer is heavy: only the AR page loads it.
@@ -41,6 +42,7 @@ export default function App() {
 
   if (route.name === 'editor') return <Editor api={api} id={route.id} editKey={route.key} />
   if (route.name === 'public') return <PublicScene api={api} slug={route.slug} />
+  if (route.name === 'landing') return <Landing navigate={navigate} dark={dark} onToggleTheme={toggleTheme} buildId={BUILD_ID} />
   if (route.name === 'ar') {
     return (
       <Suspense fallback={null}>
@@ -52,13 +54,13 @@ export default function App() {
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr_auto]">
       <TopBar dark={dark} onToggleTheme={toggleTheme} actions={<LangSwitch />} labels={{ theme: t('theme.dark') }} />
-      {route.name === 'home' ? (
-        <Home api={api} navigate={navigate} />
+      {route.name === 'create' ? (
+        <Home key={route.prompt} api={api} navigate={navigate} initialPrompt={route.prompt} />
       ) : (
         <main className="mx-auto grid w-full max-w-xl content-center px-4">
           <Notice title={t('notFound.title')}>
-            <a href="/" className="text-link underline">
-              {t('notFound.back')}
+            <a href={CREATE_PATH} className="text-link underline">
+              {t('notFound.create')}
             </a>
           </Notice>
         </main>

@@ -1,7 +1,8 @@
 // Home (RF-FE-01, RF-UX-04): one action, describe a place. An example fills the box and does not send.
+// At /crear. `initialPrompt` (the landing's `?prompt=`) leaves the box written and focused, not sent.
 
 import { ExampleChip, PromptBox } from '@zene/ui'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Api } from '../lib/api.ts'
 import { useDictation } from '../lib/dictation.ts'
 import { apiErrorText, useLang, type ApiError } from '../lib/i18n.ts'
@@ -10,13 +11,21 @@ import { promptLabels } from '../lib/ui-labels.ts'
 
 const EXAMPLES = ['maya', 'castle', 'museum'] as const
 
-export function Home({ api, navigate }: { api: Api; navigate: (path: string) => void }) {
+export function Home({ api, navigate, initialPrompt = '' }: { api: Api; navigate: (path: string) => void; initialPrompt?: string }) {
   const { lang, t } = useLang()
   const examples = EXAMPLES.map((id) => ({ id, label: t(`home.example.${id}.label`), prompt: t(`home.example.${id}.prompt`) }))
-  const [prompt, setPrompt] = useState('')
+  const [prompt, setPrompt] = useState(initialPrompt)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<ApiError | undefined>()
   const dictation = useDictation(setPrompt)
+  const main = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    if (!initialPrompt) return
+    const box = main.current?.querySelector('textarea')
+    box?.focus()
+    box?.setSelectionRange(box.value.length, box.value.length)
+  }, [initialPrompt])
 
   const submit = async (text: string) => {
     if (dictation.dictating) dictation.stop()
@@ -34,7 +43,7 @@ export function Home({ api, navigate }: { api: Api; navigate: (path: string) => 
   }
 
   return (
-    <main className="mx-auto grid w-full max-w-3xl content-center gap-8 px-4 py-12 md:px-8">
+    <main ref={main} className="mx-auto grid w-full max-w-3xl content-center gap-8 px-4 py-12 md:px-8">
       <div className="grid gap-4">
         <h1 className="text-[56px] leading-none font-medium tracking-[-0.045em] lowercase md:text-display">
           {t('home.title.before')}
