@@ -9,28 +9,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LangSwitch } from '../components/LangSwitch.tsx'
 import type { Api, PublicScene } from '../lib/api.ts'
 import { apiErrorText, useLang, type ApiError } from '../lib/i18n.ts'
-
-interface ModelViewerElement extends HTMLElement {
-  canActivateAR: boolean
-  activateAR(): Promise<void>
-}
-
-declare module 'react' {
-  namespace JSX {
-    interface IntrinsicElements {
-      'model-viewer': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
-        src?: string
-        alt?: string
-        ar?: boolean
-        'ar-modes'?: string
-        'ar-placement'?: string
-        'camera-controls'?: boolean
-        'shadow-intensity'?: string
-        'touch-action'?: string
-      }
-    }
-  }
-}
+import type { ModelViewerElement } from '../lib/model-viewer.ts'
 
 type ArState = 'checking' | 'ready' | 'unsupported' | 'opening' | 'failed'
 

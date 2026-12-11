@@ -41,6 +41,7 @@ export default function App() {
 
   if (route.name === 'editor') return <Editor api={api} id={route.id} editKey={route.key} />
   if (route.name === 'public') return <PublicScene api={api} slug={route.slug} />
+  if (route.name === 'home') return <Home api={api} navigate={navigate} dark={dark} onToggleTheme={toggleTheme} buildId={BUILD_ID} />
   if (route.name === 'ar') {
     return (
       <Suspense fallback={null}>
@@ -52,17 +53,13 @@ export default function App() {
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr_auto]">
       <TopBar dark={dark} onToggleTheme={toggleTheme} actions={<LangSwitch />} labels={{ theme: t('theme.dark') }} />
-      {route.name === 'home' ? (
-        <Home api={api} navigate={navigate} />
-      ) : (
-        <main className="mx-auto grid w-full max-w-xl content-center px-4">
-          <Notice title={t('notFound.title')}>
-            <a href="/" className="text-link underline">
-              {t('notFound.back')}
-            </a>
-          </Notice>
-        </main>
-      )}
+      <main className="mx-auto grid w-full max-w-xl content-center px-4">
+        <Notice title={t('notFound.title')}>
+          <a href="/" className="text-link underline">
+            {t('notFound.back')}
+          </a>
+        </Notice>
+      </main>
       <footer className="px-4 pb-6 text-xs text-muted-foreground md:px-8">{t('app.build', { id: BUILD_ID })}</footer>
     </div>
   )
