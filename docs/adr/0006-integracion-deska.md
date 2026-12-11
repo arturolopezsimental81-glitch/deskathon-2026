@@ -74,17 +74,16 @@ Los handlers se registran antes de `deska.ready()` y responden en menos de 30 s.
 
 ## Resultados de las pruebas
 
-Los paquetes de prueba y los pasos están en `panel-pruebas/LEEME.md`. Hasta el 2026-12-10
-20:30 no se ha corrido ninguna: este cuadro se llena con lo que se vea en Deska y en el Android.
+Los paquetes de prueba y los pasos están en `panel-pruebas/LEEME.md`. Pruebas del cubo corridas el 2026-12-11 en Deska 2.10.0 (Linux, Intel UHD 620). **Consecuencia para `get_screenshot`**: en la página oculta no corre el ciclo de cuadros, así que la captura se dibuja a mano (`renderer.render` y luego `toBlob` en la misma llamada), sin depender del frame loop de R3F.
 
 | Prueba | Resultado | Detalle |
 |---|---|---|
-| Cubo WebGL, panel visible, `sdk: 6` | sin probar | |
-| Cubo WebGL, página oculta (`connector`), `sdk: 6` | sin probar | |
-| Cubo WebGL, panel visible, `sdk: 8` | sin probar | |
-| Cubo WebGL, página oculta (`connector`), `sdk: 8` | sin probar | |
+| Cubo WebGL, panel visible, `sdk: 6` | ✓ | 2026-12-11: Deska acepta `sdk: 6`. `webgl=true`, `pixel=210,81,213,255`, `ready=0ms`, ANGLE (Mesa Intel UHD 620, OpenGL ES 3.2) |
+| Cubo WebGL, página oculta (`connector`), `sdk: 6` | no hace falta | El panel usa `sdk: 8` |
+| Cubo WebGL, panel visible, `sdk: 8` | ✓ | 2026-12-11: Deska acepta `sdk: 8` (con `agent.summary`). Mismo resultado que `sdk: 6` |
+| Cubo WebGL, página oculta (`connector`), `sdk: 8` | ✓ | 2026-12-11, con "Try an action" y el panel cerrado: `place=connector`, `webgl=true`, `pixel=210,81,213,255`, `frames=0`. Dibuja, pero `requestAnimationFrame` no avanza en la página oculta |
 | `<model-viewer>` carga el .glb (escritorio, Chrome sin interfaz, HTTP local) | ✓ | 2026-12-10 23:20: `modelo cargado ✓`, `canActivateAR: false`, lo esperado en escritorio. Comprueba el paquete, no la AR |
-| `<model-viewer>` con .glb en AR, Android sobre HTTPS | sin probar | Falta una URL con HTTPS y un Android |
+| `<model-viewer>` con .glb en AR, Android sobre HTTPS | ✓ | 2026-12-11: probado por René en su teléfono Android; la caja aparece en AR. Falta anotar modelo, versión de Android y navegador |
 
 ## Pendientes
 

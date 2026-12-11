@@ -37,7 +37,7 @@ El brief dice Deno para el CLI; este diseño usa Node en todo, como se acordó, 
 flowchart TB
   subgraph Clientes
     phone["Teléfono o navegador<br/>enlace, recorrido, AR"]
-    cli["CLI o agente de Deska<br/>npx claudepeteros create"]
+    cli["CLI o agente de Deska<br/>npx zene create"]
     panel["Panels A y B de Deska<br/>A sin red por acción, B en vivo"]
   end
   subgraph VPS["VPS, EasyPanel"]
@@ -153,7 +153,7 @@ El .glb de export es la versión limpia: nombres de objetos, jerarquía y mallas
 | API | `POST /scenes/:id/messages {text}` guarda el mensaje, encola `edit_scene` y devuelve `{version}`. `GET /scenes/:id/versions` lista las versiones. |
 | Worker | Job `edit_scene`: Sonnet recibe el `SceneDoc` actual y el mensaje y devuelve un parche; después corren los pasos 5 a 10 del flujo de `create_scene`. |
 | Web | `/` y `/c/:id` son el editor (chat y vista 3D). `/s/:slug` y `/ar/:slug` siguen siendo solo para ver. |
-| CLI | `npx claudepeteros edit <slug> "<mensaje>" --json` imprime el `SceneDoc` nuevo. |
+| CLI | `npx zene edit <slug> "<mensaje>" --json` imprime el `SceneDoc` nuevo. |
 | Panel A de Deska | Acción nueva `edit_scene` (write): `scene_id`, `version` y `objects[]` (máx. 100), con la salida del CLI. Devuelve `{ok, revision}`. Son 5 acciones de un máximo de 16. |
 
 **Acceso para editar:** quien crea la escena recibe un enlace secreto de edición (`/c/:id?key=…`); los demás reciben el enlace que solo sirve para ver. No hay inicio de sesión en el MVP.
@@ -210,7 +210,7 @@ Los límites del sandbox del brief se confirman, y la documentación agrega uno 
 
 | Restricción (según la documentación) | Regla de diseño desde ahora |
 | --- | --- |
-| Panels con agent: sin `network`, `embeds`, `account`, `open-url`; permanente por id | Paquete A `claudepeteros-scenes` (acciones para agentes, sin red). Paquete B `claudepeteros-live` (con red, sin agent), también se construye para el sábado |
+| Panels con agent: sin `network`, `embeds`, `account`, `open-url`; permanente por id | Paquete A `zene-scenes` (acciones para agentes, sin red). Paquete B `zene-live` (con red, sin agent), también se construye para el sábado |
 | Scripts y hojas de estilo solo desde el paquete; sin CDN | Vite empaqueta three.js, R3F y las fuentes; nada se importa desde una URL |
 | WebAssembly no disponible; `.wasm` rechazado como tipo de archivo | Nada de Draco, meshopt, KTX2/Basis, Rapier ni Havok en el pipeline; desactivar el loader de Draco que drei usa por defecto |
 | `eval`, `new Function` y timers con strings rechazados | Sin validadores compilados en tiempo de ejecución (Ajv); validaciones escritas a mano o precompiladas en `scene-core` |
@@ -228,7 +228,7 @@ Los límites del sandbox del brief se confirman, y la documentación agrega uno 
 
 El paquete A no puede llamar a nuestra API, así que la generación ocurre fuera del panel y el panel recibe el resultado:
 
-1. El skill le indica al agente de Deska correr `npx claudepeteros create "<lugar>" --json` en su terminal. El CLI llama a la API del VPS, espera `ready` e imprime el `SceneDoc` compacto, la URL para compartir y el título.
+1. El skill le indica al agente de Deska correr `npx zene create "<lugar>" --json` en su terminal. El CLI llama a la API del VPS, espera `ready` e imprime el `SceneDoc` compacto, la URL para compartir y el título.
 2. El agente llama la acción `create_scene` del panel con esa salida. El panel la guarda en `deska.storage` y la dibuja con el paquete de assets incluido.
 3. El agente llama `get_screenshot` para ver el resultado y `get_share_link` para darle el enlace a la persona.
 
