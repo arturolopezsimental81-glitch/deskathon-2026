@@ -92,7 +92,13 @@ function sentence(e: SceneEvent): { kind: StepKind; text: string } {
       const fixed = num(d, 'fixed')
       const remaining = num(d, 'remaining') ?? 0
       if (fixed === null) return { kind: 'corrected', text: 'Corregí lo que marcó el Revisor.' }
-      return { kind: 'corrected', text: `Corregí ${count(fixed, 'problema', 'problemas')}.${remaining > 0 ? ` ${count(remaining, 'queda', 'quedan')}.` : ''}` }
+      // A round can move pieces without lowering the count yet (trap-dense, round 1): say so plainly.
+      if (fixed === 0) {
+        const left = remaining === 0 ? '' : ` ${remaining === 1 ? 'Queda 1 problema' : `Quedan ${remaining} problemas`}.`
+        return { kind: 'corrected', text: `Reacomodé las piezas.${left}` }
+      }
+      const left = remaining === 0 ? '' : ` ${remaining === 1 ? 'Queda 1' : `Quedan ${remaining}`}.`
+      return { kind: 'corrected', text: `Corregí ${count(fixed, 'problema', 'problemas')}.${left}` }
     }
     case 'image':
       return { kind: 'normal', text: 'Revisé cómo se ve la escena.' }

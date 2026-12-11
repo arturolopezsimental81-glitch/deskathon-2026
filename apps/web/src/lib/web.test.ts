@@ -59,6 +59,18 @@ describe('web', () => {
     expect(edit?.message).toBe('Preparé los cambios que pediste.')
   })
 
+  it('RF-UX-02 a fix round that fixed nothing yet says it moved the pieces and how many problems are left', () => {
+    // Real case, trap-dense eval (eval-21c0bdfa): round 1 moved the pieces and left 12 problems.
+    const [none, some, one] = toTimelineSteps([
+      ev(1, 'validator', 'fix', { round: 1, fixed: 0, remaining: 12 }),
+      ev(2, 'validator', 'fix', { round: 2, fixed: 4, remaining: 2 }),
+      ev(3, 'validator', 'fix', { round: 3, fixed: 1, remaining: 1 }),
+    ]).map((s) => s.message)
+    expect(none).toBe('Reacomodé las piezas. Quedan 12 problemas.')
+    expect(some).toBe('Corregí 4 problemas. Quedan 2.')
+    expect(one).toBe('Corregí 1 problema. Queda 1.')
+  })
+
   it('RF-AG-05 progress follows data.step: search is Modelos, check and build are Revisión, done is Lista', () => {
     const run = normalRun()
     expect(progressOf(run.slice(0, 1)).step).toBe(2)
