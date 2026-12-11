@@ -36,7 +36,8 @@ ni escribas claves en el chat ni en el vault.
    Si `vault/` ya existe y es un repo git, solo `git -C vault pull`.
 5. **Que no se suba.** `git check-ignore vault` debe imprimir `vault`. Si no imprime nada,
    agrega la línea `vault/` al `.gitignore` y avisa al líder, porque falta en el repo.
-6. **Dependencias.** `npm ci` y luego `npm run revisar`. Las claves de `.env.local` las
+6. **Dependencias.** El repo es un monorepo con pnpm: `corepack enable`, `pnpm install` y luego
+   `pnpm revisar`. Las claves de `.env.local` las
    pasa el líder por un canal privado: crea `.env.local` desde `.env.example` y deja que la
    persona pegue sus valores.
 7. **El kit como plugin.** Si `claude plugin list` no muestra `kit-hackaton`, clona el kit
