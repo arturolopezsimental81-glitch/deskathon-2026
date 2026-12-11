@@ -7,7 +7,7 @@
   },
   "overrides": [
     {
-      "files": ["packages/scene-core/**", "packages/viewer/**", "packages/host/**"],
+      "files": ["packages/scene-core/**", "packages/viewer/**", "packages/host/**", "packages/ui/src/**"],
       "rules": {
         "no-restricted-imports": [
           "error",

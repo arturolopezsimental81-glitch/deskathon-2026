@@ -1,0 +1,106 @@
+import { ArrowUp, CircleAlert, Mic } from 'lucide-react'
+import { useId, type FormEvent, type KeyboardEvent } from 'react'
+import { cn } from '../lib/cn.ts'
+import { Button } from './Button.tsx'
+
+export interface PromptBoxProps {
+  value: string
+  onChange: (value: string) => void
+  onSubmit: (value: string) => void
+  /** Called by the dictate button. The host decides how to listen (Web Speech API on the web). */
+  onDictate?: () => void
+  dictating?: boolean
+  sending?: boolean
+  disabled?: boolean
+  error?: string
+  label?: string
+  placeholder?: string
+  sendLabel?: string
+  maxLength?: number
+  className?: string
+}
+
+const PROMPT_MAX_LENGTH = 500
+const COUNTER_FROM = 400
+const MIN_LENGTH = 3
+
+// Level 2 primitive: the scene request. Radius xl, 16 px text, grows up to 8 lines. Enter sends and
+// Shift+Enter adds a line. The send button is the only green element and turns on with text.
+export function PromptBox({
+  value,
+  onChange,
+  onSubmit,
+  onDictate,
+  dictating = false,
+  sending = false,
+  disabled = false,
+  error,
+  label = 'Tu pedido',
+  placeholder = 'Describe un lugar: un templo maya con su plaza, un castillo de cuento…',
+  sendLabel = 'Crear escena',
+  maxLength = PROMPT_MAX_LENGTH,
+  className,
+}: PromptBoxProps) {
+  const id = useId()
+  const errorId = `${id}-error`
+  const canSend = !disabled && !sending && value.trim().length >= MIN_LENGTH
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault()
+    if (canSend) onSubmit(value.trim())
+  }
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault()
+      submit()
+    }
+  }
+
+  return (
+    <form onSubmit={submit} aria-busy={sending || undefined} className={cn('grid gap-2', className)}>
+      <div
+        className={cn(
+          'rounded-xl border bg-card transition-[border-color,box-shadow] duration-150 ease-zene focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/25',
+          error ? 'border-destructive' : 'border-input-strong',
+          disabled && 'opacity-50',
+        )}
+      >
+        <label htmlFor={id} className="sr-only-zene">
+          {label}
+        </label>
+        <textarea
+          id={id}
+          value={value}
+          maxLength={maxLength}
+          disabled={disabled || sending}
+          placeholder={placeholder}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={onKeyDown}
+          rows={2}
+          className="field-sizing-content block max-h-[calc(8*1.5rem+1.5rem)] min-h-20 w-full resize-none overflow-y-auto bg-transparent px-4 pt-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
+        />
+        <div className="flex items-center gap-2 px-2 pb-2">
+          {onDictate ? (
+            <Button variant="ghost" size="icon" onClick={onDictate} disabled={disabled || sending} aria-pressed={dictating} aria-label={dictating ? 'Detener el dictado' : 'Dictar'}>
+              <Mic aria-hidden="true" className={cn(dictating && 'text-primary')} />
+            </Button>
+          ) : null}
+          <span className="ml-auto text-xs text-muted-foreground tabular-nums" aria-live="polite">
+            {sending ? 'Enviando a los agentes…' : value.length >= COUNTER_FROM ? `${value.length} / ${maxLength}` : ''}
+          </span>
+          <Button type="submit" disabled={!canSend} loading={sending} aria-label={sendLabel}>
+            {sending ? null : <ArrowUp aria-hidden="true" />}
+            <span>{sendLabel}</span>
+          </Button>
+        </div>
+      </div>
+      {error ? (
+        <p id={errorId} className="flex items-center gap-1.5 text-sm text-foreground">
+          <CircleAlert className="size-4 text-destructive" aria-hidden="true" />
+          {error}
+        </p>
+      ) : null}
+    </form>
+  )
+}
