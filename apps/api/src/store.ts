@@ -1,6 +1,8 @@
 // What the API needs from the database. The Supabase version runs in production; the in-memory version
 // backs the tests. The worker owns everything after a job is queued (contract in vault/decisiones.md).
 
+import type { SceneDoc } from '@zene/scene-core'
+
 export interface PublicScene {
   id: string
   slug: string
@@ -13,6 +15,11 @@ export interface PublicScene {
   export_glb: string | null
   screenshot: string | null
   created_at: string
+  /**
+   * The published SceneDoc, null until the first version is ready. The CLI hands it to the Deska
+   * panel, which has no network and draws it with its bundled assets (RF-05). Public, like the .glb.
+   */
+  doc: SceneDoc | null
 }
 
 export interface SceneEvent {

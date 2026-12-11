@@ -2,7 +2,7 @@
 import { createClient } from '@supabase/supabase-js'
 import type { ApiStore, PublicScene, SceneEvent, SceneVersion } from './store.ts'
 
-const PUBLIC_SCENE_COLUMNS = 'id, slug, prompt, title, status, version, web_glb, ar_glb, export_glb, screenshot, created_at'
+const PUBLIC_SCENE_COLUMNS = 'id, slug, prompt, title, status, version, web_glb, ar_glb, export_glb, screenshot, created_at, doc'
 const MAX_EVENTS = 200
 const MAX_VERSIONS = 50
 const SCENES_BUCKET = 'scenes'

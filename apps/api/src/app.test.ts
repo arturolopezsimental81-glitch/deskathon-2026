@@ -73,6 +73,28 @@ describe('Zene API', () => {
     expect((await app.inject({ method: 'GET', url: '/scenes/nonexistent' })).statusCode).toBe(404)
   })
 
+  it('RF-05 RF-API-02 the public scene carries its SceneDoc once ready, so the CLI can feed the Deska panel', async () => {
+    const store = memoryStore()
+    const { app, body } = await created(store)
+    const queued = await app.inject({ method: 'GET', url: `/scenes/${body.id}/public` })
+    expect(queued.json()).toMatchObject({ scene: { status: 'queued', doc: null } })
+    const doc = {
+      version: 1,
+      title: 'Templo maya',
+      prompt: PROMPT,
+      grid: { w: 8, d: 8 },
+      entrance: { x: 4, z: 0, side: 's' as const },
+      walls: [],
+      objects: [{ asset: 'kenney/altar_01', x: 3, y: 0, z: 3, rot: 0 as const, scale: 1 }],
+    }
+    markReady(store, body.id)
+    Object.assign(store.scenes[0] ?? {}, { doc })
+    const bySlug = await app.inject({ method: 'GET', url: `/scenes/${body.slug}` })
+    const byId = await app.inject({ method: 'GET', url: `/scenes/${body.id}/public` })
+    expect(bySlug.json()).toMatchObject({ scene: { status: 'ready', doc } })
+    expect(byId.json()).toMatchObject({ scene: { status: 'ready', doc } })
+  })
+
   it('RF-API-02 GET /scenes/:id/events lists the timeline and rejects bad ids', async () => {
     const store = memoryStore()
     const { app, body } = await created(store)

@@ -43,6 +43,7 @@ export function memoryStore(): MemoryStore {
         export_glb: null,
         screenshot: null,
         created_at: new Date().toISOString(),
+        doc: null,
       })
       s.keys.set(id, keyHash)
       s.jobs.push({ id: randomUUID(), scene_id: id, kind: 'create_scene', status: 'queued', payload: {} })
