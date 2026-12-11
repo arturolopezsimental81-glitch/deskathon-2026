@@ -1,7 +1,10 @@
-// Panel texts in Spanish and English (RF-UX-12). Deska gives the person's locale in ready().
+// Panel texts in Spanish and English (RF-UX-12). The default comes from Deska's init.locale; the person can
+// switch with ES / EN, and the choice is kept in deska.storage (Deska sends no event when its language changes).
 
 const es = {
   loading: 'Cargando…',
+  switchTo: 'EN',
+  switchLabel: 'Cambiar el panel a inglés',
   emptyTitle: 'Todavía no hay escenas',
   emptyBody: 'Pídele a tu agente en Deska: «Crea con Zene un templo maya con su plaza y un altar».',
   walk: 'Recorrer',
@@ -20,6 +23,8 @@ export type Labels = typeof es
 
 const en: Labels = {
   loading: 'Loading…',
+  switchTo: 'ES',
+  switchLabel: 'Switch the panel to Spanish',
   emptyTitle: 'No scenes yet',
   emptyBody: 'Ask your agent in Deska: "Use Zene to make a Mayan temple with its plaza and an altar."',
   walk: 'Walk',
@@ -34,6 +39,17 @@ const en: Labels = {
   placeholders: (n: number) => (n === 1 ? '1 piece shows as a box: open the link to see it in full.' : `${n} pieces show as boxes: open the link to see them in full.`),
 }
 
-export function labelsFor(locale: string | undefined): Labels {
-  return locale?.toLowerCase().startsWith('en') ? en : es
+export type Lang = 'es' | 'en'
+
+export const LANG_KEY = 'lang'
+
+/** English only for an English locale; Spanish for everything else (the audience writes in Spanish). */
+export function langFromLocale(locale: string | undefined): Lang {
+  return locale?.toLowerCase().startsWith('en') ? 'en' : 'es'
+}
+
+export const isLang = (v: unknown): v is Lang => v === 'es' || v === 'en'
+
+export function labelsFor(lang: Lang): Labels {
+  return lang === 'en' ? en : es
 }

@@ -5,13 +5,14 @@ import QRCode from 'qrcode'
 import type { HostAdapter } from '@zene/host'
 import { SceneView, type ViewMode } from '@zene/viewer'
 import { bundledSource, footprints, PANEL_OVERVIEW_DISTANCE } from './assets.ts'
-import type { Labels } from './labels.ts'
+import { LANG_KEY, labelsFor, type Lang } from './labels.ts'
 import type { Panel, SavedScene } from './scenes.ts'
 
 export interface AppProps {
   host: HostAdapter
   panel: Panel
-  labels: Labels
+  /** Language at start: the saved choice, or Deska's locale. */
+  initialLang: Lang
   /** Subscribes to scenes saved by agent actions. Returns the unsubscribe function. */
   subscribe(fn: (scene: SavedScene) => void): () => void
   /** Permissions the person turned off (Deska's init.declined). The panel says what each one costs. */
@@ -20,7 +21,23 @@ export interface AppProps {
 
 const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export default function App({ host, panel, labels, subscribe, declined }: AppProps) {
+export default function App({ host, panel, initialLang, subscribe, declined }: AppProps) {
+  const [lang, setLang] = useState<Lang>(initialLang)
+  const labels = labelsFor(lang)
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
+  function switchLang() {
+    const next: Lang = lang === 'es' ? 'en' : 'es'
+    setLang(next)
+    void host.storage.set(LANG_KEY, next).catch(() => undefined)
+  }
+  const langButton = (
+    <button type="button" className="lang" aria-label={labels.switchLabel} onClick={switchLang}>
+      {labels.switchTo}
+    </button>
+  )
+
   const [scene, setScene] = useState<SavedScene | null | undefined>(undefined)
   const [mode, setMode] = useState<ViewMode>('overview')
   const [qr, setQr] = useState<string | null>(null)
@@ -53,7 +70,10 @@ export default function App({ host, panel, labels, subscribe, declined }: AppPro
   if (scene === null) {
     return (
       <main className="empty">
-        <h1>{labels.emptyTitle}</h1>
+        <header>
+          <h1>{labels.emptyTitle}</h1>
+          {langButton}
+        </header>
         <p>{agentOff ? labels.agentOff : labels.emptyBody}</p>
       </main>
     )
@@ -68,9 +88,12 @@ export default function App({ host, panel, labels, subscribe, declined }: AppPro
     <main className="scene">
       <header>
         <h1>{scene.doc.title}</h1>
-        <button type="button" onClick={() => setMode(mode === 'overview' ? 'walk' : 'overview')}>
-          {mode === 'overview' ? labels.walk : labels.overview}
-        </button>
+        <div className="actions">
+          <button type="button" onClick={() => setMode(mode === 'overview' ? 'walk' : 'overview')}>
+            {mode === 'overview' ? labels.walk : labels.overview}
+          </button>
+          {langButton}
+        </div>
       </header>
       <div className="stage">
         <SceneView

@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { deskaHost, getDeska, webHost } from '@zene/host'
 import App from './App.tsx'
 import { bundledSource, footprints } from './assets.ts'
-import { labelsFor } from './labels.ts'
+import { isLang, LANG_KEY, langFromLocale } from './labels.ts'
 import { makePicture, qrPicture } from './picture.ts'
 import { createPanel, type SavedScene } from './scenes.ts'
 import './panel.css'
@@ -32,15 +32,15 @@ const panel = createPanel({
 host.onAgentAction((action, input) => panel.handle(action, input))
 
 const init = deska ? await deska.ready() : null
-const labels = labelsFor(init?.locale ?? navigator.language)
-document.documentElement.lang = labels === labelsFor('en') ? 'en' : 'es'
 
 if (!host.hidden) {
+  const saved = await host.storage.get<unknown>(LANG_KEY).catch(() => null)
+  const initialLang = isLang(saved) ? saved : langFromLocale(init?.locale ?? navigator.language)
   const root = document.getElementById('root')
   if (root) {
     createRoot(root).render(
       <StrictMode>
-        <App host={host} panel={panel} labels={labels} subscribe={subscribe} declined={init?.declined ?? []} />
+        <App host={host} panel={panel} initialLang={initialLang} subscribe={subscribe} declined={init?.declined ?? []} />
       </StrictMode>,
     )
   }

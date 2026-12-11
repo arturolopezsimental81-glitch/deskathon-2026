@@ -73,6 +73,7 @@ button.primary {
   padding: 12px;
 }
 
+.empty header,
 .scene header {
   display: flex;
   align-items: center;
@@ -150,4 +151,16 @@ button.primary {
     width: 180px;
     height: 180px;
   }
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ES / EN: a quiet control next to the title, never the main action. */
+button.lang {
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--deska-text-secondary, #6b655c);
 }
