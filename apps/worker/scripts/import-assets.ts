@@ -1,5 +1,5 @@
-// RF-CAT-02: fills the catalog once. Reads the Kenney packs, centers each model on its base,
-// measures it, uploads the .glb (and its preview, if the pack has one) to the `assets` bucket
+// RF-CAT-02: fills the catalog once. Reads the Kenney packs, scales each model to meters,
+// centers it on its base, fixes its materials, measures it, uploads the .glb (and its preview, if the pack has one) to the `assets` bucket
 // and upserts its row in `assets`. Running it twice updates the same rows.
 //
 // Run from apps/worker:
@@ -9,15 +9,16 @@
 //     node --experimental-strip-types scripts/import-assets.ts --packs D:/kenney --selection catalog/selection.json --dry-run
 //   Import (needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY):
 //     node --env-file=../../.env.local --experimental-strip-types scripts/import-assets.ts --packs D:/kenney --selection catalog/selection.json
+// `--keep-colors` skips the palette below and leaves Kenney's original colors.
 //
 // `--packs` is a folder with one unzipped pack per subfolder, named like `castle-kit`.
 
 import { readdir, readFile } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { NodeIO } from '@gltf-transform/core'
+import { Logger, NodeIO } from '@gltf-transform/core'
 import { createClient } from '@supabase/supabase-js'
-import { centerOnBase, duplicateIds, measure, rowFor, type AssetRow, type SelectionEntry } from '../src/asset-import.ts'
+import { centerOnBase, duplicateIds, fixMaterials, measure, rowFor, type AssetRow, type SelectionEntry } from '../src/asset-import.ts'
 
 const LICENSE = 'CC0-1.0'
 const BUCKET = 'assets'
@@ -30,12 +31,32 @@ const PACK_URLS: Record<string, string> = {
   'fantasy-town-kit': 'https://kenney.nl/assets/fantasy-town-kit',
 }
 
+/**
+ * Kenney is in tile units. With these, a furniture wall is 2.58 m (the assembler's walls are
+ * 2.5 m) and a palm tree about 3 m (René's measure in inventario.json, 10 Dec).
+ */
+const PACK_SCALE: Record<string, number> = {
+  'nature-kit': 2,
+  'castle-kit': 3,
+  'furniture-kit': 2,
+  'graveyard-kit': 2,
+  'fantasy-town-kit': 2,
+}
+/**
+ * Kenney's nature-kit stone is white-blue and its grass turquoise: a temple does not read as
+ * Maya. Sand stone and green plants, by material name (seen in demo/plaza-maya.png).
+ */
+const PALETTE: Record<string, Record<string, string>> = {
+  'nature-kit': { stone: '#d9c9a3', stoneDark: '#a8956f', grass: '#4f9a3c', leafsGreen: '#3f8f3a' },
+}
+
 const { values: args } = parseArgs({
   options: {
     packs: { type: 'string' },
     selection: { type: 'string' },
     list: { type: 'boolean', default: false },
     'dry-run': { type: 'boolean', default: false },
+    'keep-colors': { type: 'boolean', default: false },
   },
 })
 
@@ -49,17 +70,24 @@ async function walk(dir: string): Promise<string[]> {
   return out
 }
 
-/** Files of one pack by name without extension: the .glb models and the .png previews. */
+/**
+ * Files of one pack by name without extension: the .glb models and a preview for each.
+ * Packs with a `Previews` folder use it. nature-kit and furniture-kit only have
+ * `Isometric/<name>_NE.png` (and NW, SE, SW): the NE view is the preview.
+ */
 async function indexPack(dir: string): Promise<{ glb: Map<string, string>; png: Map<string, string> }> {
   const glb = new Map<string, string>()
-  const png = new Map<string, string>()
+  const previews = new Map<string, string>()
+  const isometric = new Map<string, string>()
   for (const f of await walk(dir)) {
     const stem = basename(f, extname(f))
     const ext = extname(f).toLowerCase()
     if (ext === '.glb' && !glb.has(stem)) glb.set(stem, f)
-    if (ext === '.png' && /preview/i.test(f) && !png.has(stem)) png.set(stem, f)
+    if (ext !== '.png') continue
+    if (/[\\/]previews[\\/]/i.test(f) && !previews.has(stem)) previews.set(stem, f)
+    if (/[\\/]isometric[\\/]/i.test(f) && stem.endsWith('_NE')) isometric.set(stem.slice(0, -3), f)
   }
-  return { glb, png }
+  return { glb, png: new Map([...isometric, ...previews]) }
 }
 
 async function listPacks(root: string): Promise<void> {
@@ -85,7 +113,8 @@ async function main(): Promise<void> {
   if (!dryRun && (!url || !key)) throw new Error('Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or use --dry-run')
   const db = dryRun ? null : createClient(url!, key!, { auth: { persistSession: false } })
 
-  const io = new NodeIO()
+  // The packs declare KHR_materials_unlit and KHR_texture_transform, which no material needs.
+  const io = new NodeIO().setLogger(new Logger(Logger.Verbosity.ERROR))
   const packs = new Map<string, Awaited<ReturnType<typeof indexPack>>>()
   const rows: AssetRow[] = []
   const missing: string[] = []
@@ -99,7 +128,8 @@ async function main(): Promise<void> {
       continue
     }
     const doc = await io.read(glbFile)
-    centerOnBase(doc)
+    centerOnBase(doc, PACK_SCALE[entry.pack] ?? 1)
+    fixMaterials(doc, args['keep-colors'] ? {} : (PALETTE[entry.pack] ?? {}))
     const measured = measure(doc)
     const glbPath = `kenney/${entry.pack}/${entry.file}.glb`
     const pngFile = files.png.get(entry.file)
@@ -123,7 +153,8 @@ async function main(): Promise<void> {
     console.log(`Imported ${rows.length} assets into ${BUCKET} and the assets table.`)
   } else {
     for (const r of rows) console.log(`${r.id} | ${r.footprint_w}x${r.footprint_d} | ${r.height_m} m | ${r.tri_count} tris | ${r.tags.join(',')}`)
-    console.log(`\nDry run: ${rows.length} rows, nothing written.`)
+    const thumbs = rows.filter((r) => r.thumb_path).length
+    console.log(`\nDry run: ${rows.length} rows, ${thumbs} with a preview, nothing written.`)
   }
   if (missing.length > 0) process.exitCode = 1
 }

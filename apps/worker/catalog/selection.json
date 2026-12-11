@@ -1,0 +1,1002 @@
+[
+  {
+    "pack": "nature-kit",
+    "file": "cliff_blockHalf_stone",
+    "tags": [
+      "stone",
+      "block",
+      "pyramid",
+      "platform",
+      "maya"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "cliff_blockQuarter_stone",
+    "tags": [
+      "stone",
+      "block",
+      "pyramid",
+      "maya"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "cliff_block_stone",
+    "tags": [
+      "stone",
+      "block",
+      "pyramid",
+      "platform",
+      "maya"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "cliff_stepsCornerInner_stone",
+    "tags": [
+      "stone",
+      "stairs",
+      "steps",
+      "pyramid",
+      "corner",
+      "maya"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "cliff_stepsCorner_stone",
+    "tags": [
+      "stone",
+      "stairs",
+      "steps",
+      "pyramid",
+      "corner",
+      "maya"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "cliff_steps_stone",
+    "tags": [
+      "stone",
+      "stairs",
+      "steps",
+      "pyramid",
+      "temple",
+      "maya"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "cliff_top_stone",
+    "tags": [
+      "stone",
+      "platform",
+      "pyramid",
+      "top",
+      "maya"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "hanging_moss",
+    "tags": [
+      "moss",
+      "vine",
+      "jungle"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "path_stone",
+    "tags": [
+      "stone",
+      "path",
+      "plaza",
+      "floor"
+    ],
+    "category": "ground"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "path_stoneCircle",
+    "tags": [
+      "stone",
+      "path",
+      "plaza",
+      "circle"
+    ],
+    "category": "ground"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "plant_bush",
+    "tags": [
+      "bush",
+      "plant"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "plant_bushLarge",
+    "tags": [
+      "bush",
+      "plant",
+      "jungle"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "plant_flatTall",
+    "tags": [
+      "plant",
+      "fern",
+      "jungle"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "platform_stone",
+    "tags": [
+      "stone",
+      "platform",
+      "plaza",
+      "floor",
+      "maya"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "pot_large",
+    "tags": [
+      "pot",
+      "vase",
+      "ceramic",
+      "artifact"
+    ],
+    "category": "prop"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "rock_largeA",
+    "tags": [
+      "rock",
+      "large"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "statue_block",
+    "tags": [
+      "statue",
+      "stone",
+      "stela",
+      "maya",
+      "monument"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "statue_column",
+    "tags": [
+      "column",
+      "pillar",
+      "stone",
+      "statue",
+      "temple"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "statue_columnDamaged",
+    "tags": [
+      "column",
+      "pillar",
+      "ruin",
+      "stone"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "statue_head",
+    "tags": [
+      "statue",
+      "head",
+      "stone",
+      "sculpture",
+      "maya"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "statue_obelisk",
+    "tags": [
+      "obelisk",
+      "stela",
+      "stone",
+      "monument"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "statue_ring",
+    "tags": [
+      "ring",
+      "stone",
+      "ballgame",
+      "maya"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "stone_largeA",
+    "tags": [
+      "stone",
+      "rock",
+      "large"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "stone_tallA",
+    "tags": [
+      "stone",
+      "rock",
+      "tall"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "tree_detailed",
+    "tags": [
+      "tree",
+      "jungle",
+      "forest"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "tree_fat",
+    "tags": [
+      "tree",
+      "jungle",
+      "forest"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "tree_palm",
+    "tags": [
+      "tree",
+      "palm",
+      "jungle",
+      "tropical"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "tree_palmBend",
+    "tags": [
+      "tree",
+      "palm",
+      "jungle",
+      "tropical"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "tree_palmDetailedTall",
+    "tags": [
+      "tree",
+      "palm",
+      "jungle",
+      "tropical"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "nature-kit",
+    "file": "tree_palmTall",
+    "tags": [
+      "tree",
+      "palm",
+      "jungle",
+      "tropical",
+      "tall"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "bridge-draw",
+    "tags": [
+      "bridge",
+      "drawbridge",
+      "castle"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "door",
+    "tags": [
+      "door",
+      "castle",
+      "entrance"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "flag-banner-long",
+    "tags": [
+      "flag",
+      "banner",
+      "castle"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "flag-pennant",
+    "tags": [
+      "flag",
+      "pennant",
+      "castle"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "gate",
+    "tags": [
+      "gate",
+      "castle",
+      "entrance"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "metal-gate",
+    "tags": [
+      "gate",
+      "portcullis",
+      "castle"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "stairs-stone",
+    "tags": [
+      "stairs",
+      "stone"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "tower-hexagon-base",
+    "tags": [
+      "tower",
+      "castle",
+      "round"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "tower-hexagon-roof",
+    "tags": [
+      "tower",
+      "castle",
+      "roof",
+      "round"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "tower-square-base",
+    "tags": [
+      "tower",
+      "castle",
+      "base"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "tower-square-mid",
+    "tags": [
+      "tower",
+      "castle"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "tower-square-top-roof",
+    "tags": [
+      "tower",
+      "castle",
+      "roof"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "tower-square",
+    "tags": [
+      "tower",
+      "castle"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "tree-large",
+    "tags": [
+      "tree"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "wall-corner",
+    "tags": [
+      "wall",
+      "castle",
+      "corner"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "wall-doorway",
+    "tags": [
+      "wall",
+      "castle",
+      "doorway",
+      "entrance"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "wall-half",
+    "tags": [
+      "wall",
+      "castle"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "wall-pillar",
+    "tags": [
+      "wall",
+      "castle",
+      "pillar"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "castle-kit",
+    "file": "wall",
+    "tags": [
+      "wall",
+      "castle",
+      "stone"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "bench",
+    "tags": [
+      "bench",
+      "seat",
+      "museum"
+    ],
+    "category": "furniture"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "benchCushion",
+    "tags": [
+      "bench",
+      "seat",
+      "cushion"
+    ],
+    "category": "furniture"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "bookcaseClosedWide",
+    "tags": [
+      "bookcase",
+      "cabinet",
+      "display"
+    ],
+    "category": "furniture"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "bookcaseOpen",
+    "tags": [
+      "bookcase",
+      "shelf",
+      "display"
+    ],
+    "category": "furniture"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "chair",
+    "tags": [
+      "chair",
+      "seat"
+    ],
+    "category": "furniture"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "chairCushion",
+    "tags": [
+      "chair",
+      "seat",
+      "throne"
+    ],
+    "category": "furniture"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "doorwayFront",
+    "tags": [
+      "door",
+      "doorway",
+      "entrance"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "lampRoundFloor",
+    "tags": [
+      "lamp",
+      "light",
+      "floor"
+    ],
+    "category": "light"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "lampSquareFloor",
+    "tags": [
+      "lamp",
+      "light",
+      "floor"
+    ],
+    "category": "light"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "lampWall",
+    "tags": [
+      "lamp",
+      "light",
+      "wall",
+      "sconce"
+    ],
+    "category": "light"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "pottedPlant",
+    "tags": [
+      "plant",
+      "pot"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "rugRectangle",
+    "tags": [
+      "rug",
+      "carpet"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "rugRound",
+    "tags": [
+      "rug",
+      "carpet"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "sideTable",
+    "tags": [
+      "table",
+      "pedestal",
+      "display"
+    ],
+    "category": "furniture"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "table",
+    "tags": [
+      "table"
+    ],
+    "category": "furniture"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "tableCloth",
+    "tags": [
+      "table",
+      "banquet"
+    ],
+    "category": "furniture"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "tableGlass",
+    "tags": [
+      "table",
+      "glass",
+      "display_case",
+      "vitrine"
+    ],
+    "category": "furniture"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "wall",
+    "tags": [
+      "wall",
+      "room",
+      "interior"
+    ],
+    "category": "structure",
+    "id": "kenney/furniture_wall"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "wallDoorway",
+    "tags": [
+      "wall",
+      "doorway",
+      "entrance",
+      "interior"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "wallDoorwayWide",
+    "tags": [
+      "wall",
+      "doorway",
+      "entrance",
+      "interior"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "furniture-kit",
+    "file": "wallWindow",
+    "tags": [
+      "wall",
+      "window",
+      "interior"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "altar-stone",
+    "tags": [
+      "altar",
+      "stone",
+      "temple",
+      "maya",
+      "offering"
+    ],
+    "category": "prop"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "altar-wood",
+    "tags": [
+      "altar",
+      "wood",
+      "table"
+    ],
+    "category": "prop"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "candle-multiple",
+    "tags": [
+      "candle",
+      "light"
+    ],
+    "category": "light"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "column-large",
+    "tags": [
+      "column",
+      "pillar",
+      "stone"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "detail-bowl",
+    "tags": [
+      "bowl",
+      "offering",
+      "artifact"
+    ],
+    "category": "prop"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "detail-chalice",
+    "tags": [
+      "chalice",
+      "cup",
+      "artifact",
+      "treasure"
+    ],
+    "category": "prop"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "fire-basket",
+    "tags": [
+      "fire",
+      "brazier",
+      "torch",
+      "light"
+    ],
+    "category": "light"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "lantern-candle",
+    "tags": [
+      "lantern",
+      "candle",
+      "light"
+    ],
+    "category": "light"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "pillar-large",
+    "tags": [
+      "pillar",
+      "column",
+      "stone",
+      "pedestal"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "pillar-obelisk",
+    "tags": [
+      "obelisk",
+      "pillar",
+      "stone"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "pillar-square",
+    "tags": [
+      "pillar",
+      "pedestal",
+      "stone",
+      "display"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "rocks-tall",
+    "tags": [
+      "rock",
+      "stone"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "stone-wall-column",
+    "tags": [
+      "wall",
+      "stone",
+      "column"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "stone-wall-damaged",
+    "tags": [
+      "wall",
+      "stone",
+      "ruin"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "stone-wall",
+    "tags": [
+      "wall",
+      "stone"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "urn-round",
+    "tags": [
+      "urn",
+      "vase",
+      "artifact"
+    ],
+    "category": "prop"
+  },
+  {
+    "pack": "graveyard-kit",
+    "file": "urn-square",
+    "tags": [
+      "urn",
+      "vase",
+      "artifact"
+    ],
+    "category": "prop"
+  },
+  {
+    "pack": "fantasy-town-kit",
+    "file": "banner-red",
+    "tags": [
+      "banner",
+      "flag",
+      "castle",
+      "throne_room"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "fantasy-town-kit",
+    "file": "fountain-center",
+    "tags": [
+      "fountain",
+      "plaza",
+      "water"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "fantasy-town-kit",
+    "file": "fountain-round",
+    "tags": [
+      "fountain",
+      "plaza",
+      "water"
+    ],
+    "category": "decoration"
+  },
+  {
+    "pack": "fantasy-town-kit",
+    "file": "hedge-large",
+    "tags": [
+      "hedge",
+      "garden",
+      "bush"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "fantasy-town-kit",
+    "file": "hedge",
+    "tags": [
+      "hedge",
+      "garden",
+      "bush"
+    ],
+    "category": "nature"
+  },
+  {
+    "pack": "fantasy-town-kit",
+    "file": "lantern",
+    "tags": [
+      "lantern",
+      "lamp",
+      "light",
+      "torch"
+    ],
+    "category": "light"
+  },
+  {
+    "pack": "fantasy-town-kit",
+    "file": "pillar-stone",
+    "tags": [
+      "pillar",
+      "column",
+      "stone",
+      "pedestal"
+    ],
+    "category": "structure"
+  },
+  {
+    "pack": "fantasy-town-kit",
+    "file": "stairs-stone",
+    "tags": [
+      "stairs",
+      "stone"
+    ],
+    "category": "structure",
+    "id": "kenney/town_stairs_stone"
+  },
+  {
+    "pack": "fantasy-town-kit",
+    "file": "stall",
+    "tags": [
+      "stall",
+      "market"
+    ],
+    "category": "prop"
+  },
+  {
+    "pack": "fantasy-town-kit",
+    "file": "tree",
+    "tags": [
+      "tree"
+    ],
+    "category": "nature"
+  }
+]

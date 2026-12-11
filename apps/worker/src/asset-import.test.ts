@@ -1,7 +1,7 @@
 import { Document, getBounds } from '@gltf-transform/core'
 import { addBox } from '@zene/scene-assembler'
 import { describe, expect, it } from 'vitest'
-import { cellsFor, centerOnBase, duplicateIds, idFor, measure, rowFor } from './asset-import.ts'
+import { cellsFor, centerOnBase, duplicateIds, fixMaterials, idFor, linearColor, measure, rowFor } from './asset-import.ts'
 
 const GREY: [number, number, number, number] = [0.5, 0.5, 0.5, 1]
 
@@ -26,6 +26,16 @@ describe('centerOnBase (RF-CAT-02)', () => {
     expect(max[1]).toBeCloseTo(3)
   })
 
+  it('scales tile units to meters around the new origin', () => {
+    const doc = offsetModel([1, 1.25, 0.5], [3, 0.4, 3])
+    centerOnBase(doc, 2)
+    const { min, max } = getBounds(doc.getRoot().getDefaultScene()!)
+    expect(min[1]).toBeCloseTo(0)
+    expect(max[1]).toBeCloseTo(2.5)
+    expect(max[0] - min[0]).toBeCloseTo(2)
+    expect((min[0] + max[0]) / 2).toBeCloseTo(0)
+  })
+
   it('rejects a model without geometry', () => {
     const doc = new Document()
     doc.getRoot().setDefaultScene(doc.createScene('empty'))
@@ -43,7 +53,27 @@ describe('measure (RF-CAT-01)', () => {
   it('does not count mesh noise as an extra cell', () => {
     expect(cellsFor(1.03)).toBe(1)
     expect(cellsFor(1.2)).toBe(2)
+    expect(cellsFor(2.1)).toBe(2)
     expect(cellsFor(0.1)).toBe(1)
+  })
+})
+
+describe('fixMaterials', () => {
+  it('turns off metal without a texture and recolors by material name', () => {
+    const doc = offsetModel([1, 1, 1], [0, 0.5, 0])
+    const mat = doc.getRoot().listMaterials()[0]!.setName('stone').setMetallicFactor(1).setBaseColorFactor([0.72, 0.89, 0.91, 0.5])
+    fixMaterials(doc, { stone: '#d9c9a3' })
+    expect(mat.getMetallicFactor()).toBe(0)
+    const [r, g, b, a] = mat.getBaseColorFactor()
+    expect([r, g, b].map((c) => Number(c.toFixed(3)))).toEqual(linearColor('#d9c9a3').slice(0, 3).map((c) => Number(c.toFixed(3))))
+    expect(a).toBe(0.5)
+  })
+
+  it('converts sRGB hex to linear', () => {
+    expect(linearColor('#ffffff')).toEqual([1, 1, 1, 1])
+    expect(linearColor('#000000')).toEqual([0, 0, 0, 1])
+    expect(linearColor('#808080')[0]).toBeCloseTo(0.216, 3)
+    expect(() => linearColor('red')).toThrow('#rrggbb')
   })
 })
 

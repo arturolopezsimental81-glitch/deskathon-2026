@@ -1,12 +1,16 @@
 // RF-CAT-01 and RF-CAT-02: turn a library .glb into a catalog row.
-// The assembler places every asset by the center of its base, so each model is moved
-// to have its origin there, and its footprint is measured in grid cells.
+// The assembler places every asset by the center of its base and works in meters, so each
+// model is scaled from Kenney's tile units to meters, moved to have its origin there, and its
+// footprint is measured in grid cells.
 
 import { type Document, getBounds } from '@gltf-transform/core'
 import { CELL_SIZE_M, type Footprint } from '@zene/scene-core'
 
-/** Below this many meters a side is noise from the mesh, not a real extra cell. */
-const CELL_SLACK_M = 0.05
+/**
+ * Below this many meters a side still fits in one cell less. 0.15 keeps a 2.1 m step at
+ * 2 cells, so it sits flush against the pyramid (René's measure, 10 Dec).
+ */
+const CELL_SLACK_M = 0.15
 const MIN_HEIGHT_M = 0.01
 
 export interface Measured {
@@ -45,20 +49,50 @@ export interface AssetRow {
 const round3 = (n: number) => Math.round(n * 1000) / 1000
 
 /**
- * Moves every root of the default scene under one node, so the origin of the model ends
- * at the center of its base. Mutates `doc` on purpose: it is a fresh copy read from disk.
+ * Moves every root of the default scene under one node scaled by `scale`, so the model is in
+ * meters and its origin ends at the center of its base. Mutates `doc` on purpose: it is a
+ * fresh copy read from disk.
  */
-export function centerOnBase(doc: Document): void {
+export function centerOnBase(doc: Document, scale = 1): void {
   const scene = doc.getRoot().getDefaultScene() ?? doc.getRoot().listScenes()[0]
   if (!scene) throw new Error('The model has no scene')
   const { min, max } = getBounds(scene)
   if (!min.every(Number.isFinite) || !max.every(Number.isFinite)) throw new Error('The model has no geometry')
-  const pivot = doc.createNode('base').setTranslation([-(min[0] + max[0]) / 2, -min[1], -(min[2] + max[2]) / 2])
+  const pivot = doc
+    .createNode('base')
+    .setScale([scale, scale, scale])
+    .setTranslation([(-scale * (min[0] + max[0])) / 2, -scale * min[1], (-scale * (min[2] + max[2])) / 2])
   for (const child of scene.listChildren()) {
     scene.removeChild(child)
     pivot.addChild(child)
   }
   scene.addChild(pivot)
+}
+
+/** sRGB hex like `#d9c9a3` to the linear RGBA that glTF base colors use. */
+export function linearColor(hex: string): [number, number, number, number] {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex)
+  if (!m) throw new Error(`Not a #rrggbb color: ${hex}`)
+  const channel = (i: number) => {
+    const c = parseInt(m[1]!.slice(i, i + 2), 16) / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  return [channel(0), channel(2), channel(4), 1]
+}
+
+/**
+ * Material fixes: a metallic material with no texture renders almost black under real light
+ * (all of nature-kit), so it goes to 0. `palette` recolors materials by name and keeps alpha.
+ */
+export function fixMaterials(doc: Document, palette: Readonly<Record<string, string>> = {}): void {
+  for (const mat of doc.getRoot().listMaterials()) {
+    if (mat.getMetallicFactor() > 0 && !mat.getMetallicRoughnessTexture()) mat.setMetallicFactor(0)
+    const hex = palette[mat.getName()]
+    if (hex) {
+      const [r, g, b] = linearColor(hex)
+      mat.setBaseColorFactor([r, g, b, mat.getBaseColorFactor()[3]])
+    }
+  }
 }
 
 /** Cells a side covers: 0.98 m is one cell, 1.2 m is two. */
