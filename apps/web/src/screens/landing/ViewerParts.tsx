@@ -3,7 +3,7 @@
 
 import { Button, cn, ObjectLabel } from '@zene/ui'
 import { Maximize, Orbit, RotateCcw, RotateCw, Route, Square, ZoomIn, ZoomOut, type LucideIcon } from 'lucide-react'
-import { Fragment } from 'react'
+import { Fragment, useEffect, useState, type RefObject } from 'react'
 import type { Translate } from '../../lib/i18n.ts'
 import { VIEW_KEYS, type SceneTag, type ViewKey } from './scenes.ts'
 
@@ -150,4 +150,48 @@ export function TagHotspot({ tag, t }: { tag: SceneTag; t: Translate }) {
       </div>
     </div>
   )
+}
+
+/** The loading card over the viewer: label, percent and a bar that grows with transform only. */
+export function LoadingCard({ label, value }: { label: string; value: number }) {
+  const pct = Math.round(value * 100)
+  return (
+    <div className="absolute bottom-18 left-1/2 z-10 grid w-[min(280px,calc(100%-32px))] -translate-x-1/2 gap-2 rounded-lg border border-input bg-popover p-3">
+      <p className="flex justify-between text-sm">
+        <strong className="font-medium">{label}</strong>
+        <span className="text-muted-foreground tabular-nums">{pct} %</span>
+      </p>
+      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-sm bg-secondary">
+        <div className="h-full origin-left bg-primary" style={{ transform: `scaleX(${value})` }} />
+      </div>
+    </div>
+  )
+}
+
+/** True while `ref` has the focus and was reached with the keyboard (model-viewer's inner focus has no tokens). */
+export function useKeyboardFocus(ref: RefObject<HTMLElement | null>, ready: boolean): boolean {
+  const [focus, setFocus] = useState(false)
+  useEffect(() => {
+    let kbd = false
+    const el = ref.current
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Tab') kbd = true
+    }
+    const onPointer = () => {
+      kbd = false
+    }
+    const onFocus = () => setFocus(kbd)
+    const onBlur = () => setFocus(false)
+    document.addEventListener('keydown', onKey, true)
+    document.addEventListener('pointerdown', onPointer, true)
+    el?.addEventListener('focusin', onFocus)
+    el?.addEventListener('focusout', onBlur)
+    return () => {
+      document.removeEventListener('keydown', onKey, true)
+      document.removeEventListener('pointerdown', onPointer, true)
+      el?.removeEventListener('focusin', onFocus)
+      el?.removeEventListener('focusout', onBlur)
+    }
+  }, [ref, ready])
+  return focus
 }

@@ -9,7 +9,7 @@ import type { Translate } from '../../lib/i18n.ts'
 import { hasWebGl, isModelViewerReady, loadModelViewer } from '../../lib/model-viewer.ts'
 import { useReducedMotion } from './motion.tsx'
 import { formatOrbit, formatTarget, HERO_FOV, nearestTheta, nextTourIndex, orbitLimits, SCENES, type CameraPoint, type SceneKey, type ViewKey } from './scenes.ts'
-import { TagHotspot, ViewButtons, ViewerBar, type BarAction } from './ViewerParts.tsx'
+import { LoadingCard, TagHotspot, useKeyboardFocus, ViewButtons, ViewerBar, type BarAction } from './ViewerParts.tsx'
 
 export const HERO_VIEWER_ID = 'landing-viewer'
 const DECAY = 110
@@ -48,7 +48,6 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
   const [pageHidden, setPageHidden] = useState(false)
   const [pressed, setPressed] = useState<ViewKey | null>('general')
   const [tourIndex, setTourIndex] = useState<number | null>(null)
-  const [kbdFocus, setKbdFocus] = useState(false)
   const holdTimer = useRef(0)
   const tourTimer = useRef(0)
   const pendingTour = useRef(false)
@@ -245,29 +244,7 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
     if (reduce) stopTour(false)
   }, [reduce, stopTour])
 
-  // Focus ring only when the viewer was reached with the keyboard (model-viewer's inner focus has no tokens).
-  useEffect(() => {
-    let kbd = false
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') kbd = true
-    }
-    const onPointer = () => {
-      kbd = false
-    }
-    const mv = mvRef.current
-    const onFocus = () => setKbdFocus(kbd)
-    const onBlur = () => setKbdFocus(false)
-    document.addEventListener('keydown', onKey, true)
-    document.addEventListener('pointerdown', onPointer, true)
-    mv?.addEventListener('focusin', onFocus)
-    mv?.addEventListener('focusout', onBlur)
-    return () => {
-      document.removeEventListener('keydown', onKey, true)
-      document.removeEventListener('pointerdown', onPointer, true)
-      mv?.removeEventListener('focusin', onFocus)
-      mv?.removeEventListener('focusout', onBlur)
-    }
-  }, [defined])
+  const kbdFocus = useKeyboardFocus(mvRef, defined)
 
   useEffect(
     () => () => {
@@ -399,20 +376,5 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
       </figcaption>
       {defined ? <p className="-mt-2 text-sm text-muted-foreground">{t('landing.viewer.help')}</p> : null}
     </figure>
-  )
-}
-
-function LoadingCard({ label, value }: { label: string; value: number }) {
-  const pct = Math.round(value * 100)
-  return (
-    <div className="absolute bottom-18 left-1/2 z-10 grid w-[min(280px,calc(100%-32px))] -translate-x-1/2 gap-2 rounded-lg border border-input bg-popover p-3">
-      <p className="flex justify-between text-sm">
-        <strong className="font-medium">{label}</strong>
-        <span className="text-muted-foreground tabular-nums">{pct} %</span>
-      </p>
-      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-sm bg-secondary">
-        <div className="h-full origin-left bg-primary" style={{ transform: `scaleX(${value})` }} />
-      </div>
-    </div>
   )
 }
