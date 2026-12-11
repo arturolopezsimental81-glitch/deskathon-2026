@@ -48,7 +48,15 @@ Opción B.
 - **Entrada como jurado**: sin cuenta. Cada escena tiene un `slug` corto y difícil de
   adivinar que es el enlace para ver. Quien la crea recibe además un enlace secreto de
   edición (`/c/:id?key=…`). La API guarda solo el hash de esa llave y la exige en
-  `POST /scenes/:id/messages`.
+  `POST /scenes/:id/messages`. Ese hash **no va en `scenes`**, porque esa tabla es de
+  lectura pública: va en una tabla privada o en una columna sin `select` para `anon`.
+- **Riesgo aceptado: el público puede listar todas las escenas.** Las políticas de lectura
+  de `scenes` y `job_events` son `using (true)`, así que con la clave pública alguien puede
+  pedir todas las filas y ver todos los slugs, títulos, pedidos y líneas de tiempo, no solo
+  la escena de su enlace. Se acepta para el MVP (decisión de Arturo, 10 de diciembre,
+  8:50 p.m.) porque el pedido no lleva datos personales y la pantalla pide no escribirlos.
+  Cerrarlo (que la web lea la escena por la API o por una función filtrada por slug, y que
+  Realtime filtre por escena) cuesta horas que hoy van al flujo principal.
 - **Nunca llega al frontend**: las claves de Anthropic y de Meshy y la service role de Supabase. Viven
   solo en las variables de EasyPanel de `api` y `worker`. En el navegador solo van la URL
   y la anon key.
@@ -64,16 +72,22 @@ Opción B.
 - (+) Un error de RLS no puede escribir datos: el navegador no tiene con qué.
 - (+) El jurado prueba sin registrarse.
 - (−) Cualquiera con el enlace ve la escena. Es lo buscado, y se dice en la pantalla.
+- (−) Con la clave pública también se pueden listar todas las escenas y sus pedidos. Riesgo
+  aceptado para el MVP (ver Decisión). Se cierra después del sábado si Zene sigue.
 - (−) Vigilar el gasto diario en `llm_calls` durante la evaluación.
 
 ## Evidencia frente a supuestos
 
 | Afirmación | ¿Evidencia o supuesto? | Fuente o cómo se comprobará |
 |---|---|---|
-| `anon` no puede escribir en ninguna tabla | Supuesto | Prueba en `e2e/` que intenta un `insert` con la anon key y espera error |
+| `anon` no puede escribir en ninguna tabla ni leer las 5 privadas, ni subir a los buckets ni leer `meshy-raw` | Evidencia | `apps/api/src/supabase-rls.test.ts` contra el proyecto real con la clave pública: 38 de 38, 10 dic 8:45 p.m. |
+| `anon` puede listar todas las filas de `scenes` y `job_events` | Evidencia | Políticas `using (true)` en `20261211022132_core_tables.sql`. Riesgo aceptado |
 | El límite por IP frena un script que pide escenas en bucle | Supuesto | Prueba con 30 peticiones seguidas al deploy |
 | Una instrucción en el pedido no cambia el contrato | Supuesto | Trampa de inyección en el banco de evals (ADR-0002) |
 
 ## Pendientes
 
-- Crear el proyecto de Supabase de Zene y las migraciones con RLS.
+- Hecho: proyecto de Supabase de Zene (`xkeamfdagjgrgihvumrt`) y migraciones con RLS,
+  buckets y Realtime (commit `eb95d26`).
+- Guardar el hash de la llave de edición fuera de `scenes` cuando se haga `POST /scenes`.
+- Después del sábado: cerrar el listado público de escenas.
