@@ -40,7 +40,7 @@ if (!host.hidden) {
   if (root) {
     createRoot(root).render(
       <StrictMode>
-        <App host={host} panel={panel} labels={labels} subscribe={subscribe} />
+        <App host={host} panel={panel} labels={labels} subscribe={subscribe} declined={init?.declined ?? []} />
       </StrictMode>,
     )
   }

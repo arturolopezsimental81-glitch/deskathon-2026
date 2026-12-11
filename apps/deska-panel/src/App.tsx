@@ -14,16 +14,23 @@ export interface AppProps {
   labels: Labels
   /** Subscribes to scenes saved by agent actions. Returns the unsubscribe function. */
   subscribe(fn: (scene: SavedScene) => void): () => void
+  /** Permissions the person turned off (Deska's init.declined). The panel says what each one costs. */
+  declined: readonly string[]
 }
 
 const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export default function App({ host, panel, labels, subscribe }: AppProps) {
+export default function App({ host, panel, labels, subscribe, declined }: AppProps) {
   const [scene, setScene] = useState<SavedScene | null | undefined>(undefined)
   const [mode, setMode] = useState<ViewMode>('overview')
   const [qr, setQr] = useState<string | null>(null)
   const [missing, setMissing] = useState(0)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  // Rest while nobody sees the panel: no frames, no auto orbit (Deska's publishing checklist).
+  const [active, setActive] = useState(true)
+  useEffect(() => host.onActive(setActive), [host])
+  const agentOff = declined.includes('agent')
+  const clipboardOff = declined.includes('clipboard-write')
 
   useEffect(() => {
     void panel.load().then(setScene)
@@ -47,7 +54,7 @@ export default function App({ host, panel, labels, subscribe }: AppProps) {
     return (
       <main className="empty">
         <h1>{labels.emptyTitle}</h1>
-        <p>{labels.emptyBody}</p>
+        <p>{agentOff ? labels.agentOff : labels.emptyBody}</p>
       </main>
     )
   }
@@ -74,6 +81,7 @@ export default function App({ host, panel, labels, subscribe }: AppProps) {
           mode={mode}
           reduceMotion={reduceMotion}
           overviewDistance={PANEL_OVERVIEW_DISTANCE}
+          paused={!active}
           onReady={({ missing: m }) => setMissing(m.length)}
         />
       </div>
@@ -82,10 +90,16 @@ export default function App({ host, panel, labels, subscribe }: AppProps) {
         {qr && <div className="qr" aria-hidden="true" dangerouslySetInnerHTML={{ __html: qr }} />}
         <div>
           <p className="url">{scene.share_url}</p>
-          <button type="button" onClick={() => void copy()}>
-            {copyState === 'copied' ? labels.copied : copyState === 'failed' ? labels.copyFailed : labels.copy}
-          </button>
+          {clipboardOff ? (
+            <p className="note">{labels.clipboardOff}</p>
+          ) : (
+            <button type="button" className="primary" onClick={() => void copy()}>
+              {copyState === 'copied' ? labels.copied : copyState === 'failed' ? labels.copyFailed : labels.copy}
+            </button>
+          )}
           <p className="note">{labels.qrHint}</p>
+          {agentOff && <p className="note">{labels.agentOff}</p>}
+          <p className="note credits">{labels.credits}</p>
         </div>
       </section>
     </main>

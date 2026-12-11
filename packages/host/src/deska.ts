@@ -9,6 +9,10 @@ export interface DeskaInit {
   place: DeskaPlace
   theme: { mode: 'dark' | 'light'; tokens: Record<string, string> }
   locale: string
+  /** Permissions on for this panel on this computer. */
+  permissions: string[]
+  /** Permissions the person turned off or declined. */
+  declined: string[]
 }
 
 export interface DeskaActionCall {

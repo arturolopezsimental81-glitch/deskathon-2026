@@ -8,8 +8,11 @@ const es = {
   overview: 'Vista general',
   copy: 'Copiar enlace',
   copied: 'Enlace copiado',
-  copyFailed: 'No se pudo copiar',
+  copyFailed: 'No se pudo copiar: revisa el permiso «clipboard-write»',
   qrHint: 'Escanéalo con el celular para recorrerla y verla en tu mesa con AR.',
+  agentOff: 'El permiso «agent» está apagado: tu agente no puede traer escenas nuevas. Actívalo en la página del panel, en «Qué puede hacer este panel».',
+  clipboardOff: 'Para copiar el enlace, activa el permiso «clipboard-write» en la página del panel. Mientras, escanea el QR.',
+  credits: 'Modelos 3D de Kenney (kenney.nl), CC0.',
   placeholders: (n: number) => (n === 1 ? '1 pieza se ve como caja: ábrela en el enlace para verla completa.' : `${n} piezas se ven como caja: ábrelas en el enlace para verlas completas.`),
 }
 
@@ -23,8 +26,11 @@ const en: Labels = {
   overview: 'Overview',
   copy: 'Copy link',
   copied: 'Link copied',
-  copyFailed: 'Could not copy',
+  copyFailed: 'Could not copy: check the "clipboard-write" permission',
   qrHint: 'Scan it with your phone to walk it and see it on your table in AR.',
+  agentOff: 'The "agent" permission is off: your agent cannot bring new scenes. Turn it on in the panel page, under "What this panel can do".',
+  clipboardOff: 'To copy the link, turn on the "clipboard-write" permission in the panel page. Meanwhile, scan the QR.',
+  credits: '3D models by Kenney (kenney.nl), CC0.',
   placeholders: (n: number) => (n === 1 ? '1 piece shows as a box: open the link to see it in full.' : `${n} pieces show as boxes: open the link to see them in full.`),
 }
 

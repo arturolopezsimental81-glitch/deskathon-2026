@@ -30,6 +30,8 @@ export interface SceneViewProps {
   reduceMotion?: boolean
   /** Distance of the overview camera, as a factor of the default (below 1 comes closer). */
   overviewDistance?: number
+  /** Stops drawing frames, for a host page nobody can see (Deska asks panels to rest while hidden). */
+  paused?: boolean
   /** Called once the models are loaded and the first frame is drawn. */
   onReady?: (info: { missing: string[] }) => void
   ref?: Ref<SceneViewHandle>
@@ -201,7 +203,7 @@ function Content({ doc, footprints, models }: { doc: SceneDoc; footprints: Reado
   return <primitive object={group} />
 }
 
-export function SceneView({ doc, footprints, source, mode = 'overview', reduceMotion = false, overviewDistance = 1, onReady, ref }: SceneViewProps) {
+export function SceneView({ doc, footprints, source, mode = 'overview', reduceMotion = false, overviewDistance = 1, paused = false, onReady, ref }: SceneViewProps) {
   const [models, setModels] = useState<ReadonlyMap<string, Group>>(new Map())
   const onReadyRef = useRef(onReady)
   onReadyRef.current = onReady
@@ -227,6 +229,7 @@ export function SceneView({ doc, footprints, source, mode = 'overview', reduceMo
   return (
     <Canvas
       shadows
+      frameloop={paused ? 'never' : 'always'}
       // Transparent: the page's `stage` background from @zene/ui shows through (design v1.0).
       gl={{ preserveDrawingBuffer: true, antialias: true, alpha: true }}
       camera={{ fov: 60, near: 0.05, far: 500, position: [0, EYE_HEIGHT_M, 0] }}

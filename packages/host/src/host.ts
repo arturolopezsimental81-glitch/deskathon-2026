@@ -28,6 +28,8 @@ export interface HostAdapter {
   copyText(text: string): Promise<boolean>
   /** Starts answering agent actions. Returns a function that stops. */
   onAgentAction(handler: ActionHandler): () => void
+  /** Calls `fn(true)` when somebody can see and use the page, `fn(false)` when not. Returns a function that stops. */
+  onActive(fn: (active: boolean) => void): () => void
 }
 
 export function deskaHost(deska: DeskaApi): HostAdapter {
@@ -63,6 +65,9 @@ export function deskaHost(deska: DeskaApi): HostAdapter {
           .then((result) => deska.agent.respond(callId, result))
           .catch(() => undefined)
       })
+    },
+    onActive(fn) {
+      return deska.on('visibility', ({ visible, idle }) => fn(visible && !idle))
     },
   }
 }
@@ -105,5 +110,10 @@ export function webHost(): HostAdapter {
       }
     },
     onAgentAction: () => () => undefined,
+    onActive(fn) {
+      const update = () => fn(document.visibilityState === 'visible')
+      document.addEventListener('visibilitychange', update)
+      return () => document.removeEventListener('visibilitychange', update)
+    },
   }
 }

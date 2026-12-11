@@ -1,4 +1,5 @@
-/* Panel styles on Deska's theme tokens (the SDK writes the --deska-* variables). Fallbacks for the browser. */
+/* Panel styles on Deska's sixteen theme tokens (https://deska.dev/docs/panel-theming), so it follows the
+   person's light or dark theme and accent. The fallbacks only apply outside Deska. */
 :root {
   color-scheme: light dark;
   font: 13px/1.45 var(--deska-font-ui, system-ui, sans-serif);
@@ -27,7 +28,7 @@ h1 {
 button {
   font: inherit;
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: var(--deska-radius-small, 8px);
   border: 1px solid var(--deska-border, #d6d0c6);
   background: var(--deska-surface, #fff);
   color: inherit;
@@ -35,14 +36,25 @@ button {
 }
 
 button:focus-visible {
-  outline: 2px solid var(--deska-accent, #b5532c);
+  outline: 2px solid var(--deska-focus, #b5532c);
   outline-offset: 2px;
 }
 
 .note {
   margin: 4px 0 0;
   font-size: 12px;
-  color: var(--deska-text-muted, #6b655c);
+  color: var(--deska-text-secondary, #6b655c);
+}
+
+.credits {
+  color: var(--deska-text-tertiary, #8a837a);
+}
+
+/* The one main action gets the accent. */
+button.primary {
+  background: var(--deska-accent, #b5532c);
+  border-color: var(--deska-accent, #b5532c);
+  color: var(--deska-on-accent, #fff);
 }
 
 .empty {
@@ -71,9 +83,10 @@ button:focus-visible {
 .stage {
   flex: 1;
   min-height: 220px;
-  border-radius: 10px;
+  border-radius: var(--deska-radius, 10px);
   overflow: hidden;
-  background: #e9e3d8;
+  /* The 3D canvas is transparent: the theme's surface shows behind the scene. */
+  background: var(--deska-surface, #e9e3d8);
 }
 
 .share {
@@ -87,7 +100,8 @@ button:focus-visible {
   width: 96px;
   height: 96px;
   padding: 4px;
-  border-radius: 8px;
+  border-radius: var(--deska-radius-small, 8px);
+  /* A QR needs a white ground in any theme to scan. */
   background: #fff;
 }
 

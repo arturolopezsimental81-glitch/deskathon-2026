@@ -6,13 +6,19 @@ function fakeDeska(place: DeskaApi['place'] = 'panel') {
   const data = new Map<string, unknown>()
   const listeners: ((call: DeskaActionCall) => void)[] = []
   const respond = vi.fn(async () => true as const)
+  const visibility: ((p: { visible: boolean; idle: boolean }) => void)[] = []
   const deska = {
     place,
     visible: place !== 'connector',
     ready: async () => ({ panel: { id: 'x', name: 'x', version: '0', dev: true }, place, theme: { mode: 'dark', tokens: {} }, locale: 'es-MX' }),
-    on: (_name: string, fn: (call: DeskaActionCall) => void) => {
-      listeners.push(fn)
-      return () => listeners.splice(listeners.indexOf(fn), 1)
+    on: (name: string, fn: (payload: unknown) => void) => {
+      if (name === 'visibility') {
+        visibility.push(fn as (p: { visible: boolean; idle: boolean }) => void)
+        return () => undefined
+      }
+      const listener = fn as (call: DeskaActionCall) => void
+      listeners.push(listener)
+      return () => listeners.splice(listeners.indexOf(listener), 1)
     },
     storage: {
       get: async (k: string) => data.get(k) ?? null,
@@ -29,7 +35,7 @@ function fakeDeska(place: DeskaApi['place'] = 'panel') {
     agent: { respond },
   } as unknown as DeskaApi
   const call = (c: DeskaActionCall) => listeners.forEach((fn) => fn(c))
-  return { deska, call, respond, listeners }
+  return { deska, call, respond, listeners, visibility }
 }
 
 describe('deskaHost', () => {
@@ -55,6 +61,14 @@ describe('deskaHost', () => {
     expect(listeners).toHaveLength(1)
     stop()
     expect(listeners).toHaveLength(0)
+  })
+
+  it('RF-05 reports the page as active only when it is visible and not idle', () => {
+    const { deska, visibility } = fakeDeska()
+    const seen: boolean[] = []
+    deskaHost(deska).onActive((a) => seen.push(a))
+    for (const p of [{ visible: true, idle: false }, { visible: true, idle: true }, { visible: false, idle: false }]) visibility.forEach((fn) => fn(p))
+    expect(seen).toEqual([true, false, false])
   })
 
   it('RF-05 knows the hidden connector page, keeps images in deska.files and round-trips storage', async () => {
