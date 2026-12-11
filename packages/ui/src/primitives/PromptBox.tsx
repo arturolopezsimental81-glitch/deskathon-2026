@@ -47,7 +47,8 @@ export function PromptBox({
       <label htmlFor={id} className="text-body font-semibold">
         {label}
       </label>
-      <div className="rounded-lg border bg-card focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
+      {/* The field boundary uses ink-muted, not border: controls need 3:1 against the page (WCAG 1.4.11). */}
+      <div className="rounded-lg border border-muted-foreground bg-card focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
         <textarea
           id={id}
           value={value}

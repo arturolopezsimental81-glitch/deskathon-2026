@@ -32,9 +32,11 @@ export function ShareCard({ url, onCopy, copied = false, qr, arHref, onExport, v
         <output className="min-w-0 flex-1 truncate rounded-md border bg-background px-3 py-2.5 text-body text-foreground">
           {url}
         </output>
-        <Button onClick={onCopy} aria-live="polite">
-          {copied ? COPIED_LABEL : COPY_LABEL}
-        </Button>
+        <Button onClick={onCopy}>{copied ? COPIED_LABEL : COPY_LABEL}</Button>
+        {/* One live region announces the copy; the button label itself is not live (avoids double reading). */}
+        <span className="sr-only-zene" aria-live="polite" aria-atomic="true">
+          {copied ? 'Enlace copiado' : ''}
+        </span>
       </div>
       <div className="flex flex-wrap items-center gap-4">
         {qr ? <QrFrame>{qr}</QrFrame> : null}

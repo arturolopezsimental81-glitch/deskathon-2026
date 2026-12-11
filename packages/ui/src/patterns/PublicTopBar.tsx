@@ -27,13 +27,14 @@ export function PublicTopBar({
         type="button"
         onClick={onToggle}
         aria-expanded={!collapsed}
-        aria-label={collapsed ? 'Mostrar la barra de Zene' : 'Ocultar la barra de Zene'}
+        aria-controls="zene-public-bar-text"
+        aria-label="Barra de Zene"
         className="inline-flex size-11 items-center justify-center rounded-md"
       >
         <Isotype size={32} />
       </button>
       {collapsed ? null : (
-        <div className="min-w-0">
+        <div id="zene-public-bar-text" className="min-w-0">
           <p className="text-wordmark lowercase text-on-wood">zene</p>
           <p className="truncate text-small text-on-wood-muted">{TAGLINE}</p>
         </div>
