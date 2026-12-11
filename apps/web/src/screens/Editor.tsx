@@ -189,6 +189,7 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
                 onCopy={() => void copy()}
                 copied={copied}
                 qr={qr ? <span className="block size-32 [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} /> : undefined}
+                onWalk={memory ? () => window.open(`/s/${memory.slug}`, '_blank', 'noopener') : undefined}
                 onViewAr={memory ? () => window.open(`/ar/${memory.slug}`, '_blank', 'noopener') : undefined}
                 onExport={latest?.export_glb ? exportGlb : undefined}
                 versionNote={version > 1 ? `Versión ${version} lista. El enlace no cambia.` : undefined}

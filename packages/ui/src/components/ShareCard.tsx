@@ -1,4 +1,4 @@
-import { Box, Check, Copy, Download } from 'lucide-react'
+import { Box, Check, Copy, Download, Footprints } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { cn } from '../lib/cn.ts'
 import { Button } from '../primitives/Button.tsx'
@@ -10,6 +10,8 @@ export interface ShareCardProps {
   copied?: boolean
   /** The QR image, always black on white so cameras can read it, also in dark mode. */
   qr?: ReactNode
+  /** Opens the public walkthrough (WASD on a computer) on this device, without copying the link. */
+  onWalk?: () => void
   onViewAr?: () => void
   arSupported?: boolean
   onExport?: () => void
@@ -20,12 +22,13 @@ export interface ShareCardProps {
 }
 
 // Level 3 component: the share card of design system v1.0. «Copiar enlace» is the main action; the QR,
-// «Ver en AR» and «Exportar .glb» are secondary.
+// «Recorrer aquí», «Ver en AR» and «Exportar .glb» are secondary.
 export function ShareCard({
   url,
   onCopy,
   copied = false,
   qr,
+  onWalk,
   onViewAr,
   arSupported = true,
   onExport,
@@ -80,6 +83,12 @@ export function ShareCard({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            {onWalk ? (
+              <Button variant="secondary" onClick={onWalk}>
+                <Footprints aria-hidden="true" />
+                Recorrer aquí
+              </Button>
+            ) : null}
             {onViewAr ? (
               <Button variant="secondary" onClick={onViewAr} disabled={!arSupported}>
                 <Box aria-hidden="true" />
