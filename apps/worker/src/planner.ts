@@ -3,6 +3,7 @@
 
 import type Anthropic from '@anthropic-ai/sdk'
 import { LIMITS, parseSceneDoc, type SceneDoc } from '@zene/scene-core'
+import { Budget, type StopReason } from './budget.ts'
 import { catalogSummary, type CatalogEntry } from './catalog.ts'
 import { PLAN_SCHEMA } from './plan-schema.ts'
 import { responseText, toLlmCall, type LlmCall, type ModelClient, type ModelRequest } from './model-client.ts'
@@ -26,6 +27,11 @@ export class PlannerError extends Error {
     this.name = 'PlannerError'
     this.calls = calls
   }
+}
+
+/** Why a planner or editor gave up before its next attempt. */
+export function budgetStopMessage(stop: StopReason): string {
+  return stop === 'turns' ? 'The job used all its model turns' : 'The job reached its cost cap'
 }
 
 function buildRequest(catalog: readonly CatalogEntry[], messages: Anthropic.Beta.BetaMessageParam[]): ModelRequest {
@@ -67,15 +73,21 @@ export async function planScene(input: {
   prompt: string
   catalog: readonly CatalogEntry[]
   client: ModelClient
+  budget?: Budget
 }): Promise<PlanResult> {
   const prompt = input.prompt.trim().slice(0, LIMITS.prompt)
+  const budget = input.budget ?? new Budget()
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: 'user', content: prompt }]
   const calls: LlmCall[] = []
   let lastErrors: string[] = []
 
   for (let attempt = 1; attempt <= PLANNER_MAX_ATTEMPTS; attempt++) {
+    const stop = budget.stopReason()
+    if (stop) throw new PlannerError(budgetStopMessage(stop), calls)
     const res = await input.client.create(buildRequest(input.catalog, messages))
-    calls.push(toLlmCall(PLANNER_MODEL, PLANNER_PROMPT_VERSION, res))
+    const call = toLlmCall(PLANNER_MODEL, PLANNER_PROMPT_VERSION, res)
+    calls.push(call)
+    budget.record(call)
 
     if (res.stop_reason === 'refusal') throw new PlannerError('The model refused the request', calls)
     if (res.stop_reason === 'max_tokens') throw new PlannerError('The plan was cut off by max_tokens', calls)

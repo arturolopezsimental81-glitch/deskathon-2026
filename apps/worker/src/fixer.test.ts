@@ -67,7 +67,7 @@ describe('RF-AG-03 fixScene', () => {
     expect(JSON.stringify(requests[0]?.messages)).toContain('floating')
     expect(result.issues).toEqual([])
     expect(validateScene(result.doc, footprintsOf(catalog))).toEqual([])
-    expect(result.events.map((e) => `${e.agent}:${e.kind}`)).toEqual(['validator:reject', 'placer:fix'])
+    expect(result.events.map((e) => `${e.agent}:${e.kind}`)).toEqual(['reviewer:reject', 'validator:fix'])
     expect(result.events[0]?.data).toMatchObject({ round: 1, issues: [{ type: 'floating', objects: [1] }] })
     expect(result.calls).toHaveLength(1)
   })

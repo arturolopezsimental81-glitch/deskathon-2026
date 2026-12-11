@@ -3,15 +3,14 @@
 // the whole scene, the same way as when it was created.
 
 import type Anthropic from '@anthropic-ai/sdk'
-import { applyPatch, computeTransforms, validateScene, type SceneDoc, type SceneObject, type ScenePatch } from '@zene/scene-core'
+import { applyPatch, computeTransforms, type SceneDoc, type SceneObject, type ScenePatch } from '@zene/scene-core'
+import { Budget } from './budget.ts'
 import { catalogSummary, footprintsOf, type CatalogEntry } from './catalog.ts'
-import type { AgentEvent } from './events.ts'
-import { fixScene } from './fixer.ts'
-import { responseText, toLlmCall, type LlmCall, type ModelClient, type ModelRequest } from './model-client.ts'
-import type { CreateSceneResult } from './pipeline.ts'
+import { responseText, toLlmCall, type LlmCall, type ModelRequest } from './model-client.ts'
+import { eventRecorder, reviewScene, type AgentRunOptions, type CreateSceneResult } from './pipeline.ts'
 import { OBJECT_SCHEMA } from './plan-schema.ts'
-import { PlannerError } from './planner.ts'
-import { SCENE_BUDGET_USD, totalCost } from './pricing.ts'
+import { budgetStopMessage, PlannerError } from './planner.ts'
+import { totalCost } from './pricing.ts'
 import { EDITOR_PROMPT, EDITOR_PROMPT_VERSION } from './prompts/editor-v1.ts'
 
 export const EDITOR_MODEL = 'claude-sonnet-5-5'
@@ -89,20 +88,23 @@ function readAnswer(text: string, doc: SceneDoc): { doc: SceneDoc; reply: string
 }
 
 /** Runs the agents for an edit. Throws PlannerError if no valid patch comes out. */
-export async function editScene(input: {
-  doc: SceneDoc
-  message: string
-  catalog: readonly CatalogEntry[]
-  client: ModelClient
-}): Promise<CreateSceneResult> {
+export async function editScene(
+  input: { doc: SceneDoc; message: string; catalog: readonly CatalogEntry[] } & AgentRunOptions,
+): Promise<CreateSceneResult> {
   const footprints = footprintsOf(input.catalog)
+  const budget = input.budget ?? new Budget()
+  const { events, record } = eventRecorder(input.emit)
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: 'user', content: describeScene(input.doc, input.message) }]
   const calls: LlmCall[] = []
   let lastErrors: string[] = []
 
   for (let attempt = 1; attempt <= EDITOR_MAX_ATTEMPTS; attempt++) {
+    const stop = budget.stopReason()
+    if (stop) throw new PlannerError(budgetStopMessage(stop), calls)
     const res = await input.client.create(buildRequest(input.catalog, messages))
-    calls.push(toLlmCall(EDITOR_MODEL, EDITOR_PROMPT_VERSION, res))
+    const call = toLlmCall(EDITOR_MODEL, EDITOR_PROMPT_VERSION, res)
+    calls.push(call)
+    budget.record(call)
     if (res.stop_reason === 'refusal') throw new PlannerError('The model refused the edit', calls)
     if (res.stop_reason === 'max_tokens') throw new PlannerError('The edit was cut off by max_tokens', calls)
 
@@ -117,39 +119,30 @@ export async function editScene(input: {
       continue
     }
 
-    const events: AgentEvent[] = [
-      {
-        agent: 'planner',
-        kind: 'plan',
-        message: 'Planned the edit',
-        data: {
-          edit: true,
-          version: answer.doc.version,
-          updated: answer.patch.update?.length ?? 0,
-          removed: answer.patch.remove?.length ?? 0,
-          added: answer.patch.add?.length ?? 0,
-        },
+    await record({
+      agent: 'planner',
+      kind: 'plan',
+      message: 'Planned the edit',
+      data: {
+        edit: true,
+        version: answer.doc.version,
+        objects: answer.doc.objects.length,
+        updated: answer.patch.update?.length ?? 0,
+        removed: answer.patch.remove?.length ?? 0,
+        added: answer.patch.add?.length ?? 0,
       },
-    ]
-    let doc = answer.doc
-    let issues = validateScene(doc, footprints)
-    const overBudget = totalCost(calls) >= SCENE_BUDGET_USD
-    if (issues.length > 0 && !overBudget) {
-      const fixed = await fixScene({ doc, catalog: input.catalog, client: input.client })
-      doc = fixed.doc
-      issues = fixed.issues
-      events.push(...fixed.events)
-      calls.push(...fixed.calls)
-    }
+    })
+    const review = await reviewScene({ doc: answer.doc, catalog: input.catalog, client: input.client, budget, record })
+    calls.push(...review.calls)
     return {
-      doc,
+      doc: review.doc,
       reply: answer.reply,
-      issues,
-      transforms: computeTransforms(doc, footprints),
+      issues: review.issues,
+      transforms: computeTransforms(review.doc, footprints),
       events,
       calls,
       costUsd: totalCost(calls),
-      overBudget,
+      stoppedBy: review.stoppedBy,
     }
   }
   throw new PlannerError(`No valid patch after ${EDITOR_MAX_ATTEMPTS} attempts: ${lastErrors.join('; ')}`, calls)

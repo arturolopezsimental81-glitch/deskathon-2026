@@ -142,7 +142,52 @@ describe('RF-WRK-01 runJob', () => {
     expect(state.calls).toHaveLength(1)
     expect(state.messages.map((m) => `${m.role}:${m.text}`)).toEqual(['user:un templo maya', 'agent:Listo, armé el templo.'])
     expect(state.versions[0]?.messageId).toBe('msg-1')
-    expect(timeline(state.events)).toEqual(['planner:plan', 'reviewer:done'])
+    expect(timeline(state.events)).toEqual(['planner:plan', 'placer:plan', 'reviewer:plan', 'validator:plan', 'reviewer:done'])
+  })
+
+  it('RF-AG-05 a normal run leaves events from the 4 agents of the timeline', async () => {
+    const { store, state, addJob } = memoryStore()
+    const { client } = fakeClient({ [PLANNER_MODEL]: [plan] })
+    addJob('create_scene')
+    await processNext(store, 'w1', handler(store, client))
+    expect(new Set(state.events.map((e) => e.agent))).toEqual(new Set(['planner', 'placer', 'reviewer', 'validator']))
+    expect(state.events.find((e) => e.data.step === 'build')?.data).toMatchObject({ objects: 2, files: 3, missing: [] })
+  })
+
+  it('RF-AG-05 the events reach the store while the job is still running', async () => {
+    const { store, state, addJob } = memoryStore()
+    const floating = structuredClone(plan)
+    floating.objects[1] = { asset: 'kenney/stela', x: 6, y: 1, z: 6, rot: 0, scale: 1 }
+    const seenDuringFix: string[] = []
+    let sceneDuringFix = ''
+    const client: ModelClient = {
+      async create(req) {
+        const answer = req.model === PLANNER_MODEL ? floating : { objects: plan.objects }
+        if (req.model !== PLANNER_MODEL) {
+          seenDuringFix.push(...timeline(state.events))
+          sceneDuringFix = state.scene.status
+        }
+        return {
+          stop_reason: 'end_turn',
+          content: [{ type: 'text', citations: null, text: JSON.stringify(answer) }],
+          usage: { input_tokens: 1000, output_tokens: 500, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
+        }
+      },
+    }
+    addJob('create_scene')
+    await processNext(store, 'w1', handler(store, client))
+    expect(sceneDuringFix).toBe('running')
+    expect(seenDuringFix).toEqual(['planner:plan', 'placer:plan', 'reviewer:reject'])
+    expect(timeline(state.events)).toEqual([
+      'planner:plan',
+      'placer:plan',
+      'reviewer:reject',
+      'validator:fix',
+      'reviewer:plan',
+      'validator:plan',
+      'reviewer:done',
+    ])
+    expect(state.scene.status).toBe('ready')
   })
 
   it('RF-WRK-01 an asset the storage does not have becomes a box, so the scene still has every object', async () => {

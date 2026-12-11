@@ -91,7 +91,13 @@ describe('RF-AG-04 editScene', () => {
     const { client, requests } = fakeClient([onTop, { objects: [moveAltar.update[0]?.object, scene().objects[1]] }])
     const r = await editScene({ doc: scene(), message: 'pon el altar junto a la estela', catalog, client })
     expect(requests.map((q) => q.model)).toEqual([EDITOR_MODEL, FIXER_MODEL])
-    expect(r.events.map((e) => `${e.agent}:${e.kind}`)).toEqual(['planner:plan', 'validator:reject', 'placer:fix'])
+    expect(r.events.map((e) => `${e.agent}:${e.kind}`)).toEqual([
+      'planner:plan',
+      'placer:plan',
+      'reviewer:reject',
+      'validator:fix',
+      'reviewer:plan',
+    ])
     expect(r.issues).toEqual([])
   })
 

@@ -1,14 +1,15 @@
-// create_scene pipeline: plan (Sonnet), validate and fix (code and Haiku), compute transforms.
-// The job loop calls this and stores the result: scene, timeline events and LLM calls.
-// Assembling the .glb files (M-3) and the visual review (A-7) plug in after this.
+// create_scene pipeline: plan (Sonnet), match the catalog, validate and fix (code and Haiku), compute
+// transforms. Every step writes its timeline event as soon as it happens (RF-AG-05), and all model
+// calls share one Budget (RNF-AG-01). The job loop assembles the .glb files after this.
 
 import { computeTransforms, validateScene, type Issue, type SceneDoc, type Transform } from '@zene/scene-core'
+import { Budget, type StopReason } from './budget.ts'
 import { footprintsOf, type CatalogEntry } from './catalog.ts'
-import type { AgentEvent } from './events.ts'
+import { noEmit, type AgentEvent, type Emit } from './events.ts'
 import { fixScene } from './fixer.ts'
 import type { LlmCall, ModelClient } from './model-client.ts'
 import { planScene } from './planner.ts'
-import { SCENE_BUDGET_USD, totalCost } from './pricing.ts'
+import { totalCost } from './pricing.ts'
 
 export interface CreateSceneResult {
   doc: SceneDoc
@@ -20,47 +21,106 @@ export interface CreateSceneResult {
   events: AgentEvent[]
   calls: LlmCall[]
   costUsd: number
-  /** True when the budget ran out before the fixer could run. */
-  overBudget: boolean
+  /** Set when a cap (8 turns or 0.25 USD) ended the work with issues left. */
+  stoppedBy: StopReason | null
+}
+
+/** What every agent run gets besides its own input. */
+export interface AgentRunOptions {
+  client: ModelClient
+  /** Shared caps of the job. A new one when missing. */
+  budget?: Budget
+  /** Writes each event as it happens. */
+  emit?: Emit
+}
+
+/** Collects the events of a run and writes each one as it happens. */
+export function eventRecorder(emit: Emit = noEmit) {
+  const events: AgentEvent[] = []
+  return {
+    events,
+    record: async (e: AgentEvent) => {
+      events.push(e)
+      await emit(e)
+    },
+  }
+}
+
+/**
+ * The steps after a plan or an edit, shared by create and edit: the Buscador matches the catalog,
+ * the Revisor checks the scene, and when it rejects it the Constructor fixes it (fixScene). The
+ * Revisor always leaves one 'check' event, also when there was nothing to fix.
+ */
+export async function reviewScene(input: {
+  doc: SceneDoc
+  catalog: readonly CatalogEntry[]
+  client: ModelClient
+  budget: Budget
+  record: (e: AgentEvent) => Promise<void>
+}): Promise<{ doc: SceneDoc; issues: Issue[]; calls: LlmCall[]; stoppedBy: StopReason | null }> {
+  const footprints = footprintsOf(input.catalog)
+  const assets = new Set(input.doc.objects.map((o) => o.asset))
+  const missing = [...assets].filter((id) => !footprints.has(id))
+  await input.record({
+    agent: 'placer',
+    kind: 'plan',
+    message: `Matched ${assets.size - missing.length} of ${assets.size} asset(s) with the catalog`,
+    data: { step: 'search', objects: input.doc.objects.length, assets: assets.size, missing },
+  })
+
+  let doc = input.doc
+  let issues = validateScene(doc, footprints)
+  let calls: LlmCall[] = []
+  let stoppedBy: StopReason | null = null
+  let rounds = 0
+  if (issues.length > 0) {
+    const fixed = await fixScene({ doc, catalog: input.catalog, client: input.client, budget: input.budget, emit: input.record })
+    doc = fixed.doc
+    issues = fixed.issues
+    calls = fixed.calls
+    stoppedBy = fixed.stoppedBy
+    rounds = fixed.events.filter((e) => e.kind === 'reject').length
+  }
+  await input.record({
+    agent: 'reviewer',
+    kind: 'plan',
+    message: issues.length === 0 ? `Checked ${doc.objects.length} object(s), no issues` : `${issues.length} issue(s) left`,
+    data: {
+      step: 'check',
+      objects: doc.objects.length,
+      issues: issues.length,
+      types: [...new Set(issues.map((i) => i.type))],
+      rounds,
+      stopped: stoppedBy,
+    },
+  })
+  return { doc, issues, calls, stoppedBy }
 }
 
 /** Runs the agents for a new scene. Throws PlannerError if no valid plan comes out. */
-export async function runCreateScene(input: {
-  prompt: string
-  catalog: readonly CatalogEntry[]
-  client: ModelClient
-}): Promise<CreateSceneResult> {
-  const footprints = footprintsOf(input.catalog)
-  const plan = await planScene(input)
-  const events: AgentEvent[] = [
-    {
-      agent: 'planner',
-      kind: 'plan',
-      message: `Planned ${plan.doc.objects.length} object(s)`,
-      data: { title: plan.doc.title, objects: plan.doc.objects.length, grid: plan.doc.grid },
-    },
-  ]
-  const calls = [...plan.calls]
+export async function runCreateScene(
+  input: { prompt: string; catalog: readonly CatalogEntry[] } & AgentRunOptions,
+): Promise<CreateSceneResult> {
+  const budget = input.budget ?? new Budget()
+  const { events, record } = eventRecorder(input.emit)
+  const plan = await planScene({ prompt: input.prompt, catalog: input.catalog, client: input.client, budget })
+  await record({
+    agent: 'planner',
+    kind: 'plan',
+    message: `Planned ${plan.doc.objects.length} object(s)`,
+    data: { title: plan.doc.title, objects: plan.doc.objects.length, grid: plan.doc.grid },
+  })
 
-  let doc = plan.doc
-  let issues = validateScene(doc, footprints)
-  const overBudget = totalCost(calls) >= SCENE_BUDGET_USD
-  if (issues.length > 0 && !overBudget) {
-    const fixed = await fixScene({ doc, catalog: input.catalog, client: input.client })
-    doc = fixed.doc
-    issues = fixed.issues
-    events.push(...fixed.events)
-    calls.push(...fixed.calls)
-  }
-
+  const review = await reviewScene({ doc: plan.doc, catalog: input.catalog, client: input.client, budget, record })
+  const calls = [...plan.calls, ...review.calls]
   return {
-    doc,
+    doc: review.doc,
     reply: plan.reply,
-    issues,
-    transforms: computeTransforms(doc, footprints),
+    issues: review.issues,
+    transforms: computeTransforms(review.doc, footprintsOf(input.catalog)),
     events,
     calls,
     costUsd: totalCost(calls),
-    overBudget,
+    stoppedBy: review.stoppedBy,
   }
 }

@@ -26,7 +26,7 @@ function report(label: string, r: CreateSceneResult): void {
   console.log(`\nTransforms computed: ${r.transforms.length}`)
   for (const t of r.transforms.slice(0, 5)) console.log(`  ${t.asset} at [${t.position.join(', ')}] rot ${t.rotationY.toFixed(2)}`)
   const tokens = r.calls.reduce((s, c) => s + c.inputTokens + c.outputTokens + c.cacheReadTokens + c.cacheWriteTokens, 0)
-  console.log(`\nCalls: ${r.calls.length} | tokens: ${tokens} | cost: ${r.costUsd.toFixed(4)} USD${r.overBudget ? ' (over budget)' : ''} | time: ${((Date.now() - started) / 1000).toFixed(1)} s`)
+  console.log(`\nCalls: ${r.calls.length} | tokens: ${tokens} | cost: ${r.costUsd.toFixed(4)} USD${r.stoppedBy ? ` (stopped by ${r.stoppedBy})` : ''} | time: ${((Date.now() - started) / 1000).toFixed(1)} s`)
 }
 
 const created = await runCreateScene({ prompt, catalog: PLACEHOLDER_CATALOG, client })
