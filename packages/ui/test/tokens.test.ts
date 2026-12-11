@@ -31,4 +31,13 @@ describe('RNF-UX-01 design tokens v1.0', () => {
       expect(css).toContain(`--${name}: ${value.dark.toLowerCase()};`)
     }
   })
+
+  it('RF-UX-11 globals.css declares the motion tokens: 220 ms in, 150 ms out and the same curve as ease-zene', () => {
+    const css = readFileSync(new URL('../src/globals.css', import.meta.url), 'utf8')
+    expect(css).toContain('--duration-in: 220ms;')
+    expect(css).toContain('--duration-out: 150ms;')
+    const curve = /--ease-zene: (cubic-bezier\([^)]*\));/.exec(css)?.[1]
+    expect(curve).toBeDefined()
+    expect(css).toContain(`--ease-out: ${curve};`)
+  })
 })

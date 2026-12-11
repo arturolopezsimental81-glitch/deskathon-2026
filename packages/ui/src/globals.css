@@ -72,6 +72,14 @@
   color-scheme: dark;
 }
 
+/* Motion tokens (DESIGN.md «Forma y movimiento»): entrances 220 ms, exits 150 ms, one curve, never
+   linear. Longer motions are multiples of --duration-in (330 = x1.5, 440 = x2, 660 = x3). */
+:root {
+  --duration-in: 220ms;
+  --duration-out: 150ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 @theme inline {
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Inter Variable", ui-sans-serif, sans-serif;
