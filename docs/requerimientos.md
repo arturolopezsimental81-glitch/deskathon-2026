@@ -98,6 +98,7 @@ Requerimientos de Zen por componente, cada uno con su prioridad para el sábado 
 | RNF-AG-02 | Salida estructurada validada contra el esquema de `SceneDoc`; una respuesta inválida regresa al modelo con los errores. | MVP | R2 | A |
 | RNF-AG-03 | El resumen del catálogo va en un bloque de sistema en caché. | MVP | n/a | A |
 | RNF-AG-04 | Loop propio sobre `@anthropic-ai/sdk` con créditos oficiales, sin LangChain. | MVP | n/a | A, P |
+| RF-AG-07 | El agente contesta en el chat en el idioma en que le escriben, español o inglés. | MVP | R3 | D (10 de diciembre, 7:55 p.m.) |
 | RNF-AG-05 | Una escena queda lista "en minutos"; no hay una cifra acordada. | MVP | R1, R3 | B |
 
 ## API (API)

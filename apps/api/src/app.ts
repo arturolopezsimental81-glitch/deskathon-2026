@@ -1,7 +1,7 @@
 import cors from '@fastify/cors'
 import rateLimit from '@fastify/rate-limit'
 import Fastify, { type FastifyInstance } from 'fastify'
-import { LIMITES } from '@zene/scene-core'
+import { LIMITS } from '@zene/scene-core'
 import type { Config } from './config.ts'
 
 const UN_MINUTO_MS = 60_000
@@ -35,7 +35,7 @@ export async function crearApp(config: Config): Promise<FastifyInstance> {
           type: 'object',
           required: ['prompt'],
           additionalProperties: false,
-          properties: { prompt: { type: 'string', minLength: 3, maxLength: LIMITES.prompt } },
+          properties: { prompt: { type: 'string', minLength: 3, maxLength: LIMITS.prompt } },
         },
       },
     },

@@ -70,6 +70,10 @@ repo como contexto de build.
 5. Cada RF tiene su prueba con su ID en el nombre.
 6. Lo que no sale en el guion del video no entra después del congelamiento de funciones.
 7. La URL del jurado nunca corre con `IA_MODO=demo`.
+8. El código va en inglés: nombres, comentarios, mensajes internos y nombres de pruebas
+   (con el ID del RF al inicio). Lo que ven el usuario y el jurado sigue en español:
+   textos de la app, README, `docs/` y `entrega/`. El agente del producto contesta en el
+   idioma en que le escriben, español o inglés.
 
 ## Cómo trabajan los agentes aquí
 

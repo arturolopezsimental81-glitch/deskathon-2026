@@ -326,7 +326,7 @@ acciones de Deska.
 | `title` | texto, hasta 80 | Lo muestra la página y el panel |
 | `prompt` | texto, hasta 500 | El pedido original |
 | `grid` | `{ w, d }` | Celdas a lo ancho y a lo hondo |
-| `entrance` | `{ x, z, side }` | Celda de la entrada y lado (`n`, `s`, `e`, `o`) |
+| `entrance` | `{ x, z, side }` | Celda de la entrada y lado (`n`, `s`, `e`, `w`) |
 | `walls` | lista de `{ from: [x, z], to: [x, z] }`, hasta 40 | Opcional en exteriores |
 | `objects` | lista de `{ asset, x, y, z, rot, scale }`, hasta 100 | `y` mayor que 0 debe apoyarse sobre otro objeto. `rot` es 0, 90, 180 o 270 |
 

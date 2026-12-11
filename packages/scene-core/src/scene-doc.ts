@@ -1,32 +1,32 @@
-// Contrato SceneDoc: lo que comparten el agente, el motor, la web, el CLI y el panel de Deska.
-// Seguro para el sandbox de Deska: sin APIs de Node, sin fetch, sin eval.
+// SceneDoc contract: shared by the agent, the engine, the web app, the CLI and the Deska panel.
+// Sandbox-safe for Deska: no Node APIs, no fetch, no eval.
 
-export const LIMITES = {
-  titulo: 80,
+export const LIMITS = {
+  title: 80,
   prompt: 500,
   asset: 80,
-  muros: 40,
-  objetos: 100,
-  celdasMax: 64,
+  walls: 40,
+  objects: 100,
+  maxCells: 64,
 } as const
 
-export type Lado = 'n' | 's' | 'e' | 'o'
-export type Giro = 0 | 90 | 180 | 270
+export type Side = 'n' | 's' | 'e' | 'w'
+export type Rotation = 0 | 90 | 180 | 270
 
-export interface Muro {
+export interface Wall {
   from: [number, number]
   to: [number, number]
 }
 
-export interface ObjetoEscena {
-  /** Id del catálogo, por ejemplo `kenney/altar_01`. */
+export interface SceneObject {
+  /** Catalog id, for example `kenney/altar_01`. */
   asset: string
-  /** Celda de la esquina menor de la huella. */
+  /** Cell of the footprint's lower corner. */
   x: number
   z: number
-  /** Altura en metros. Mayor que 0 solo si se apoya sobre otro objeto. */
+  /** Height in meters. Greater than 0 only when resting on another object. */
   y: number
-  rot: Giro
+  rot: Rotation
   scale: number
 }
 
@@ -35,111 +35,111 @@ export interface SceneDoc {
   title: string
   prompt: string
   grid: { w: number; d: number }
-  entrance: { x: number; z: number; side: Lado }
-  walls: Muro[]
-  objects: ObjetoEscena[]
+  entrance: { x: number; z: number; side: Side }
+  walls: Wall[]
+  objects: SceneObject[]
 }
 
-export type Lectura<T> = { ok: true; valor: T } | { ok: false; errores: string[] }
+export type ParseResult<T> = { ok: true; value: T } | { ok: false; errors: string[] }
 
-const LADOS: readonly Lado[] = ['n', 's', 'e', 'o']
-const GIROS: readonly number[] = [0, 90, 180, 270]
+const SIDES: readonly Side[] = ['n', 's', 'e', 'w']
+const ROTATIONS: readonly number[] = [0, 90, 180, 270]
 
-const esObjeto = (v: unknown): v is Record<string, unknown> =>
+const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
-const esEntero = (v: unknown, min: number, max: number): v is number =>
+const isInt = (v: unknown, min: number, max: number): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max
 
-const esNumero = (v: unknown, min: number, max: number): v is number =>
+const isNumber = (v: unknown, min: number, max: number): v is number =>
   typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max
 
-const esTexto = (v: unknown, max: number, vacioOk = false): v is string =>
-  typeof v === 'string' && v.length <= max && (vacioOk || v.trim().length > 0)
+const isText = (v: unknown, max: number, allowEmpty = false): v is string =>
+  typeof v === 'string' && v.length <= max && (allowEmpty || v.trim().length > 0)
 
-function leerObjeto(v: unknown, i: number, errores: string[]): ObjetoEscena | null {
-  const donde = `objects[${i}]`
-  if (!esObjeto(v)) {
-    errores.push(`${donde} no es un objeto`)
+function parseObject(v: unknown, i: number, errors: string[]): SceneObject | null {
+  const where = `objects[${i}]`
+  if (!isRecord(v)) {
+    errors.push(`${where} is not an object`)
     return null
   }
   const { asset, x, y, z, rot, scale } = v
-  const antes = errores.length
-  if (!esTexto(asset, LIMITES.asset)) errores.push(`${donde}.asset debe ser texto de hasta ${LIMITES.asset}`)
-  if (!esEntero(x, 0, LIMITES.celdasMax)) errores.push(`${donde}.x debe ser una celda entera`)
-  if (!esEntero(z, 0, LIMITES.celdasMax)) errores.push(`${donde}.z debe ser una celda entera`)
-  if (!esNumero(y, 0, 50)) errores.push(`${donde}.y debe estar entre 0 y 50 metros`)
-  if (typeof rot !== 'number' || !GIROS.includes(rot)) errores.push(`${donde}.rot debe ser 0, 90, 180 o 270`)
-  if (!esNumero(scale, 0.25, 4)) errores.push(`${donde}.scale debe estar entre 0.25 y 4`)
-  if (errores.length > antes) return null
-  return { asset: asset as string, x: x as number, y: y as number, z: z as number, rot: rot as Giro, scale: scale as number }
+  const before = errors.length
+  if (!isText(asset, LIMITS.asset)) errors.push(`${where}.asset must be text up to ${LIMITS.asset} characters`)
+  if (!isInt(x, 0, LIMITS.maxCells)) errors.push(`${where}.x must be an integer cell`)
+  if (!isInt(z, 0, LIMITS.maxCells)) errors.push(`${where}.z must be an integer cell`)
+  if (!isNumber(y, 0, 50)) errors.push(`${where}.y must be between 0 and 50 meters`)
+  if (typeof rot !== 'number' || !ROTATIONS.includes(rot)) errors.push(`${where}.rot must be 0, 90, 180 or 270`)
+  if (!isNumber(scale, 0.25, 4)) errors.push(`${where}.scale must be between 0.25 and 4`)
+  if (errors.length > before) return null
+  return { asset: asset as string, x: x as number, y: y as number, z: z as number, rot: rot as Rotation, scale: scale as number }
 }
 
-function leerMuro(v: unknown, i: number, errores: string[]): Muro | null {
-  const donde = `walls[${i}]`
-  const esPunto = (p: unknown): p is [number, number] =>
-    Array.isArray(p) && p.length === 2 && p.every((n) => esEntero(n, 0, LIMITES.celdasMax))
-  if (!esObjeto(v) || !esPunto(v.from) || !esPunto(v.to)) {
-    errores.push(`${donde} debe tener from y to como [x, z] enteros`)
+function parseWall(v: unknown, i: number, errors: string[]): Wall | null {
+  const where = `walls[${i}]`
+  const isPoint = (p: unknown): p is [number, number] =>
+    Array.isArray(p) && p.length === 2 && p.every((n) => isInt(n, 0, LIMITS.maxCells))
+  if (!isRecord(v) || !isPoint(v.from) || !isPoint(v.to)) {
+    errors.push(`${where} must have from and to as integer [x, z]`)
     return null
   }
   return { from: v.from, to: v.to }
 }
 
-/** Lee un SceneDoc que viene de fuera (modelo, CLI, acción de Deska) y dice qué está mal. */
-export function leerSceneDoc(entrada: unknown): Lectura<SceneDoc> {
-  const errores: string[] = []
-  if (!esObjeto(entrada)) return { ok: false, errores: ['La escena debe ser un objeto'] }
-  const { version, title, prompt, grid, entrance, walls, objects } = entrada
+/** Parses a SceneDoc from outside (model, CLI, Deska action) and says what is wrong. */
+export function parseSceneDoc(input: unknown): ParseResult<SceneDoc> {
+  const errors: string[] = []
+  if (!isRecord(input)) return { ok: false, errors: ['The scene must be an object'] }
+  const { version, title, prompt, grid, entrance, walls, objects } = input
 
-  if (!esEntero(version, 1, 10_000)) errores.push('version debe ser un entero desde 1')
-  if (!esTexto(title, LIMITES.titulo)) errores.push(`title debe ser texto de 1 a ${LIMITES.titulo}`)
-  if (!esTexto(prompt, LIMITES.prompt)) errores.push(`prompt debe ser texto de 1 a ${LIMITES.prompt}`)
+  if (!isInt(version, 1, 10_000)) errors.push('version must be an integer from 1')
+  if (!isText(title, LIMITS.title)) errors.push(`title must be text of 1 to ${LIMITS.title} characters`)
+  if (!isText(prompt, LIMITS.prompt)) errors.push(`prompt must be text of 1 to ${LIMITS.prompt} characters`)
 
-  const gridOk = esObjeto(grid) && esEntero(grid.w, 2, LIMITES.celdasMax) && esEntero(grid.d, 2, LIMITES.celdasMax)
-  if (!gridOk) errores.push(`grid debe tener w y d enteros de 2 a ${LIMITES.celdasMax}`)
+  const gridOk = isRecord(grid) && isInt(grid.w, 2, LIMITS.maxCells) && isInt(grid.d, 2, LIMITS.maxCells)
+  if (!gridOk) errors.push(`grid must have integer w and d from 2 to ${LIMITS.maxCells}`)
 
-  const entradaOk =
-    esObjeto(entrance) &&
-    esEntero(entrance.x, 0, LIMITES.celdasMax) &&
-    esEntero(entrance.z, 0, LIMITES.celdasMax) &&
+  const entranceOk =
+    isRecord(entrance) &&
+    isInt(entrance.x, 0, LIMITS.maxCells) &&
+    isInt(entrance.z, 0, LIMITS.maxCells) &&
     typeof entrance.side === 'string' &&
-    (LADOS as readonly string[]).includes(entrance.side)
-  if (!entradaOk) errores.push('entrance debe tener x, z enteros y side n, s, e u o')
+    (SIDES as readonly string[]).includes(entrance.side)
+  if (!entranceOk) errors.push('entrance must have integer x, z and side n, s, e or w')
 
-  const muros: Muro[] = []
-  if (!Array.isArray(walls) || walls.length > LIMITES.muros) {
-    errores.push(`walls debe ser una lista de hasta ${LIMITES.muros}`)
+  const parsedWalls: Wall[] = []
+  if (!Array.isArray(walls) || walls.length > LIMITS.walls) {
+    errors.push(`walls must be a list of up to ${LIMITS.walls}`)
   } else {
-    walls.forEach((m, i) => {
-      const muro = leerMuro(m, i, errores)
-      if (muro) muros.push(muro)
+    walls.forEach((w, i) => {
+      const wall = parseWall(w, i, errors)
+      if (wall) parsedWalls.push(wall)
     })
   }
 
-  const objetos: ObjetoEscena[] = []
-  if (!Array.isArray(objects) || objects.length > LIMITES.objetos) {
-    errores.push(`objects debe ser una lista de hasta ${LIMITES.objetos}`)
+  const parsedObjects: SceneObject[] = []
+  if (!Array.isArray(objects) || objects.length > LIMITS.objects) {
+    errors.push(`objects must be a list of up to ${LIMITS.objects}`)
   } else {
     objects.forEach((o, i) => {
-      const obj = leerObjeto(o, i, errores)
-      if (obj) objetos.push(obj)
+      const obj = parseObject(o, i, errors)
+      if (obj) parsedObjects.push(obj)
     })
   }
 
-  if (errores.length > 0) return { ok: false, errores }
+  if (errors.length > 0) return { ok: false, errors }
   const g = grid as { w: number; d: number }
-  const e = entrance as { x: number; z: number; side: Lado }
+  const e = entrance as { x: number; z: number; side: Side }
   return {
     ok: true,
-    valor: {
+    value: {
       version: version as number,
       title: title as string,
       prompt: prompt as string,
       grid: { w: g.w, d: g.d },
       entrance: { x: e.x, z: e.z, side: e.side },
-      walls: muros,
-      objects: objetos,
+      walls: parsedWalls,
+      objects: parsedObjects,
     },
   }
 }

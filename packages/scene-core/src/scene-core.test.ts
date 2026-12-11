@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { leerSceneDoc, validarEscena, type Huella, type SceneDoc } from './index.ts'
+import { parseSceneDoc, validateScene, type Footprint, type SceneDoc } from './index.ts'
 
-const huellas = new Map<string, Huella>([
-  ['kenney/altar', { w: 1, d: 1, alto: 1 }],
-  ['kenney/estela', { w: 1, d: 2, alto: 2 }],
-  ['kenney/vasija', { w: 1, d: 1, alto: 0.5 }],
+const footprints = new Map<string, Footprint>([
+  ['kenney/altar', { w: 1, d: 1, height: 1 }],
+  ['kenney/stela', { w: 1, d: 2, height: 2 }],
+  ['kenney/vase', { w: 1, d: 1, height: 0.5 }],
 ])
 
 const base = (): SceneDoc => ({
@@ -17,80 +17,84 @@ const base = (): SceneDoc => ({
   objects: [{ asset: 'kenney/altar', x: 3, y: 0, z: 4, rot: 0, scale: 1 }],
 })
 
-describe('leerSceneDoc', () => {
-  it('acepta una escena bien formada', () => {
-    const r = leerSceneDoc(base())
-    expect(r.ok).toBe(true)
+describe('RF-CORE-01 parseSceneDoc', () => {
+  it('RF-CORE-01 accepts a well-formed scene', () => {
+    expect(parseSceneDoc(base()).ok).toBe(true)
   })
 
-  it('rechaza un giro que no es múltiplo de 90', () => {
+  it('RF-CORE-01 rejects a rotation that is not a multiple of 90', () => {
     const doc = { ...base(), objects: [{ asset: 'kenney/altar', x: 1, y: 0, z: 1, rot: 45, scale: 1 }] }
-    const r = leerSceneDoc(doc)
+    const r = parseSceneDoc(doc)
     expect(r.ok).toBe(false)
-    if (!r.ok) expect(r.errores.join(' ')).toContain('rot')
+    if (!r.ok) expect(r.errors.join(' ')).toContain('rot')
   })
 
-  it('rechaza más de 100 objetos y títulos largos', () => {
-    const objetos = Array.from({ length: 101 }, () => ({ asset: 'kenney/altar', x: 0, y: 0, z: 0, rot: 0, scale: 1 }))
-    const r = leerSceneDoc({ ...base(), title: 'x'.repeat(81), objects: objetos })
+  it('RNF-CORE-01 rejects more than 100 objects and long titles', () => {
+    const objects = Array.from({ length: 101 }, () => ({ asset: 'kenney/altar', x: 0, y: 0, z: 0, rot: 0, scale: 1 }))
+    const r = parseSceneDoc({ ...base(), title: 'x'.repeat(81), objects })
     expect(r.ok).toBe(false)
     if (!r.ok) {
-      expect(r.errores.some((e) => e.startsWith('title'))).toBe(true)
-      expect(r.errores.some((e) => e.startsWith('objects'))).toBe(true)
+      expect(r.errors.some((e) => e.startsWith('title'))).toBe(true)
+      expect(r.errors.some((e) => e.startsWith('objects'))).toBe(true)
     }
   })
 
-  it('rechaza algo que no es objeto', () => {
-    expect(leerSceneDoc('templo').ok).toBe(false)
+  it('RF-CORE-01 rejects something that is not an object', () => {
+    expect(parseSceneDoc('templo').ok).toBe(false)
+  })
+
+  it('RF-CORE-01 accepts w as the west side and rejects the old o', () => {
+    expect(parseSceneDoc({ ...base(), entrance: { x: 0, z: 4, side: 'w' } }).ok).toBe(true)
+    expect(parseSceneDoc({ ...base(), entrance: { x: 0, z: 4, side: 'o' } }).ok).toBe(false)
   })
 })
 
-describe('validarEscena', () => {
-  it('no marca problemas en una escena correcta', () => {
-    expect(validarEscena(base(), huellas)).toEqual([])
+describe('RF-CORE-03 validateScene', () => {
+  it('RF-CORE-03 reports nothing on a correct scene', () => {
+    expect(validateScene(base(), footprints)).toEqual([])
   })
 
-  it('marca lo que se sale de la cuadrícula', () => {
+  it('RF-CORE-03 reports what leaves the grid', () => {
     const doc = base()
-    doc.objects = [{ asset: 'kenney/estela', x: 7, y: 0, z: 7, rot: 0, scale: 1 }]
-    expect(validarEscena(doc, huellas).map((p) => p.tipo)).toContain('out_of_bounds')
+    doc.objects = [{ asset: 'kenney/stela', x: 7, y: 0, z: 7, rot: 0, scale: 1 }]
+    expect(validateScene(doc, footprints).map((p) => p.type)).toContain('out_of_bounds')
   })
 
-  it('usa la huella girada a 90 grados', () => {
+  it('RF-CORE-03 uses the footprint rotated by 90 degrees', () => {
     const doc = base()
-    doc.objects = [{ asset: 'kenney/estela', x: 6, y: 0, z: 7, rot: 90, scale: 1 }]
-    expect(validarEscena(doc, huellas)).toEqual([])
+    doc.objects = [{ asset: 'kenney/stela', x: 6, y: 0, z: 7, rot: 90, scale: 1 }]
+    expect(validateScene(doc, footprints)).toEqual([])
   })
 
-  it('marca dos objetos encimados', () => {
+  it('RF-CORE-03 reports two overlapping objects', () => {
     const doc = base()
-    doc.objects.push({ asset: 'kenney/estela', x: 3, y: 0, z: 3, rot: 0, scale: 1 })
-    const problemas = validarEscena(doc, huellas)
-    expect(problemas).toHaveLength(1)
-    expect(problemas[0]).toMatchObject({ tipo: 'overlap', objetos: [0, 1] })
+    doc.objects.push({ asset: 'kenney/stela', x: 3, y: 0, z: 3, rot: 0, scale: 1 })
+    const issues = validateScene(doc, footprints)
+    expect(issues).toHaveLength(1)
+    expect(issues[0]).toMatchObject({ type: 'overlap', objects: [0, 1] })
   })
 
-  it('acepta un objeto apoyado sobre otro', () => {
+  it('RF-CORE-04 accepts an object resting on another', () => {
     const doc = base()
-    doc.objects.push({ asset: 'kenney/vasija', x: 3, y: 1, z: 4, rot: 0, scale: 1 })
-    expect(validarEscena(doc, huellas)).toEqual([])
+    doc.objects.push({ asset: 'kenney/vase', x: 3, y: 1, z: 4, rot: 0, scale: 1 })
+    expect(validateScene(doc, footprints)).toEqual([])
   })
 
-  it('marca un objeto que flota', () => {
+  it('RF-CORE-04 reports a floating object', () => {
     const doc = base()
-    doc.objects.push({ asset: 'kenney/vasija', x: 5, y: 1, z: 5, rot: 0, scale: 1 })
-    expect(validarEscena(doc, huellas).map((p) => p.tipo)).toEqual(['floating'])
+    doc.objects.push({ asset: 'kenney/vase', x: 5, y: 1, z: 5, rot: 0, scale: 1 })
+    expect(validateScene(doc, footprints).map((p) => p.type)).toEqual(['floating'])
   })
 
-  it('marca lo que tapa la entrada', () => {
+  it('RF-CORE-03 reports what blocks the entrance', () => {
     const doc = base()
     doc.objects = [{ asset: 'kenney/altar', x: 4, y: 0, z: 0, rot: 0, scale: 1 }]
-    expect(validarEscena(doc, huellas).map((p) => p.tipo)).toEqual(['blocks_entrance'])
+    expect(validateScene(doc, footprints).map((p) => p.type)).toEqual(['blocks_entrance'])
   })
 
-  it('marca un asset que no existe en el catálogo', () => {
+  it('RF-CORE-03 reports an asset missing from the catalog', () => {
     const doc = base()
     doc.objects = [{ asset: 'kenney/dragon', x: 1, y: 0, z: 1, rot: 0, scale: 1 }]
-    expect(validarEscena(doc, huellas).map((p) => p.tipo)).toEqual(['unknown_asset'])
+    expect(validateScene(doc, footprints).map((p) => p.type)).toEqual(['unknown_asset'])
   })
 })
