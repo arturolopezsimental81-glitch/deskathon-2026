@@ -115,6 +115,16 @@ describe('RF-ASM-01 assembleScene', () => {
     expect(document.getRoot().listTextures()).toHaveLength(1)
   })
 
+  it('RF-ASM-01 each .glb marks its only scene as the default one', async () => {
+    const glbs = await buildGlbs(scene(), footprints, source)
+    const io = new NodeIO()
+    for (const key of ['web', 'ar', 'export'] as const) {
+      const root = (await io.readBinary(glbs[key])).getRoot()
+      expect(root.listScenes()).toHaveLength(1)
+      expect(root.getDefaultScene()).toBe(root.listScenes()[0])
+    }
+  })
+
   it('RNF-VIS-03 uses no compression extensions (no Draco, meshopt or KTX2)', async () => {
     const { document } = await assembleScene(scene(), footprints, source, 'web')
     expect(document.getRoot().listExtensionsUsed()).toEqual([])

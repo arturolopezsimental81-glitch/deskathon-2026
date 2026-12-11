@@ -89,6 +89,8 @@ export async function assembleScene(
   const out = doc.createScene(variant === 'export' ? scene.title : 'scene')
   const root = doc.createNode(variant === 'export' ? safeName(scene.title) : 'root')
   out.addChild(root)
+  // Without a default scene some viewers (Blender, Godot, online checkers) show nothing.
+  doc.getRoot().setDefaultScene(out)
   if (variant !== 'ar') addFloorAndWalls(doc, root, scene)
 
   const missing = new Set(scene.objects.map((o) => o.asset).filter((id) => !footprints.has(id)))
