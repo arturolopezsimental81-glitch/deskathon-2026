@@ -57,6 +57,18 @@ describe('zene CLI client', () => {
     expect(scene.version).toBe(2)
   })
 
+  it('RF-05 waitReady skips the events of earlier versions', async () => {
+    const events = [
+      { id: 4, agent: 'reviewer', kind: 'done', message: 'Version 1 is ready' },
+      { id: 9, agent: 'planner', kind: 'plan', message: 'Planned the edit' },
+    ]
+    // The fake reveals one more event per poll, so the scene turns ready on the third poll.
+    const { fetch } = fakeApi([{ status: 'running' }, { status: 'running' }, { status: 'ready', version: 2, doc: DOC }], events)
+    const seen: string[] = []
+    await createClient({ fetch, ...instant }).waitReady('s1', { minVersion: 2, afterEventId: 4, onEvent: (e) => seen.push(e.message) })
+    expect(seen).toEqual(['Planned the edit'])
+  })
+
   it('RF-05 waitReady stops when the agents fail or time runs out', async () => {
     const failed = fakeApi([{ status: 'running' }, { status: 'failed' }])
     await expect(createClient({ fetch: failed.fetch, ...instant }).waitReady('s1')).rejects.toMatchObject({ code: 'failed' })

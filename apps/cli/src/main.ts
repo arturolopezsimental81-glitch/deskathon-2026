@@ -80,9 +80,12 @@ async function edit(client: Client, target: string, text: string, opts: { json: 
   const key = opts.key ?? fromUrl?.key ?? (await readKeys(keysPath()))[id]
   if (!key) throw new ApiError(`No tengo la clave de edición de ${id}. Pasa el enlace secreto de edición o --key.`, 'no_key')
   if (fromUrl) await saveKey(keysPath(), id, key)
+  // The timeline keeps earlier versions' events; show only what this change adds.
+  const before = await client.events(id).catch(() => [])
+  const afterEventId = before.reduce((max, e) => Math.max(max, e.id), 0)
   const { version } = await client.edit(id, text, key)
   if (!opts.quiet) process.stderr.write(`Cambio pedido: versión ${version} en camino…\n`)
-  const scene = await client.waitReady(id, { minVersion: version, timeoutMs: opts.timeoutMs, onEvent: progress(opts.quiet) })
+  const scene = await client.waitReady(id, { minVersion: version, afterEventId, timeoutMs: opts.timeoutMs, onEvent: progress(opts.quiet) })
   const webUrl = (process.env['ZENE_WEB_URL'] || DEFAULT_WEB_URL).replace(/\/+$/, '')
   printResult(scene, `${webUrl}/s/${scene.slug}`, opts.json)
 }

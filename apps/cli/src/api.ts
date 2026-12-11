@@ -80,15 +80,21 @@ export function createClient(options: ClientOptions = {}) {
     events: async (id: string) => (await call<{ events: SceneEvent[] }>(`/scenes/${encodeURIComponent(id)}/events`)).events,
 
     /**
-     * Polls until the scene is ready at `minVersion` or later, or failed. Reports each new timeline
-     * event once. Throws on failure or after `timeoutMs`.
+     * Polls until the scene is ready at `minVersion` or later, or failed. Reports each timeline event
+     * after `afterEventId` once. Throws on failure or after `timeoutMs`.
      */
     async waitReady(
       id: string,
-      { minVersion = 1, timeoutMs = 300_000, intervalMs = 2500, onEvent }: { minVersion?: number; timeoutMs?: number; intervalMs?: number; onEvent?: (e: SceneEvent) => void } = {},
+      {
+        minVersion = 1,
+        timeoutMs = 300_000,
+        intervalMs = 2500,
+        afterEventId = 0,
+        onEvent,
+      }: { minVersion?: number; timeoutMs?: number; intervalMs?: number; afterEventId?: number; onEvent?: (e: SceneEvent) => void } = {},
     ): Promise<PublicScene> {
       const deadline = now() + timeoutMs
-      let seen = 0
+      let seen = afterEventId
       for (;;) {
         if (onEvent) {
           const events = await this.events(id).catch(() => [] as SceneEvent[])
