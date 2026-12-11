@@ -1,5 +1,5 @@
 {
-  "name": "zene",
+  "name": "zene-monorepo",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.8.1",

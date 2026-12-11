@@ -1,0 +1,46 @@
+---
+name: zene
+description: Make a 3D scene of a place (a Mayan temple, a classroom, a market) for a teacher with the zene CLI, show it in the "Zene · Mis escenas" Deska panel, check it, picture it and share its link and QR for phones and AR. Use when someone asks to create, show, change or share a 3D scene, place or setting with Zene.
+---
+
+# Zene: 3D scenes for class
+
+Zene's agents build a walkable 3D scene from a description. You run the `zene` CLI, then hand its JSON
+to the actions of the Deska panel "Zene · Mis escenas" (`zene-scenes`). Answer the person in the
+language they write in.
+
+## Make a scene
+
+1. Run, with the person's description in their own words:
+   ```bash
+   npx -y zene create "<place, as the person described it>" --json
+   ```
+   It takes one to three minutes. Progress goes to stderr; stdout is one line of JSON.
+2. Call the panel action `create_scene` with that JSON exactly as printed (`scene_id`, `version`,
+   `title`, `prompt`, `share_url`, `grid`, `entrance`, `walls`, `objects`). It answers
+   `{ ok: true, revision: <scene_id> }`.
+3. Call `get_screenshot` (`view`: `overview`, then `first_person` if useful) and look at the picture.
+4. Call `get_share_link` and give the person the `url` and the QR picture: they open it on a phone to
+   walk the scene and tap "Ver en tu mesa" for AR.
+
+## Change a scene
+
+1. Run `npx -y zene edit <scene_id> "<the change, in the person's words>" --json`. It works for scenes
+   made on this computer (the CLI keeps their edit keys). For others, pass the secret edit link
+   (`https://zene.pluver.com/c/<id>?key=…`) instead of the id.
+2. Call `edit_scene` with that JSON. `conflict` means the panel already has that version or a newer one.
+
+## Check a scene
+
+`get_scene` answers the objects and `issues` from the validator: `overlap`, `floating`,
+`out_of_bounds`, `blocks_entrance`. `unknown_asset` only means the panel draws that piece as a box
+(it was made just for this scene); the shared link shows it in full. To fix real issues, ask for a
+change with `zene edit`; never edit coordinates by hand.
+
+## When something fails
+
+- `create_scene` answers `invalid`: pass the CLI JSON unchanged, with no extra fields.
+- The CLI exits with an error: tell the person its message. If it says the agents could not finish,
+  suggest describing the place with other words.
+- The panel is missing: the person runs `npx -y zene panel` and loads the `zene-panel` folder in
+  Deska (Marketplace › Yours › My panels › Create a panel › Load a folder).

@@ -1,0 +1,38 @@
+{
+  "name": "zene",
+  "version": "0.1.0",
+  "description": "Escenas 3D para el salón de clases: créalas desde la terminal y míralas en Deska, el celular y AR.",
+  "type": "module",
+  "bin": {
+    "zene": "dist/zene.mjs"
+  },
+  "files": [
+    "dist",
+    "panel",
+    "skill"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "deska",
+    "3d",
+    "education",
+    "ar",
+    "agents"
+  ],
+  "homepage": "https://zene.pluver.com",
+  "scripts": {
+    "bundle": "node build.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "prepublishOnly": "node build.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@zene/scene-core": "workspace:*",
+    "esbuild": "^0.25.0",
+    "typescript": "~7.0.2",
+    "vitest": "^4.1.12"
+  }
+}
