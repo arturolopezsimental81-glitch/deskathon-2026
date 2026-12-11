@@ -11,12 +11,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@google/model-viewer": "^4.4.0",
     "@zene/scene-core": "workspace:*",
     "@zene/ui": "workspace:*",
     "@zene/viewer": "workspace:*",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.183.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",

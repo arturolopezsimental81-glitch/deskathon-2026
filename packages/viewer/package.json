@@ -15,11 +15,11 @@
     "@react-three/fiber": "^9.3.0",
     "@zene/scene-core": "workspace:*",
     "react": "^19.3.1",
-    "three": "^0.180.0"
+    "three": "^0.183.2"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
-    "@types/three": "^0.180.0",
+    "@types/three": "^0.183.1",
     "typescript": "~7.0.2",
     "vitest": "^4.0.0"
   }

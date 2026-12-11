@@ -1,10 +1,13 @@
 import { Notice, TopBar } from '@zene/ui'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { createApi } from './lib/api.ts'
 import { parseRoute, type Route } from './lib/route.ts'
 import { Editor } from './screens/Editor.tsx'
 import { Home } from './screens/Home.tsx'
 import { PublicScene } from './screens/PublicScene.tsx'
+
+// model-viewer is heavy: only the AR page loads it.
+const ArScene = lazy(() => import('./screens/ArScene.tsx'))
 
 const BUILD_ID = import.meta.env.VITE_BUILD_ID as string
 
@@ -35,6 +38,13 @@ export default function App() {
 
   if (route.name === 'editor') return <Editor api={api} id={route.id} editKey={route.key} />
   if (route.name === 'public') return <PublicScene api={api} slug={route.slug} />
+  if (route.name === 'ar') {
+    return (
+      <Suspense fallback={null}>
+        <ArScene api={api} slug={route.slug} />
+      </Suspense>
+    )
+  }
 
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr_auto]">
@@ -43,7 +53,7 @@ export default function App() {
         <Home api={api} navigate={navigate} />
       ) : (
         <main className="mx-auto grid w-full max-w-xl content-center px-4">
-          <Notice title={route.name === 'ar' ? 'La realidad aumentada llega pronto' : 'Esta página no existe'}>
+          <Notice title="Esta página no existe">
             <a href="/" className="text-link underline">
               Volver al inicio
             </a>

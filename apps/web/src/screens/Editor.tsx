@@ -153,6 +153,7 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
                 onCopy={() => void copy()}
                 copied={copied}
                 qr={qr ? <span className="block size-32 [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} /> : undefined}
+                onViewAr={memory ? () => window.open(`/ar/${memory.slug}`, '_blank', 'noopener') : undefined}
                 onExport={latest?.export_glb ? exportGlb : undefined}
                 versionNote={version > 1 ? `Versión ${version} lista. El enlace no cambia.` : undefined}
               />
@@ -186,10 +187,13 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
       }
       stage={<SceneModel url={latest?.web_glb ?? null} className="size-full" />}
       phoneActions={
-        state === 'ready' && shareUrl ? (
-          <Button className="col-span-2" onClick={() => shareRef.current?.scrollIntoView({ behavior: 'smooth' })}>
-            Compartir
-          </Button>
+        state === 'ready' && memory ? (
+          <>
+            <Button variant="secondary" onClick={() => window.location.assign(`/ar/${memory.slug}`)}>
+              Ver en AR
+            </Button>
+            <Button onClick={() => shareRef.current?.scrollIntoView({ behavior: 'smooth' })}>Compartir</Button>
+          </>
         ) : null
       }
     />

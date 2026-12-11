@@ -1,7 +1,7 @@
 // Public view /s/:slug (RF-FE-03): the walkthrough only. No chat, no timeline, no edit button.
 // Minimal version for the first deploy; the full screen with QR and AR is task V-3.
 
-import { Notice } from '@zene/ui'
+import { Button, Notice } from '@zene/ui'
 import { useEffect, useState } from 'react'
 import type { Api, PublicScene as Scene } from '../lib/api.ts'
 import { SceneModel } from './SceneModel.tsx'
@@ -42,7 +42,14 @@ export function PublicScene({ api, slug }: { api: Api; slug: string }) {
 
   return (
     <main className="grid h-dvh grid-rows-[auto_1fr] gap-3 p-3 md:p-6">
-      <h1 className="font-display text-2xl font-medium tracking-tight">{scene?.title ?? 'Escena'}</h1>
+      <div className="flex items-center gap-3">
+        <h1 className="font-display text-2xl font-medium tracking-tight">{scene?.title ?? 'Escena'}</h1>
+        {scene?.status === 'ready' && scene.ar_glb ? (
+          <Button variant="secondary" className="ml-auto" onClick={() => window.location.assign(`/ar/${slug}`)}>
+            Ver en AR
+          </Button>
+        ) : null}
+      </div>
       {notReady ? (
         <Notice title="Se está creando">Vuelve en un minuto.</Notice>
       ) : (
