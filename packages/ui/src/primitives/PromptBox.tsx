@@ -1,4 +1,5 @@
-import { useId, type FormEvent } from 'react'
+import { ArrowUp, CircleAlert, Mic } from 'lucide-react'
+import { useId, type FormEvent, type KeyboardEvent } from 'react'
 import { cn } from '../lib/cn.ts'
 import { Button } from './Button.tsx'
 
@@ -9,70 +10,97 @@ export interface PromptBoxProps {
   /** Called by the dictate button. The host decides how to listen (Web Speech API on the web). */
   onDictate?: () => void
   dictating?: boolean
+  sending?: boolean
   disabled?: boolean
-  disabledReason?: string
+  error?: string
   label?: string
   placeholder?: string
-  submitLabel?: string
+  sendLabel?: string
   maxLength?: number
   className?: string
 }
 
 const PROMPT_MAX_LENGTH = 500
+const COUNTER_FROM = 400
+const MIN_LENGTH = 3
 
-// Level 2 primitive: the scene request. It never sends on its own: examples fill it, the person submits.
+// Level 2 primitive: the scene request. Radius xl, 16 px text, grows up to 8 lines. Enter sends and
+// Shift+Enter adds a line. The send button is the only green element and turns on with text.
 export function PromptBox({
   value,
   onChange,
   onSubmit,
   onDictate,
   dictating = false,
+  sending = false,
   disabled = false,
-  disabledReason,
-  label = '¿Qué lugar quieres mostrar?',
-  placeholder = 'Un templo maya con su plaza, un altar al centro y una estela junto a la escalera',
-  submitLabel = 'Crear escena',
+  error,
+  label = 'Tu pedido',
+  placeholder = 'Describe un lugar: un templo maya con su plaza, un castillo de cuento…',
+  sendLabel = 'Crear escena',
   maxLength = PROMPT_MAX_LENGTH,
   className,
 }: PromptBoxProps) {
   const id = useId()
-  const canSubmit = !disabled && value.trim().length >= 3
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    if (canSubmit) onSubmit(value.trim())
+  const errorId = `${id}-error`
+  const canSend = !disabled && !sending && value.trim().length >= MIN_LENGTH
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault()
+    if (canSend) onSubmit(value.trim())
+  }
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault()
+      submit()
+    }
   }
 
   return (
-    <form onSubmit={submit} className={cn('grid gap-3', className)} aria-busy={disabled}>
-      <label htmlFor={id} className="text-body font-semibold">
-        {label}
-      </label>
-      {/* The field boundary uses ink-muted, not border: controls need 3:1 against the page (WCAG 1.4.11). */}
-      <div className="rounded-lg border border-muted-foreground bg-card focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
+    <form onSubmit={submit} aria-busy={sending || undefined} className={cn('grid gap-2', className)}>
+      <div
+        className={cn(
+          'rounded-xl border bg-card transition-[border-color,box-shadow] duration-150 ease-zene focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/25',
+          error ? 'border-destructive' : 'border-input-strong',
+          disabled && 'opacity-50',
+        )}
+      >
+        <label htmlFor={id} className="sr-only-zene">
+          {label}
+        </label>
         <textarea
           id={id}
           value={value}
           maxLength={maxLength}
-          disabled={disabled}
+          disabled={disabled || sending}
           placeholder={placeholder}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
           onChange={(e) => onChange(e.target.value)}
-          rows={3}
-          className="block w-full resize-none bg-transparent px-4 pt-3 text-[16px] leading-6 text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-60 md:text-body"
+          onKeyDown={onKeyDown}
+          rows={2}
+          className="field-sizing-content block max-h-[calc(8*1.5rem+1.5rem)] min-h-20 w-full resize-none overflow-y-auto bg-transparent px-4 pt-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
         />
-        <div className="flex items-center justify-between gap-3 px-2 pb-2">
+        <div className="flex items-center gap-2 px-2 pb-2">
           {onDictate ? (
-            <Button variant="link" onClick={onDictate} disabled={disabled} aria-pressed={dictating}>
-              {dictating ? 'Escuchando…' : 'Dictar'}
+            <Button variant="ghost" size="icon" onClick={onDictate} disabled={disabled || sending} aria-pressed={dictating} aria-label={dictating ? 'Detener el dictado' : 'Dictar'}>
+              <Mic aria-hidden="true" className={cn(dictating && 'text-primary')} />
             </Button>
-          ) : (
-            <span />
-          )}
-          <Button type="submit" disabled={!canSubmit}>
-            {submitLabel}
+          ) : null}
+          <span className="ml-auto text-xs text-muted-foreground tabular-nums" aria-live="polite">
+            {sending ? 'Enviando a los agentes…' : value.length >= COUNTER_FROM ? `${value.length} / ${maxLength}` : ''}
+          </span>
+          <Button type="submit" disabled={!canSend} loading={sending} aria-label={sendLabel}>
+            {sending ? null : <ArrowUp aria-hidden="true" />}
+            <span>{sendLabel}</span>
           </Button>
         </div>
       </div>
-      {disabled && disabledReason ? <p className="text-small text-muted-foreground">{disabledReason}</p> : null}
+      {error ? (
+        <p id={errorId} className="flex items-center gap-1.5 text-sm text-foreground">
+          <CircleAlert className="size-4 text-destructive" aria-hidden="true" />
+          {error}
+        </p>
+      ) : null}
     </form>
   )
 }
