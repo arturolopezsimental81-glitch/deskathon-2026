@@ -1,30 +1,55 @@
-import { Notice, PromptBox, TopBar } from '@zene/ui'
-import { useState } from 'react'
+import { Notice, TopBar } from '@zene/ui'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createApi } from './lib/api.ts'
+import { parseRoute, type Route } from './lib/route.ts'
+import { Editor } from './screens/Editor.tsx'
+import { Home } from './screens/Home.tsx'
+import { PublicScene } from './screens/PublicScene.tsx'
 
 const BUILD_ID = import.meta.env.VITE_BUILD_ID as string
 
-// Temporary home while the real screens are built on @zene/ui. User-facing text stays in Spanish.
+const currentRoute = (): Route => parseRoute(window.location.pathname, window.location.search)
+
+// Screens by path. User-facing text stays in Spanish.
 export default function App() {
-  const [prompt, setPrompt] = useState('')
+  const api = useMemo(() => createApi(), [])
+  const [route, setRoute] = useState<Route>(currentRoute)
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+
+  useEffect(() => {
+    const onPop = () => setRoute(currentRoute())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  const navigate = useCallback((path: string) => {
+    window.history.pushState(null, '', path)
+    setRoute(currentRoute())
+    window.scrollTo(0, 0)
+  }, [])
+
   const toggleTheme = () => {
     document.documentElement.classList.toggle('dark')
     setDark(document.documentElement.classList.contains('dark'))
   }
 
+  if (route.name === 'editor') return <Editor api={api} id={route.id} editKey={route.key} />
+  if (route.name === 'public') return <PublicScene api={api} slug={route.slug} />
+
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr_auto]">
       <TopBar dark={dark} onToggleTheme={toggleTheme} />
-      <main className="mx-auto grid w-full max-w-3xl content-center gap-8 px-4 py-12 md:px-8">
-        <div className="grid gap-4">
-          <h1 className="text-[56px] leading-none font-medium tracking-[-0.045em] lowercase md:text-display">
-            describe un lugar. compártelo en <span className="text-primary">3d</span>.
-          </h1>
-          <p className="text-lg text-muted-foreground">Una frase basta. Te damos un enlace que se recorre en el celular.</p>
-        </div>
-        <PromptBox value={prompt} onChange={setPrompt} onSubmit={() => undefined} disabled />
-        <Notice title="Estamos construyendo zene en el Deskathon 2026">Muy pronto podrás crear tu escena aquí.</Notice>
-      </main>
+      {route.name === 'home' ? (
+        <Home api={api} navigate={navigate} />
+      ) : (
+        <main className="mx-auto grid w-full max-w-xl content-center px-4">
+          <Notice title={route.name === 'ar' ? 'La realidad aumentada llega pronto' : 'Esta página no existe'}>
+            <a href="/" className="text-link underline">
+              Volver al inicio
+            </a>
+          </Notice>
+        </main>
+      )}
       <footer className="px-4 pb-6 text-xs text-muted-foreground md:px-8">Huella del código: {BUILD_ID}</footer>
     </div>
   )
