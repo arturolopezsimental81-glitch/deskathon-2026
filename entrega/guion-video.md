@@ -19,7 +19,7 @@ Palabras de la voz: unas 220 · Duración estimada: 2:00
 
 ## Condiciones antes de grabar
 
-- **El rechazo del Revisor tiene que ser real.** Hasta el 11 de diciembre no ha salido en ninguna corrida real. Probar pedidos más cargados hasta que salga uno y grabar ese. Si no sale, se quita «encontró un error» de la voz de la toma 3 y no se finge.
+- **El rechazo del Revisor tiene que ser real.** Ya salió en los evals de René (11 dic, `eval-21c0bdfa`): el caso `trap-dense` de `evals/casos.json`, «Un altar maya con ofrendas apiladas: cuatro torres de cinco piezas distintas, una encima de otra, cada pieza de diferente tamaño (unas al doble, otras a la mitad)», se rechazó 2 veces y se corrigió. Para la toma 3 hay dos caminos: grabar ese pedido (la voz dice «un altar maya» en lugar de «el templo»), o correr el templo varias veces y grabar una corrida en la que el Revisor rechace. No se finge.
 - **Toma 6 solo si el panel funciona en Deska.** Si no está, sus 14 segundos pasan a la toma 3 (más recorrido) y a la toma 5.
 - **Toma 4 con AR solo si se probó en Android** (tarea V-0b). Si no, se muestra el recorrido en el celular y se quita «o la ponen sobre la mesa».
 - Las cifras de la toma 5 se vuelven a medir el sábado con la corrida que se grabe.
