@@ -11,6 +11,7 @@ import { hasWebGl } from '../lib/model-viewer.ts'
 import { createPath } from '../lib/route.ts'
 import { AskBox } from './landing/AskBox.tsx'
 import { FinalCta, Footer } from './landing/Closing.tsx'
+import { CreatorLink } from './landing/CreatorLink.tsx'
 import { DeskaBand, SHOW_DESKA_BAND } from './landing/DeskaBand.tsx'
 import { Examples, HERO_ASK_ID } from './landing/Examples.tsx'
 import type { Example } from './landing/examples.ts'
@@ -108,6 +109,10 @@ export function Landing({ navigate, dark, onToggleTheme, buildId }: LandingProps
         flashKey={flash}
         onInteract={() => typing.complete()}
       />
+      <p className="mt-3 text-sm text-muted-foreground">
+        {t('landing.creator.direct')}{' '}
+        <CreatorLink look="text" label={t('landing.creator.directLink')} navigate={navigate} />
+      </p>
     </div>
   )
 
@@ -127,7 +132,12 @@ export function Landing({ navigate, dark, onToggleTheme, buildId }: LandingProps
       <TopBar
         dark={dark}
         onToggleTheme={onToggleTheme}
-        actions={<LangSwitch />}
+        actions={
+          <>
+            <CreatorLink look="button" label={t('landing.creator.open')} shortLabel={t('landing.creator.openShort')} navigate={navigate} />
+            <LangSwitch />
+          </>
+        }
         labels={{ theme: t('theme.dark') }}
         className="absolute inset-x-0 top-0 z-20 mx-auto h-18 max-w-[1280px] sm:h-22 sm:px-6 lg:px-12"
       />

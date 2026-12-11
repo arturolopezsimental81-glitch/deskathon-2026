@@ -165,6 +165,22 @@ describe('landing page', () => {
     expect(en).not.toContain('Ponlo en tu mesa')
   })
 
+  it('RF-UX-04 the creator has its own way in: a secondary button in the header and a link under the hero box', () => {
+    const es = render('es').html
+    const links = es.match(/<a href="\/crear"[^>]*>/g) ?? []
+    expect(links).toHaveLength(2)
+    // The header button: short label on phones, whole label from 640 px, always named in full.
+    expect(links[0]).toContain('aria-label="Abrir el creador"')
+    expect(es).toContain('<span class="sm:hidden">Crear</span><span class="hidden sm:inline">Abrir el creador</span>')
+    expect(es).toContain('>Ve directo al creador')
+    expect(links[0]).toContain('bg-secondary')
+    expect(links[0]).not.toContain('bg-primary')
+    expect(es).toContain('¿Ya sabes qué lugar quieres?')
+    const en = render('en').html
+    expect(en).toContain('>Open the creator')
+    expect(en).toContain('>Go straight to the creator')
+  })
+
   it('RF-FE-01 the Deska band stays off until the panel is confirmed inside Deska', () => {
     expect(SHOW_DESKA_BAND).toBe(false)
     expect(render('es').html).not.toContain('También vive en Deska')

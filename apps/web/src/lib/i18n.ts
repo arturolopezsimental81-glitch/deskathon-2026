@@ -64,6 +64,10 @@ const es = {
   'landing.prompt.placeholder': 'Por ejemplo, un templo maya con su plaza',
   'landing.examples': 'O empieza con un ejemplo',
   'landing.prompt.send': 'Crear escena: abre el creador con lo que escribiste',
+  'landing.creator.open': 'Abrir el creador',
+  'landing.creator.openShort': 'Crear',
+  'landing.creator.direct': '¿Ya sabes qué lugar quieres?',
+  'landing.creator.directLink': 'Ve directo al creador',
 
   'landing.scene.templo.name': 'Templo maya con pirámide escalonada',
   'landing.scene.templo.alt': 'Templo maya en 3D: una pirámide de cuatro niveles con escalinata y un altar en la cima, la plaza con otro altar, dos estelas, una calzada de piedra y palmeras.',
@@ -365,6 +369,10 @@ const en: Record<MessageKey, Message> = {
   'landing.prompt.placeholder': 'For example, a Mayan temple with its plaza',
   'landing.examples': 'Or start with an example',
   'landing.prompt.send': 'Create scene: opens the creator with what you wrote',
+  'landing.creator.open': 'Open the creator',
+  'landing.creator.openShort': 'Create',
+  'landing.creator.direct': 'Already know the place?',
+  'landing.creator.directLink': 'Go straight to the creator',
 
   'landing.scene.templo.name': 'Mayan temple with a stepped pyramid',
   'landing.scene.templo.alt': 'Mayan temple in 3D: a four-level pyramid with a staircase and an altar on top, the plaza with another altar, two stelae, a stone causeway and palm trees.',
