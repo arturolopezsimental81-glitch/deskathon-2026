@@ -267,6 +267,21 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
     }
   }, [])
 
+  // The viewer fills the hero, so a plain mouse wheel over it scrolls the page instead of zooming.
+  // Ctrl + wheel (and a trackpad pinch, which arrives as one) still zooms, and so does any wheel in
+  // fullscreen. Stopping the event in the capture phase keeps it from reaching model-viewer without
+  // calling preventDefault, so the browser scrolls as usual. Dragging, touch and the bar are untouched.
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey || document.fullscreenElement) return
+      e.stopPropagation()
+    }
+    el.addEventListener('wheel', onWheel, { capture: true })
+    return () => el.removeEventListener('wheel', onWheel, { capture: true })
+  }, [])
+
   useEffect(
     () => () => {
       window.clearTimeout(holdTimer.current)
