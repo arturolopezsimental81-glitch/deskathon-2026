@@ -111,7 +111,8 @@ ejemplo: «Crea con Zene un templo maya con su plaza y un altar, y dame el enlac
 1. Corre `npx -y @rekdev/zene create "<lugar>" --json`. La primera vez, la CLI instala la
    skill que le explica el flujo en `~/.claude/skills/zene`. Si la escena tarda más de unos
    100 s, la CLI dice qué comando correr para seguir esperando (`zene wait <id>`).
-2. Guarda el resultado en el panel con `create_scene` y la escena aparece ahí.
+2. Busca el id del panel con `panels_connected` (cargado desde una carpeta es `dev-…`, no
+   `zene-scenes`), guarda el resultado con `create_scene` y la escena aparece en el panel.
 3. La revisa con `get_scene` y `get_screenshot`, y entrega el enlace y el QR con `get_share_link`.
 
 Para un cambio corre `npx -y @rekdev/zene edit <id> "<cambio>" --json` y lo guarda con `edit_scene`.

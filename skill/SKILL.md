@@ -16,6 +16,13 @@ seconds. If the scene is not ready by then, the CLI exits with code 3 and prints
 `{"status":"working", "next": "<command>"}`: run that `next` command the same way, and repeat until
 you get the scene. When you have given the link, you are done.
 
+## Find the panel first
+
+Before the first panel action, call `panels_connected` and use the `panel` id of the one named
+"Zene · Mis escenas". Installed from Deska's Discover it is `zene-scenes`, but loaded from a folder
+(Load a folder, or the zip from the GitHub Release) it gets a development id like `dev-815025a78d7f`,
+and `zene-scenes` answers `not_installed`.
+
 ## Make a scene
 
 1. Run, with the person's description in their own words:
@@ -51,5 +58,7 @@ change with `zene edit`; never edit coordinates by hand.
 - `create_scene` answers `invalid`: pass the CLI JSON unchanged, with no extra fields.
 - The CLI exits with an error: tell the person its message. If it says the agents could not finish,
   suggest describing the place with other words.
-- The panel is missing: the person installs "Zene · Mis escenas" from Deska's Discover
+- A panel action answers `not_installed`: call `panels_connected` and repeat it with the id of
+  "Zene · Mis escenas" (see "Find the panel first").
+- No panel named "Zene · Mis escenas" in `panels_connected`: the person installs "Zene · Mis escenas" from Deska's Discover
   (deska.dev/panels) and turns on its permissions.
