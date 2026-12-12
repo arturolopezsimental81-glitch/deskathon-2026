@@ -28,7 +28,7 @@ Hecho en el evento con Claude Code, con 297 pruebas en CI. Pruébalo sin cuenta 
 
 ### Qué problema resuelve y para quién
 
-Pongamos un ejemplo: una maestra tiene que explicar un templo maya y solo tiene una foto para el proyector. Una escena 3D a la medida le costaría horas de un artista que no tiene. zene le resuelve eso a docentes de primaria y secundaria en México: escriben el lugar en una frase y reciben una escena para recorrer en clase, en el celular o en realidad aumentada. Sirve igual a un guía o una familia.
+Una maestra de primaria que, por ejemplo, mañana necesita explicar un templo maya, solo tiene una foto para el proyector. Una escena 3D a la medida le costaría horas de un artista que no tiene. zene le resuelve eso a docentes de primaria y secundaria en México: escriben el lugar en una frase y reciben una escena para recorrer en clase, en el celular o en realidad aumentada. Sirve igual a un guía.
 
 ### Cómo se usa
 
