@@ -194,11 +194,12 @@
     "pack": "nature-kit",
     "file": "statue_column",
     "tags": [
+      "classical",
       "column",
+      "greek",
       "pillar",
-      "stone",
-      "statue",
-      "temple"
+      "roman",
+      "stone"
     ],
     "category": "decoration"
   },
@@ -206,8 +207,11 @@
     "pack": "nature-kit",
     "file": "statue_columnDamaged",
     "tags": [
+      "classical",
       "column",
+      "greek",
       "pillar",
+      "roman",
       "ruin",
       "stone"
     ],

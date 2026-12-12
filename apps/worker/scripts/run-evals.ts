@@ -58,6 +58,9 @@ if (probe) {
   const r = await runCreateScene({ prompt: probe, catalog, client, planner })
   for (const e of r.events) console.log(`${e.agent}:${e.kind} ${e.message} ${JSON.stringify(e.data)}`)
   console.log(`\nReply: ${r.reply}\n${r.doc.objects.length} objects, grid ${r.doc.grid.w}x${r.doc.grid.d}, issues left ${r.issues.length}`)
+  const uses = new Map<string, number>()
+  for (const o of r.doc.objects) uses.set(o.asset, (uses.get(o.asset) ?? 0) + 1)
+  console.log(`Assets: ${[...uses].map(([id, n]) => `${id} x${n}`).join(', ')}`)
   console.log(`Cost ${r.costUsd.toFixed(4)} USD, ${((Date.now() - started) / 1000).toFixed(1)} s`)
   process.exit(0)
 }
