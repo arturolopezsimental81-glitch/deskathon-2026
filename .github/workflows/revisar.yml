@@ -1,0 +1,36 @@
+# Types, lint and tests of every package, the same gate the pre-commit hook runs.
+# No secrets here: the RLS tests against the hosted Supabase (apps/api/src/supabase-rls.test.ts)
+# skip themselves when SUPABASE_URL and the anon key are missing, as they are in CI.
+name: revisar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revisar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # Version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm revisar
