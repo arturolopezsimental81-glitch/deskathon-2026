@@ -48,7 +48,7 @@ Las escenas se arman sobre una cuadrícula, sin interiores de varios pisos ni te
 
 ### ¿Lo integraron a Deska como community panel?
 
-Sí. El panel «Zene · Mis escenas» muestra las escenas en 3D dentro de Deska y le da a cualquier agente cinco acciones: create_scene, edit_scene, get_scene, get_screenshot y get_share_link. En el video, un agente crea la escena con la CLI (npx -y @rekdev/zene create "<lugar>"), la guarda en el panel con create_scene y entrega el enlace con su QR con get_share_link. Se instala con el zip del release panel-v1 y la opción Load a folder; los pasos están en «Instalar el panel» del README.
+Sí. El panel «Zene · Mis escenas» muestra las escenas en 3D dentro de Deska y le da a cualquier agente cinco acciones: create_scene, edit_scene, get_scene, get_screenshot y get_share_link. En el video, un agente crea la escena con la CLI (npx -y @rekdev/zene create "<lugar>"), la guarda en el panel con create_scene y entrega el enlace con su QR con get_share_link. Se instala con el zip del release panel-v1 y la opción Load a folder; los pasos están en «Instalar en Deska» del README.
 
 ## Enlaces
 

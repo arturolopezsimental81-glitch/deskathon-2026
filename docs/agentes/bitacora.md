@@ -27,6 +27,11 @@ dentro del producto está en `docs/adr/0002-agentes-en-el-producto.md` y en `eva
 | vie 22:59 | general-purpose | Revisión independiente del producto: panel de Deska | ✓ revisada | 5e62527 | René |
 | vie 23:48 | general-purpose | Revisión independiente del producto: diseño en escritorio y celular | ✓ revisada | — | René |
 | sáb 00:30 | Claude Code (sesión de René) | El avance de la CLI firma el build como «Constructor» y sale todo en español (RF-05) | ✓ 3 pruebas nuevas en `progress.test.ts`, `pnpm revisar` en verde | ver git log | René |
+| sáb 01:38 | general-purpose | Juez 3 jurado 4 | terminó, falta revisar |  |  |
+| sáb 01:38 | general-purpose | Juez 4 jurado 4 | terminó, falta revisar |  |  |
+| sáb 01:38 | general-purpose | Juez 2 jurado 4 | terminó, falta revisar |  |  |
+| sáb 01:38 | general-purpose | Juez 1 jurado 4 | terminó, falta revisar |  |  |
+| sáb 01:38 | general-purpose | Juez 5 jurado 4 | terminó, falta revisar |  |  |
 
 ## Resumen (se llena al cerrar)
 
