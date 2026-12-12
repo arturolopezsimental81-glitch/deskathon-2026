@@ -15,7 +15,7 @@ node --env-file=../../.env.local --experimental-strip-types scripts/bundle-asset
 pnpm --filter @zene/deska-panel build
 ```
 
-Sale `apps/deska-panel/dist/` (unos 3.6 MB: html, js, css y `panel.json`). Esa es la carpeta.
+Sale `apps/deska-panel/dist/` (unos 5 MB: html, js, css, `panel.json` y `screenshots/`). Esa es la carpeta.
 
 ## Prueba en Deska, paso a paso
 
@@ -35,8 +35,9 @@ Sale `apps/deska-panel/dist/` (unos 3.6 MB: html, js, css y `panel.json`). Esa e
 
 4. **Con un agente**: en una tarea de Deska pídele algo como «Usa el panel de zene: guarda esta
    escena con create_scene y dame su enlace con get_share_link», y pégale el JSON de la prueba 1.
-   Eso es lo que sale en el video. Cuando René publique el CLI `zene` en npm, el agente podrá
-   pedir la escena él mismo antes de guardarla.
+   Eso es lo que sale en el video. El agente también puede pedir la escena él mismo con la CLI,
+   ya publicada en npm: `npx -y @rekdev/zene create "<lugar>" --json`, y guardar su salida con
+   `create_scene`.
 5. Apunta los resultados en la tabla «Resultados de las pruebas» de
    `docs/adr/0006-integracion-deska.md` (fecha, versión de Deska y sistema).
 
