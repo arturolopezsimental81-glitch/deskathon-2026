@@ -1,4 +1,4 @@
-# zene
+# @rekdev/zene
 
 Escenas 3D para el salón de clases. Describe un lugar y los agentes de [Zene](https://zene.pluver.com)
 lo arman en 3D: se recorre en el celular, se ve en la mesa con realidad aumentada y se trae a
@@ -15,13 +15,13 @@ Necesita Node 22 o más nuevo.
 
 La primera vez que el agente usa `zene`, el CLI instala solo la skill que le enseña el flujo
 completo, en `~/.claude/skills/zene`. Si alguna vez la cambias a mano, el CLI ya no la toca. Para
-que no la instale, usa `ZENE_NO_SKILL=1`; para instalarla a mano, `npx zene skill`.
+que no la instale, usa `ZENE_NO_SKILL=1`; para instalarla a mano, `npx @rekdev/zene skill`.
 
 ## Desde la terminal
 
 ```bash
-npx zene create "un mercado de la época colonial con puestos y una fuente"
-npx zene edit <id o enlace de edición> "agrega dos árboles junto a la entrada"
+npx @rekdev/zene create "un mercado de la época colonial con puestos y una fuente"
+npx @rekdev/zene edit <id o enlace de edición> "agrega dos árboles junto a la entrada"
 ```
 
 Con `--json` imprime solo el JSON que reciben las acciones `create_scene` y `edit_scene` del panel.

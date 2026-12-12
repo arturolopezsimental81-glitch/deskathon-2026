@@ -115,7 +115,7 @@ Sin Edge Functions ni pgvector en el MVP.
 
 | Pieza | Paquete o archivo | Para qué |
 | --- | --- | --- |
-| CLI | `apps/cli`, se corre con `npx zene` | `create` y `edit` contra la API, con salida JSON |
+| CLI | `apps/cli`, se corre con `npx @rekdev/zene` | `create` y `edit` contra la API, con salida JSON |
 | Skill | `skill/SKILL.md` | Enseña a los agentes de Deska a usar el CLI y las acciones |
 | Paquete A `zene-scenes` | Build de Vite con `viewer`, `host` (`deskaHost`) y `scene-core`; assets como glTF JSON y `.png` | Panel sin red con las acciones `create_scene`, `edit_scene`, `get_scene`, `get_screenshot`, `get_share_link` |
 | Paquete B `zene-live` | El mismo build, con red y sin agent | Línea de tiempo en vivo |

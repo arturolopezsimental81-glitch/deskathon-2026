@@ -37,7 +37,7 @@ El brief dice Deno para el CLI; este diseño usa Node en todo, como se acordó, 
 flowchart TB
   subgraph Clientes
     phone["Teléfono o navegador<br/>enlace, recorrido, AR"]
-    cli["CLI o agente de Deska<br/>npx zene create"]
+    cli["CLI o agente de Deska<br/>npx @rekdev/zene create"]
     panel["Panels A y B de Deska<br/>A sin red por acción, B en vivo"]
   end
   subgraph VPS["VPS, EasyPanel"]
@@ -153,7 +153,7 @@ El .glb de export es la versión limpia: nombres de objetos, jerarquía y mallas
 | API | `POST /scenes/:id/messages {text}` guarda el mensaje, encola `edit_scene` y devuelve `{version}`. `GET /scenes/:id/versions` lista las versiones. |
 | Worker | Job `edit_scene`: Sonnet recibe el `SceneDoc` actual y el mensaje y devuelve un parche; después corren los pasos 5 a 10 del flujo de `create_scene`. |
 | Web | `/` y `/c/:id` son el editor (chat y vista 3D). `/s/:slug` y `/ar/:slug` siguen siendo solo para ver. |
-| CLI | `npx zene edit <slug> "<mensaje>" --json` imprime el `SceneDoc` nuevo. |
+| CLI | `npx @rekdev/zene edit <slug> "<mensaje>" --json` imprime el `SceneDoc` nuevo. |
 | Panel A de Deska | Acción nueva `edit_scene` (write): `scene_id`, `version` y `objects[]` (máx. 100), con la salida del CLI. Devuelve `{ok, revision}`. Son 5 acciones de un máximo de 16. |
 
 **Acceso para editar:** quien crea la escena recibe un enlace secreto de edición (`/c/:id?key=…`); los demás reciben el enlace que solo sirve para ver. No hay inicio de sesión en el MVP.
@@ -228,7 +228,7 @@ Los límites del sandbox del brief se confirman, y la documentación agrega uno 
 
 El paquete A no puede llamar a nuestra API, así que la generación ocurre fuera del panel y el panel recibe el resultado:
 
-1. El skill le indica al agente de Deska correr `npx zene create "<lugar>" --json` en su terminal. El CLI llama a la API del VPS, espera `ready` e imprime el `SceneDoc` compacto, la URL para compartir y el título.
+1. El skill le indica al agente de Deska correr `npx @rekdev/zene create "<lugar>" --json` en su terminal. El CLI llama a la API del VPS, espera `ready` e imprime el `SceneDoc` compacto, la URL para compartir y el título.
 2. El agente llama la acción `create_scene` del panel con esa salida. El panel la guarda en `deska.storage` y la dibuja con el paquete de assets incluido.
 3. El agente llama `get_screenshot` para ver el resultado y `get_share_link` para darle el enlace a la persona.
 
@@ -295,7 +295,7 @@ Pruebas pendientes:
 Estas notas mandan sobre lo escrito arriba.
 
 - **Nombre: Zene.** Los ids de paquete y el CLI pasan a `zene` (`zene-scenes`,
-  `zene-live`, `npx zene create`, `npx zene edit`).
+  `zene-live`, `npx @rekdev/zene create`, `npx @rekdev/zene edit`).
 - **Dominios (decidido 6:55 p.m.):** web en `zene.pluver.com` y API en
   `api-zene.pluver.com`. Registros A en Hostinger hacia el VPS (72.62.167.190).
 - **Piezas que faltan (decidido 6:55 p.m.): API de Meshy directa**, con cuenta del

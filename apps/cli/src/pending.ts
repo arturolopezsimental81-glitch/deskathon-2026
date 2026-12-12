@@ -16,9 +16,9 @@ export interface Pending {
   message: string
 }
 
-/** The command that reruns this CLI the way it was started: `npx -y zene` or `node <path>`. */
+/** The command that reruns this CLI the way it was started: `npx -y @rekdev/zene` or `node <path>`. */
 export function selfCommand(script: string | undefined): string {
-  if (!script || /[\\/]_npx[\\/]/.test(script)) return 'npx -y zene'
+  if (!script || /[\\/]_npx[\\/]/.test(script)) return 'npx -y @rekdev/zene'
   return `node ${/\s/.test(script) ? JSON.stringify(script) : script}`
 }
 

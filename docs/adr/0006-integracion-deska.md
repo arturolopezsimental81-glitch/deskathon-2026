@@ -23,7 +23,7 @@ posteriores del mismo id. El panel tampoco permite WebAssembly, `eval`, archivos
   (glTF JSON con buffers embebidos y texturas `.png`, unos 5 MB).
 - **Panel B `zene-live`** (con `network`, sin `agent`), opcional: muestra la línea de
   tiempo en vivo y la escena desde `zene.pluver.com`.
-- **CLI y skill**: el agente de Deska corre `npx zene create "<lugar>" --json`, que llama
+- **CLI y skill**: el agente de Deska corre `npx @rekdev/zene create "<lugar>" --json`, que llama
   a la API y espera la escena. Después llama `create_scene` del panel A con el resultado.
 - A favor: cumple las reglas de Deska y cubre las dos partes del extra.
 - En contra: dos paquetes que mantener y la pieza diseñada por Claude no viene en el
@@ -47,7 +47,7 @@ de Deska):
 | Acción | Tipo | Entrada | Salida |
 |---|---|---|---|
 | `create_scene` | write | `title` (80), `prompt` (500), `share_url` (300), `objects[]` (máx. 100: `asset`, `x`, `y`, `z`, `rot`, `scale`), `grid` (`w`, `d`) | `{ok, revision}` |
-| `edit_scene` | write | `scene_id`, `version`, `objects[]` (máx. 100: `asset`, `x`, `y`, `z`, `rot`, `scale`), salida de `npx zene edit` | `{ok, revision}` |
+| `edit_scene` | write | `scene_id`, `version`, `objects[]` (máx. 100: `asset`, `x`, `y`, `z`, `rot`, `scale`), salida de `npx @rekdev/zene edit` | `{ok, revision}` |
 | `get_scene` | read | `scene_id` (opcional, la última por defecto) | `title`, `prompt`, `objects[]`, `issues[]` (máx. 50) |
 | `get_screenshot` | read | `scene_id`, `view` (`overview`, `first_person`, `top`) | `image` (`deska-file`) |
 | `get_share_link` | read | `scene_id` | `url`, `qr` (`deska-file`) |
@@ -78,7 +78,7 @@ Los handlers se registran antes de `deska.ready()` y responden en menos de 30 s.
   dentro del paquete. Es lo que cuenta como community panel. Los paneles con `agent` siempre pasan
   revisión y la documentación no dice cuánto tarda: hay que enviarlo pronto. El primer envío reclama
   `zene-scenes` para la cuenta que lo envía, y cada cambio necesita una `version` mayor.
-- **npm**: el paquete `zene` lleva solo el CLI y la skill (`npx zene create`, `edit`, `skill`). No
+- **npm**: el paquete `@rekdev/zene` (npm rechazó `zene` por parecerse a `sane` y `send`; el comando sigue siendo `zene`) lleva solo el CLI y la skill (`npx @rekdev/zene create`, `edit`, `skill`). No
   lleva el panel.
 - Para probar antes de la aprobación: Load a folder con `apps/deska-panel/dist`.
 

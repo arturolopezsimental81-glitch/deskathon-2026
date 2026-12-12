@@ -19,7 +19,7 @@ export const MAX_ISSUES = 50
 export const VIEWS = ['overview', 'first_person', 'top'] as const
 export type View = (typeof VIEWS)[number]
 
-const sceneId = str(SCENE_ID_MAX, 'Id of the scene from `npx zene create --json`. Omit for the latest one.')
+const sceneId = str(SCENE_ID_MAX, 'Id of the scene from `npx @rekdev/zene create --json`. Omit for the latest one.')
 
 const objectItem = obj(
   {
@@ -35,7 +35,7 @@ const objectItem = obj(
 
 const wallItem = obj({ x1: int(0, LIMITS.maxCells), z1: int(0, LIMITS.maxCells), x2: int(0, LIMITS.maxCells), z2: int(0, LIMITS.maxCells) }, ['x1', 'z1', 'x2', 'z2'])
 
-/** The SceneDoc fields an agent sends, as printed by `npx zene create --json`. */
+/** The SceneDoc fields an agent sends, as printed by `npx @rekdev/zene create --json`. */
 const docFields = {
   title: str(LIMITS.title),
   prompt: str(LIMITS.prompt, 'What the person asked for'),
@@ -67,14 +67,14 @@ export const ACTIONS: ActionDef[] = [
   {
     name: 'create_scene',
     description:
-      'Saves a scene made with `npx zene create "<place>" --json` and shows it in the panel. Pass the JSON fields as they come. Answers the scene id as revision.',
+      'Saves a scene made with `npx @rekdev/zene create "<place>" --json` and shows it in the panel. Pass the JSON fields as they come. Answers the scene id as revision.',
     kind: 'write',
     input: obj({ scene_id: sceneId, version: int(1, 10_000), ...docFields }, ['title', 'prompt', 'share_url', 'grid', 'entrance', 'walls', 'objects']),
   },
   {
     name: 'edit_scene',
     description:
-      'Replaces a saved scene with the output of `npx zene edit <id> "<change>" --json`. version must be newer than the saved one, or it answers conflict.',
+      'Replaces a saved scene with the output of `npx @rekdev/zene edit <id> "<change>" --json`. version must be newer than the saved one, or it answers conflict.',
     kind: 'write',
     input: obj({ scene_id: sceneId, version: int(1, 10_000), ...docFields }, ['scene_id', 'version', 'objects']),
   },

@@ -20,7 +20,7 @@ you get the scene. When you have given the link, you are done.
 
 1. Run, with the person's description in their own words:
    ```bash
-   npx -y zene create "<place, as the person described it>" --json --quiet
+   npx -y @rekdev/zene create "<place, as the person described it>" --json --quiet
    ```
    A scene takes one to three minutes. You get one line of JSON: the scene, or `"status":"working"`
    with the `next` command to keep waiting.
@@ -33,7 +33,7 @@ you get the scene. When you have given the link, you are done.
 
 ## Change a scene
 
-1. Run `npx -y zene edit <scene_id> "<the change, in the person's words>" --json --quiet`, in the
+1. Run `npx -y @rekdev/zene edit <scene_id> "<the change, in the person's words>" --json --quiet`, in the
    foreground like create, following `next` the same way. It works for scenes
    made on this computer (the CLI keeps their edit keys). For others, pass the secret edit link
    (`https://zene.pluver.com/c/<id>?key=…`) instead of the id.

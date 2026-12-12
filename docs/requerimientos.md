@@ -161,8 +161,8 @@ Requerimientos de Zen por componente, cada uno con su prioridad para el sábado 
 
 | ID | Requerimiento | Prioridad | Rúbrica | Fuente |
 | --- | --- | --- | --- | --- |
-| RF-CLI-01 | `npx zene create "<lugar>" --json` espera `ready` e imprime el `SceneDoc`, el enlace y el título. | MVP | RX | A |
-| RF-CLI-02 | `npx zene edit <slug> "<mensaje>" --json` imprime el `SceneDoc` nuevo. | MVP | RX | A |
+| RF-CLI-01 | `npx @rekdev/zene create "<lugar>" --json` espera `ready` e imprime el `SceneDoc`, el enlace y el título. | MVP | RX | A |
+| RF-CLI-02 | `npx @rekdev/zene edit <slug> "<mensaje>" --json` imprime el `SceneDoc` nuevo. | MVP | RX | A |
 | RF-CLI-03 | Un `SKILL.md` enseña a los agentes de Deska a correr el CLI y a llamar las acciones del panel. | MVP | RX | A, B |
 | RNF-CLI-01 | El CLI es un cliente delgado de la API en Node; no tiene secretos. | MVP | n/a | A |
 
