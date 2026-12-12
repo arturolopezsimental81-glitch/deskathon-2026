@@ -30,6 +30,11 @@ escena ni dónde va cada cosa.
 
 Detalle y evidencia en [docs/problema.md](docs/problema.md).
 
+Empezamos por docentes porque es donde más falta hace, pero zene sirve a cualquiera que tenga que
+mostrar un lugar sin saber 3D: un guía que explica un sitio antes de la visita, una familia que le
+enseña a sus hijos un mercado de otro país o alguien que quiere ver cómo quedaría el acomodo de un
+salón.
+
 ## Pruébalo en 1 minuto
 
 1. Abre https://zene.pluver.com. La página de inicio (`/`) explica zene. Escribe tu lugar
