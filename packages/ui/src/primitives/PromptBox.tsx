@@ -103,7 +103,7 @@ export function PromptBox({
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKeyDown}
           rows={2}
-          className="field-sizing-content block max-h-[calc(8*1.5rem+1.5rem)] min-h-20 w-full resize-none overflow-y-auto bg-transparent px-4 pt-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
+          className="field-sizing-content block max-h-[calc(8*1.5rem+1.5rem)] min-h-20 w-full resize-none overflow-y-auto bg-transparent px-4 pt-3 pb-3 text-base text-foreground outline-none placeholder:text-muted-foreground"
         />
         <div className="flex items-center gap-2 px-2 pb-2">
           {onDictate ? (

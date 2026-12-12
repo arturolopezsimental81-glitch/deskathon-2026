@@ -18,6 +18,9 @@ const TOUR_DWELL_MS = 3400
 const HOLD_MS = 1200
 const FADE_OUT_MS = 150
 const ZOOM_STEPS = 3
+// On xl the viewer layer starts at 24% of the section; this is the center of the hero's old right column
+// (50vw + 318px from the page's left edge), so the controls stay where they were.
+const XL_CONTROLS = 'xl:left-[calc(34.21%+318px)]'
 
 const frames = (n: number) =>
   new Promise<void>((resolve) => {
@@ -305,8 +308,8 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
   const poster = <img src={sc.poster} width={960} height={640} alt={alt} className="size-full object-contain" />
 
   return (
-    <figure className="grid w-full justify-items-center gap-4">
-      <div ref={box} className="relative aspect-[4/3] w-full max-w-[760px] sm:aspect-[3/2]">
+    <figure className="grid w-full justify-items-center gap-4 xl:relative xl:block xl:h-full">
+      <div ref={box} className="relative aspect-[4/3] w-full max-w-[760px] sm:aspect-[3/2] xl:absolute xl:inset-x-0 xl:top-44 xl:bottom-36 xl:aspect-auto xl:max-w-none">
         {webgl ? (
           <model-viewer
             ref={(el) => {
@@ -339,6 +342,8 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
             onKeyDown={onKeyDown}
             className={cn(
               'block size-full rounded-lg bg-transparent outline-none transition-opacity ease-zene',
+              // Wide screens: the scene fades out at its edges instead of being cut by the frame.
+              'xl:[mask-composite:intersect] xl:[mask-image:linear-gradient(to_right,transparent,black_34%),linear-gradient(to_bottom,transparent,black_12%,black_82%,transparent)]',
               swapping ? 'opacity-0 duration-(--duration-out)' : 'opacity-100 duration-(--duration-in)',
               kbdFocus && 'outline-2 outline-offset-2 outline-ring',
             )}
@@ -363,18 +368,20 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
             {t('landing.viewer.error.body')}
           </Notice>
         ) : null}
-        {defined ? <ViewerBar t={t} auto={auto && !reduce} canFullscreen={canFullscreen} controls={HERO_VIEWER_ID} onAction={act} /> : null}
+        {defined ? <ViewerBar t={t} auto={auto && !reduce} canFullscreen={canFullscreen} controls={HERO_VIEWER_ID} onAction={act} className={XL_CONTROLS} /> : null}
       </div>
-      {defined ? (
-        <ViewButtons t={t} pressed={pressed} touring={touring} controls={HERO_VIEWER_ID} onView={(v) => setView(v)} onTour={toggleTour} />
-      ) : null}
-      <figcaption className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium text-muted-foreground">
-        <span aria-hidden="true" className="size-1.5 bg-muted-foreground" />
-        <span>{webgl ? t('landing.viewer.caption') : t('landing.viewer.noWebgl')}</span>
-        <span aria-hidden="true">·</span>
-        <span className="text-foreground">{name}</span>
-      </figcaption>
-      {defined ? <p className="-mt-2 text-sm text-muted-foreground">{t('landing.viewer.help')}</p> : null}
+      <div className={cn('grid justify-items-center gap-4 xl:absolute xl:bottom-5 xl:w-max xl:-translate-x-1/2', XL_CONTROLS)}>
+        {defined ? (
+          <ViewButtons t={t} pressed={pressed} touring={touring} controls={HERO_VIEWER_ID} onView={(v) => setView(v)} onTour={toggleTour} />
+        ) : null}
+        <figcaption className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium text-muted-foreground">
+          <span aria-hidden="true" className="size-1.5 bg-muted-foreground" />
+          <span>{webgl ? t('landing.viewer.caption') : t('landing.viewer.noWebgl')}</span>
+          <span aria-hidden="true">·</span>
+          <span className="text-foreground">{name}</span>
+        </figcaption>
+        {defined ? <p className="-mt-2 text-sm text-muted-foreground">{t('landing.viewer.help')}</p> : null}
+      </div>
     </figure>
   )
 }
