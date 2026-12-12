@@ -8,8 +8,11 @@ import { useDictation } from '../lib/dictation.ts'
 import { apiErrorText, useLang, type ApiError } from '../lib/i18n.ts'
 import { rememberScene } from '../lib/scene-memory.ts'
 import { promptLabels } from '../lib/ui-labels.ts'
+import { EXAMPLES as LANDING_EXAMPLES } from './landing/examples.ts'
 
 const EXAMPLES = ['maya', 'castle', 'museum'] as const
+// Same thumbnails as the landing's examples (each one is a picture of the scene that sentence made).
+const THUMBS = Object.fromEntries(LANDING_EXAMPLES.map((ex) => [ex.id, ex.thumb]))
 
 export function Home({ api, navigate, initialPrompt = '' }: { api: Api; navigate: (path: string) => void; initialPrompt?: string }) {
   const { lang, t } = useLang()
@@ -74,7 +77,7 @@ export function Home({ api, navigate, initialPrompt = '' }: { api: Api; navigate
             <ExampleChip
               key={ex.id}
               label={ex.label}
-              thumbnail={null}
+              thumbnail={THUMBS[ex.id] ? <img src={THUMBS[ex.id]} alt="" width={36} height={36} className="size-full object-cover" /> : null}
               pressed={prompt === ex.prompt}
               disabled={sending}
               onSelect={() => setPrompt(ex.prompt)}
