@@ -1,5 +1,9 @@
 # Entrevistas con usuarios reales
 
+> **Estado (11 dic, 23:00):** todavía no hay entrevistas. Es la tarea E-2 del
+> [tablero](bitacora.md), pendiente. El registro de abajo sigue vacío a propósito: solo se
+> llena con entrevistas reales.
+
 Una entrevista de 5 minutos con alguien que vive el problema vale más que cualquier
 cifra. Se hace antes del congelamiento de alcance. Se usa solo el nombre de pila y solo
 con permiso.

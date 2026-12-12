@@ -8,8 +8,8 @@ alumnos nunca han visto.
 **Pruébalo**: https://zene.pluver.com (sin cuenta) · **Video**: _pendiente, se publica el sábado 12 de diciembre_ ·
 **Equipo**: Claudepeteros Inc. (Arturo, René y Miguel) · Deskathon 2026, tema «Agentes para todos»
 
-<!-- PENDIENTE antes de entregar (sáb 11:30): enlace del video, sección de Deska con la carpeta
-real del panel y la revisión de secretos antes de hacer público el repo. -->
+<!-- PENDIENTE antes de entregar (sáb 11:30): enlace del video y hacer público el repo
+(la revisión de secretos está en el vault). -->
 
 ## El problema
 
@@ -28,9 +28,12 @@ Detalle y evidencia en [docs/problema.md](docs/problema.md).
 
 ## Pruébalo en 1 minuto
 
-1. Abre https://zene.pluver.com.
+1. Abre https://zene.pluver.com. La página de inicio (`/`) explica zene. Escribe tu lugar
+   ahí o entra directo al creador en https://zene.pluver.com/crear.
 2. Escribe, por ejemplo: `Un templo maya escalonado con su plaza, un altar al frente, estelas y palmeras alrededor`.
 3. En menos de un minuto ves la escena armada. Mientras tanto, la línea de tiempo muestra lo que hace cada agente.
+   Si al lugar le falta una pieza importante, como un Chac Mool, primero aparece una caja
+   en su lugar, y como 30 s después la página cambia sola a la versión con el modelo hecho por Meshy.
 4. Pide un cambio con otra frase, como `Agrega una fuente frente al altar`. Sale una versión nueva y el enlace no cambia.
 5. Comparte el enlace o el QR, ábrelo en el celular y toca **Ver en AR** para ponerlo sobre la mesa.
 
@@ -48,6 +51,7 @@ Cada escena pasa por cuatro agentes que se ven en la línea de tiempo: **Planifi
 | Edición | Sonnet 5.5 recibe la escena y el mensaje y devuelve un parche que solo toca las piezas pedidas. El parche pasa por el mismo validador |
 | Ensamble | El motor (`scene-core` y `scene-assembler`) calcula posiciones exactas y arma tres `.glb` por versión: web, AR y exportación |
 | Catálogo | 97 modelos CC0 de Kenney, medidos y normalizados al importarlos. El agente solo puede usar piezas que existen |
+| Pieza que falta | Si el lugar necesita una pieza importante que el catálogo no tiene, como el Chac Mool de un templo maya, el Planificador la pide (una por escena). La escena sale enseguida con una caja en su lugar, un trabajo aparte la genera con [Meshy](https://www.meshy.ai) (unos 25 s, 5 créditos) y la versión 2 trae el modelo real en el mismo lugar. El modelo se queda en el catálogo y otras escenas lo reutilizan. Hay un tope de 30 créditos al día (6 piezas): al llegar al tope, el Planificador ya no la pide y usa la pieza más cercana del catálogo ([D-6](docs/bitacora.md)) |
 | Confiabilidad | Tope de 0.25 USD por escena, costo de cada llamada guardado en `llm_calls`, un trabajo a la vez con `claim_job` (`FOR UPDATE SKIP LOCKED`), 2 reintentos y después estado `failed` con su evento de error |
 | Decisión | [ADR-0002](docs/adr/0002-agentes-en-el-producto.md) |
 
@@ -62,18 +66,65 @@ de accesibilidad y revisión de apego al sistema de diseño. Bitácora en
 
 ## Instalar en Deska
 
-_Pendiente: el panel está en construcción (tareas V-3 y V-4 del [tablero](docs/bitacora.md))._
-Las acciones previstas para que otros agentes de Deska usen zene:
+zene llega a Deska en dos piezas que trabajan juntas:
+
+- El panel **Zene · Mis escenas** (id `zene-scenes`, [`apps/deska-panel`](apps/deska-panel)):
+  muestra las escenas, deja recorrerlas en 3D y da a cualquier agente de Deska cinco acciones.
+  No usa red: los 97 modelos del catálogo van dentro del panel.
+- La CLI **`@rekdev/zene`** ([`apps/cli`](apps/cli), [en npm](https://www.npmjs.com/package/@rekdev/zene)):
+  así un agente, en Deska o en cualquier terminal, le pide a zene que cree o edite una
+  escena. Su salida con `--json` es justo la entrada de `create_scene` y `edit_scene`.
+
+### Instalar el panel
+
+El panel `zene-scenes` 0.1.0 ya se envió a revisión del Marketplace de Deska. Cuando lo
+aprueben, se instalará desde **Discover**. Mientras tanto, se carga a mano en dos pasos:
+
+1. Arma la carpeta del panel (Node 22 o más nuevo y pnpm):
+
+   ```bash
+   pnpm install
+   pnpm --filter @zene/deska-panel build
+   ```
+
+   Sale `apps/deska-panel/dist/` (unos 5 MB, con `panel.json`, `index.html`, `assets/` y
+   `screenshots/`). Esa carpeta es el panel.
+2. En Deska: **Marketplace › Yours › My panels › Create a panel › Load a folder** y elige
+   `apps/deska-panel/dist`. Aparece «Zene · Mis escenas». Ábrelo y acepta sus permisos
+   (`agent` y `clipboard-write`).
+
+Para probar las acciones sin agente, usa **Try an action** con los JSON de
+[`apps/deska-panel/prueba/`](apps/deska-panel/prueba). Los pasos completos están en
+[`apps/deska-panel/LEEME.md`](apps/deska-panel/LEEME.md).
+
+### Usarlo con un agente de Deska
+
+Pídele a tu agente, por ejemplo: «Crea con Zene un templo maya con su plaza y un altar, y
+dame el enlace». El agente:
+
+1. Corre `npx -y @rekdev/zene create "<lugar>" --json`. La primera vez, la CLI instala la
+   skill que le explica el flujo en `~/.claude/skills/zene`. Si la escena tarda más de unos
+   100 s, la CLI dice qué comando correr para seguir esperando (`zene wait <id>`).
+2. Guarda el resultado en el panel con `create_scene` y la escena aparece ahí.
+3. La revisa con `get_scene` y `get_screenshot`, y entrega el enlace y el QR con `get_share_link`.
+
+Para un cambio corre `npx -y @rekdev/zene edit <id> "<cambio>" --json` y lo guarda con `edit_scene`.
+
+### Acciones del panel
+
+Son las cinco que declara `panel.json`, todas probadas en `apps/deska-panel/src/actions.test.ts`:
 
 | Acción | Tipo | Qué hace |
 |---|---|---|
-| `create_scene` | escritura | Crea una escena a partir de una frase |
-| `edit_scene` | escritura | Pide un cambio a una escena existente |
-| `get_scene` | lectura | Devuelve el estado y los archivos de una escena |
-| `get_screenshot` | lectura | Devuelve la captura de la versión actual |
-| `get_share_link` | lectura | Devuelve el enlace público y el QR |
+| `create_scene` | escritura | Guarda en el panel una escena hecha con `zene create --json` y la muestra |
+| `edit_scene` | escritura | Reemplaza una escena guardada con la salida de `zene edit --json`. Si la versión no es más nueva, responde conflicto |
+| `get_scene` | lectura | Devuelve título, pedido, objetos y los problemas que encuentra el validador (piezas encimadas, flotando, entrada tapada) |
+| `get_screenshot` | lectura | Dibuja la escena y devuelve la imagen: vista general, desde la entrada o desde arriba |
+| `get_share_link` | lectura | Devuelve el enlace para recorrerla en el celular y verla en AR, con su QR |
 
-Integración con Deska: [ADR-0006](docs/adr/0006-integracion-deska.md).
+En Deska 2.10.0 probamos que el 3D se dibuja en el panel abierto y también en la página
+oculta, donde corren las acciones cuando el panel está cerrado. También probamos la AR en
+Android. La integración y esos resultados están en [ADR-0006](docs/adr/0006-integracion-deska.md).
 
 ## Arquitectura
 
@@ -84,6 +135,9 @@ flowchart LR
   api -->|encola trabajos| pg[("Supabase<br/>Postgres y Storage")]
   worker["worker<br/>agentes + motor de escenas"] -->|toma trabajos, sube .glb,<br/>escribe la línea de tiempo| pg
   worker --> anthropic[("API de Anthropic<br/>Sonnet 5.5, Haiku 5.5")]
+  worker -->|pieza que falta| meshy[("Meshy")]
+  agent(["Agente de Deska"]) -->|npx @rekdev/zene| api
+  agent -->|create_scene, get_share_link…| panel["panel zene-scenes<br/>en Deska"]
   web -->|descarga los .glb públicos| pg
 ```
 
@@ -97,7 +151,10 @@ los [ADRs](docs/adr/README.md).
 |---|---|
 | Web (inicio, editor, vista pública, AR) | [`apps/web`](apps/web) |
 | API (`POST /scenes`, mensajes, versiones, captura) | [`apps/api`](apps/api) |
-| Worker (agentes, cola de trabajos, importador del catálogo) | [`apps/worker`](apps/worker) |
+| Worker (agentes, cola de trabajos, Meshy, importador del catálogo) | [`apps/worker`](apps/worker) |
+| CLI `@rekdev/zene` para otros agentes (`create`, `edit`, `wait`, `skill`) | [`apps/cli`](apps/cli) |
+| Panel de Deska `zene-scenes` con sus cinco acciones | [`apps/deska-panel`](apps/deska-panel) |
+| Adaptador del anfitrión: el mismo visor en la web y en Deska | [`packages/host`](packages/host) |
 | Formato de escena, cuadrícula y validador | [`packages/scene-core`](packages/scene-core) |
 | Armado de los `.glb` con glTF-Transform | [`packages/scene-assembler`](packages/scene-assembler) |
 | Visor 3D con recorrido en primera persona | [`packages/viewer`](packages/viewer) |
@@ -122,8 +179,9 @@ archivo).
 
 | Qué | Resultado |
 |---|---|
-| Pruebas unitarias | 155 en verde: scene-core 28, ui 47, scene-assembler 8, viewer 8, api 17, worker 41, web 6 |
-| Seguridad de datos | 38 pruebas de RLS contra la base real: el público no puede escribir ni leer tablas privadas |
+| Pruebas unitarias | 286 en verde con `pnpm test` (11 dic, 22:52): worker 86, ui 54, web 38, scene-core 28, api 20, deska-panel 17, cli 14, viewer 13, scene-assembler 11, host 5 |
+| Seguridad de datos | 38 pruebas de RLS contra la base real: el público no puede escribir ni leer tablas privadas. Corren solo con `SUPABASE_URL` y la clave pública; sin ellas se saltan, y así corren en CI |
+| CI | [GitHub Actions](.github/workflows/revisar.yml) corre `pnpm revisar` (tipos, lint y pruebas) en cada push y PR a `main` |
 | Contraste | La prueba de `@zene/ui` mide texto (4.5:1) y bordes y foco (3:1) en los dos temas |
 | Prueba completa en producción | Templo maya listo en 27 s con 59 piezas de Kenney, edición a la versión 2 en 11 s |
 | Evals del agente | **5 de 5** en la primera corrida real (11 dic, 0.10 USD en total): los 3 pedidos de la demo (templo, castillo, museo), 1 trampa con piezas apiladas y 1 de alucinación (un acuario, que no está en el catálogo). En los 5, ninguna pieza inventada y ningún problema sin corregir. El Revisor rechazó y se corrigió en 4 de los 5 (la trampa, 2 veces). Cada escena tardó de 13 a 53 s y costó de 1 a 4 centavos de dólar ([`evals/`](evals/), historial en [`evals/historial.json`](evals/historial.json), se corren con `apps/worker/scripts/run-evals.ts`) |
@@ -131,7 +189,7 @@ archivo).
 
 ## Limitaciones
 
-- Las escenas se arman con piezas de un catálogo fijo de 97 modelos low-poly. Un lugar que necesita una pieza que no existe sale con la más cercana.
+- Las escenas se arman con un catálogo de 97 modelos low-poly. Meshy agrega solo una pieza por escena y tiene un tope de 6 piezas al día. Lo demás que falte, o la pieza principal cuando ya se llegó al tope, sale con la pieza más cercana del catálogo.
 - La escena es una plaza en cuadrícula: no hace interiores de varios pisos ni terrenos con relieve.
 - Los modelos de Kenney tienen un solo estilo, caricaturesco. No pretende ser una reconstrucción histórica exacta.
 - Cualquiera con el enlace puede ver una escena. Solo quien la creó puede editarla, con su enlace privado.
@@ -153,8 +211,9 @@ se escribió durante el Deskathon, como se ve en el historial de commits y en la
 
 ## Cómo lo hicimos
 
-Problema elegido con una matriz ponderada ([problema](docs/problema.md)) y entrevistas
-con usuarios ([entrevistas](docs/entrevistas.md)), alcance
+Problema elegido con una matriz ponderada y evidencia pública ([problema](docs/problema.md)).
+Todavía no entrevistamos a docentes: el guion está listo en [entrevistas](docs/entrevistas.md)
+y es la tarea E-2 del tablero. Alcance
 congelado con el guion del video primero ([PRD](docs/prd.md)), requisitos con "Hecho
 cuando" ([requisitos](docs/requisitos.md)), riesgos ([riesgos](docs/riesgos.md)) y
 runbook ([runbook](docs/runbook.md)).
