@@ -104,7 +104,7 @@ Los paquetes de prueba y los pasos están en `panel-pruebas/LEEME.md`. Pruebas d
   procesos de agentes lanzados por su cuenta ([Agent threads](https://deska.dev/docs/agent-threads)).
   Todo indica que cuenta el propio proceso de la tarea. No gasta uso: el uso se cuenta por turno, y
   Deska cierra la sesión inactiva a los 30 minutos. Se puede presionar Detener sin perder la escena.
-  Reportado a Deska.
+  Pendiente: reportarlo a Deska con la prueba de "Hola".
 
 ## Pendientes
 
