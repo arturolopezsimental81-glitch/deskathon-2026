@@ -44,7 +44,7 @@ Los generadores de 3D con IA hacen un objeto a la vez. zene arma el lugar comple
 
 ### Qué falta
 
-Las escenas se arman en una cuadrícula, sin varios pisos ni relieve, con modelos low-poly de un solo estilo: sirven para explicar el lugar, no son una reconstrucción histórica. Meshy genera una pieza por escena y 6 al día; al llegar al tope se usa la más parecida del catálogo. El panel está en revisión en el Marketplace de Deska; mientras, se instala con un zip.
+Funciona mejor con lugares que cubre el catálogo de 97 piezas low-poly: salones, plazas, bibliotecas, castillos. Lo que no está (tiendas de campaña, lanchas, juegos de parque, la Esfinge) se sustituye u omite, y las pirámides salen como bloques bajos. Meshy hace 6 piezas cada 24 h. Sin varios pisos ni relieve. El panel se instala con zip mientras lo aprueba el Marketplace de Deska.
 
 ### ¿Lo integraron a Deska como community panel?
 

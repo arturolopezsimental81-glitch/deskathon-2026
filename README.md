@@ -41,14 +41,14 @@ salón.
    ahí o entra directo al creador en https://zene.pluver.com/crear.
 2. Toca el ejemplo **Templo maya**: es el más confiable, porque es el caso que corren nuestras
    evals. También puedes escribir tu propio lugar, por ejemplo: `Un templo maya escalonado con su plaza, un altar al frente, estelas y palmeras alrededor`.
-3. En menos de un minuto ves la escena armada. Mientras tanto, la línea de tiempo muestra lo que hace cada agente.
+3. En alrededor de un minuto ves la escena armada. Mientras tanto, la línea de tiempo muestra lo que hace cada agente.
 4. Lo que puedes esperar: la escena se arma con un catálogo de 97 piezas libres (CC0), así que
    sale la forma del lugar (edificios, plaza, caminos, árboles y mobiliario), pero no siempre los
    detalles chicos (la fruta de un mercado, por ejemplo) ni estatuas exactas. Si nombras una pieza
    principal que no está en el catálogo, Meshy la modela: primero aparece una caja en su lugar y
    unos 30 s después la página cambia sola a la versión con el modelo. La pieza se queda en el
    catálogo para las siguientes escenas (así pasó con el Chac Mool). Meshy hace una pieza por
-   escena y tiene un tope diario (6 piezas). Si ya se acabó, la línea de tiempo lo dice y usa la
+   escena y tiene un tope de 6 piezas en 24 horas. Si ya se acabó, la línea de tiempo lo dice y usa la
    pieza más parecida del catálogo.
 5. Pide un cambio con otra frase, como `Agrega una fuente frente al altar`. Sale una versión nueva y el enlace no cambia.
 6. Comparte el enlace o el QR, ábrelo en el celular y toca **Ver en AR** para ponerlo sobre la mesa.
@@ -228,7 +228,15 @@ archivo).
 
 ## Limitaciones
 
-- Las escenas se arman con un catálogo de 97 modelos low-poly. Meshy agrega solo una pieza por escena y tiene un tope de 6 piezas al día. Lo demás que falte, o la pieza principal cuando ya se llegó al tope, sale con la pieza más cercana del catálogo.
+- Las escenas se arman con un catálogo de 97 modelos low-poly. Meshy agrega solo una pieza por escena y tiene un tope de 6 piezas en 24 horas. Lo demás que falte, o la pieza principal cuando ya se llegó al tope, sale con la pieza más cercana del catálogo o se omite.
+- Funciona mejor con lugares que el catálogo cubre. El 12 de diciembre probamos 12 lugares con la
+  CLI, y todos se armaron y pasaron el validador:
+
+  | Resultado | Lugares |
+  |---|---|
+  | Se reconoce bien | Salón de clases (el pizarrón lo hizo Meshy), plaza colonial con kiosco y fuente, biblioteca, castillo con murallas y torres |
+  | Se reconoce a medias | Templo maya y pirámides de Egipto (las pirámides salen como bloques bajos, sin la Esfinge), mercado (puestos sin fruta), base en la Luna (cohete de Meshy, pero los módulos son torres) |
+  | Falta lo principal | Campamento (sin tiendas de campaña), granja (sin establo ni gallinero), parque (sin resbaladilla ni columpios), playa (sin palapas ni lanchas) |
 - La escena es una plaza en cuadrícula: no hace interiores de varios pisos ni terrenos con relieve.
 - Los modelos de Kenney tienen un solo estilo, caricaturesco. No pretende ser una reconstrucción histórica exacta.
 - Cualquiera con el enlace puede ver una escena. Solo quien la creó puede editarla, con su enlace privado.
