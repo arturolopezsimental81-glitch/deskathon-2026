@@ -29,8 +29,9 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
 }
 
 console.log(`Zene worker ${workerId} waiting for jobs`)
-// ZENE_PLANNER=v2 turns on the planner with tools (A-3). v1 stays the default: in the evals it keeps
-// the validator's real reject that the video shows.
+// ZENE_PLANNER=v2 turns on the planner with tools (A-3), still experimental. v1 stays the default on
+// quality and cost: in evals/historial.json it passed 5 of 5 cases for 0.10 USD, and v2 passed 4 of 5
+// for 0.14 USD (one full run each).
 const planner = process.env.ZENE_PLANNER === 'v2' ? 'v2' : 'v1'
 console.log(`Planner ${planner}`)
 

@@ -47,17 +47,28 @@ Detalle y evidencia en [docs/problema.md](docs/problema.md).
 
 ### Dentro del producto
 
-Cada escena pasa por cuatro agentes que se ven en la línea de tiempo: **Planificador**,
-**Buscador**, **Constructor** y **Revisor**.
+Cada escena pasa por dos agentes de IA y dos pasos de código. Los cuatro se ven en la línea
+de tiempo con su nombre:
+
+| En la línea de tiempo | Qué es | Qué hace |
+|---|---|---|
+| **Planificador** | Agente de IA: Claude Sonnet 5.5 | Lee la frase, elige las piezas del catálogo y decide en qué celda va cada una |
+| **Buscador** | Código | Comprueba que cada pieza del plan exista en el catálogo |
+| **Revisor** | Código: `validateScene` | Revisa las 5 reglas y rechaza el acomodo si alguna falla. Quien decide si la escena es válida es el código, no un modelo |
+| **Constructor** | Agente de IA: Claude Haiku 5.5, y código | Haiku corrige lo que rechazó el Revisor, hasta 3 rondas. Después el código arma los tres `.glb` |
+
+En el video, en 0:29, la voz dice «cuatro agentes» y que el Buscador elige las piezas. Las
+elige el Planificador: el Buscador solo las encuentra en el catálogo, y de los cuatro, dos son
+agentes de IA.
 
 | Qué | Cómo |
 |---|---|
-| Plan | Claude Sonnet 5.5 convierte la frase en un `SceneDoc`: qué piezas del catálogo lleva la escena y en qué celda va cada una. La salida se valida con `parseSceneDoc`, y si falla vuelve al modelo con los errores |
+| Plan | Claude Sonnet 5.5 convierte la frase en un `SceneDoc`: qué piezas del catálogo lleva la escena y en qué celda va cada una. La salida se valida con `parseSceneDoc`, y si falla vuelve al modelo con los errores. Es el planeador v1, el de por defecto porque en las evals pasó 5 de 5 casos por 0.10 USD. El v2, con herramientas (`ZENE_PLANNER=v2`), pasó 4 de 5 por 0.14 USD y sigue siendo experimental ([`evals/historial.json`](evals/historial.json), una corrida completa de cada uno) |
 | Revisión | Un validador en código (`validateScene`) rechaza piezas encimadas, flotando, fuera de la cuadrícula, que tapan la entrada o que no existen en el catálogo. Claude Haiku 5.5 corrige lo que encontró, hasta 3 rondas. El rechazo y la corrección se ven en la línea de tiempo |
 | Edición | Sonnet 5.5 recibe la escena y el mensaje y devuelve un parche que solo toca las piezas pedidas. El parche pasa por el mismo validador |
 | Ensamble | El motor (`scene-core` y `scene-assembler`) calcula posiciones exactas y arma tres `.glb` por versión: web, AR y exportación |
 | Catálogo | 97 modelos CC0 de Kenney, medidos y normalizados al importarlos. El agente solo puede usar piezas que existen |
-| Pieza que falta | Si el lugar necesita una pieza importante que el catálogo no tiene, como el Chac Mool de un templo maya, el Planificador la pide (una por escena). La escena sale enseguida con una caja en su lugar, un trabajo aparte la genera con [Meshy](https://www.meshy.ai) (unos 25 s, 5 créditos) y la versión 2 trae el modelo real en el mismo lugar. El modelo se queda en el catálogo y otras escenas lo reutilizan. Hay un tope de 30 créditos al día (6 piezas): al llegar al tope, el Planificador ya no la pide y usa la pieza más cercana del catálogo ([D-6](docs/bitacora.md)) |
+| Pieza que falta | Si el lugar necesita una pieza importante que el catálogo no tiene, como el Chac Mool de un templo maya, el Planificador la pide (una por escena). La escena sale enseguida con una caja en su lugar, un trabajo aparte la genera con [Meshy](https://www.meshy.ai) (unos 25 s, 5 créditos) y la versión 2 trae el modelo real en el mismo lugar. El modelo se queda en el catálogo y otras escenas lo reutilizan: si la frase lo nombra y el plan no lo usa, el código le regresa el plan al Planificador una vez para que lo ponga. Hay un tope de 30 créditos al día (6 piezas): al llegar al tope, el Planificador ya no la pide, usa la pieza más cercana del catálogo y la línea de tiempo lo dice ([D-6](docs/bitacora.md)) |
 | Confiabilidad | Tope de 0.25 USD por escena, costo de cada llamada guardado en `llm_calls`, un trabajo a la vez con `claim_job` (`FOR UPDATE SKIP LOCKED`), 2 reintentos y después estado `failed` con su evento de error |
 | Decisión | [ADR-0002](docs/adr/0002-agentes-en-el-producto.md) |
 
@@ -193,7 +204,7 @@ archivo).
 
 | Qué | Resultado |
 |---|---|
-| Pruebas unitarias | 286 en verde con `pnpm test` (11 dic, 22:52): worker 86, ui 54, web 38, scene-core 28, api 20, deska-panel 17, cli 14, viewer 13, scene-assembler 11, host 5 |
+| Pruebas unitarias | 297 en verde en CI (12 dic, 01:06, corrida 48945092304): worker 93, ui 54, web 39, scene-core 28, api 20, deska-panel 17, cli 17, viewer 13, scene-assembler 11, host 5 |
 | Seguridad de datos | 38 pruebas de RLS contra la base real: el público no puede escribir ni leer tablas privadas. Corren solo con `SUPABASE_URL` y la clave pública; sin ellas se saltan, y así corren en CI |
 | CI | [GitHub Actions](.github/workflows/revisar.yml) corre `pnpm revisar` (tipos, lint y pruebas) en cada push y PR a `main` |
 | Contraste | La prueba de `@zene/ui` mide texto (4.5:1) y bordes y foco (3:1) en los dos temas |
