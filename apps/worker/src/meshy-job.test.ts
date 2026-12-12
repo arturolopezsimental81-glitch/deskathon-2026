@@ -242,3 +242,18 @@ describe('RF-MSH-01 never pay twice, never fail the scene', () => {
     expect(await deps.store.meshyCreditsSince(new Date(0), 5)).toBe(5)
   })
 })
+
+describe('RF-MSH-01 the catalog row comes before the task', () => {
+  it('RF-MSH-01 the task can reference the piece (foreign key), and a failed reservation leaves no row behind', async () => {
+    const { deps, state, emit } = setup([])
+    expect(await requestPiece(deps, emit, placed())).not.toBeNull()
+    expect(state.tasks[0]?.asset_id).toBe('meshy/reclining_chac_mool_stone_statue')
+
+    const other = setup([])
+    other.deps.store.claimMeshyTask = async () => {
+      throw new Error('database down')
+    }
+    await expect(requestPiece(other.deps, other.emit, placed())).rejects.toThrow('database down')
+    expect(other.state.assets.size).toBe(0)
+  })
+})

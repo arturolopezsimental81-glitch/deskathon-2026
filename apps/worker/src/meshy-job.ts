@@ -119,12 +119,13 @@ export async function requestPiece(m: MeshyDeps, emit: Emit, piece: PlacedPiece)
     await emit(sculptEvent('skipped', piece.label, 'cap'))
     return null
   }
-  // The task first: an asset row without a task would stay a box for every later scene.
-  const task = await m.store.claimMeshyTask(piece.promptNorm, piece.assetId)
+  // The catalog row first: meshy_tasks.asset_id references it. If the task cannot be reserved the
+  // row goes again, because a row without a task would stay a box for every later scene.
+  await m.store.saveAsset(meshyAssetRow({ assetId: piece.assetId, label: piece.label, tags: piece.tags, footprint: piece.footprint, glbPath, triCount: 0 }))
   try {
-    await m.store.saveAsset(meshyAssetRow({ assetId: piece.assetId, label: piece.label, tags: piece.tags, footprint: piece.footprint, glbPath, triCount: 0 }))
+    await m.store.claimMeshyTask(piece.promptNorm, piece.assetId)
   } catch (error) {
-    await m.store.updateMeshyTask(task.id, { status: 'failed' })
+    await m.store.deleteAsset(piece.assetId).catch(() => undefined)
     throw error
   }
   await emit(sculptEvent('requested', piece.label))

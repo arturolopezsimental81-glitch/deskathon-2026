@@ -23,6 +23,8 @@ export function memoryMeshyStore(now: () => number = Date.now) {
       return t ? { ...t } : null
     },
     async claimMeshyTask(promptNorm, assetId) {
+      // Like the real table: meshy_tasks.asset_id references assets.id.
+      if (!state.assets.has(assetId)) throw new Error('insert or update on table "meshy_tasks" violates foreign key constraint')
       const existing = state.tasks.find((x) => x.prompt_norm === promptNorm)
       if (existing && existing.status !== 'failed') return { ...existing }
       if (existing) {
