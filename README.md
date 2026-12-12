@@ -116,9 +116,12 @@ ejemplo: «Crea con Zene un templo maya con su plaza y un altar, y dame el enlac
 
 Para un cambio corre `npx -y @rekdev/zene edit <id> "<cambio>" --json` y lo guarda con `edit_scene`.
 
-En el video (1:36 a 1:50) el agente corre `node ../zene.mjs`: es la misma CLI que
-`npx @rekdev/zene`, desde el build local. En 1:44 se lee «Usó 4 herramientas, 1 fallida»: un
-paso falló y el agente lo reintentó, y la escena se guardó y se compartió.
+En el video (1:36 a 1:50) el agente pide «una plaza con bancos al centro» y corre
+`node …/zene.mjs`: es la misma CLI que `npx @rekdev/zene`, desde el build local. En 1:44 se lee
+«Usó 4 herramientas, 1 fallida». La primera llamada `create_scene` usó el id `zene-scenes` y
+Deska respondió `not_installed`, porque un panel cargado desde una carpeta recibe un id de
+desarrollo (`dev-…`). El agente preguntó con `panels_connected`, repitió la llamada con ese id
+y siguió con `get_screenshot` y `get_share_link`. Deska pide aprobar `panel_action` la primera vez.
 
 ### Acciones del panel
 
