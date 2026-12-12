@@ -31,6 +31,10 @@ El enlace secreto para editar se guarda en `~/.config/zene/keys.json`, solo en t
 |---|---|
 | `zene create "<lugar>"` | Crea la escena y espera a que esté lista |
 | `zene edit <id> "<cambio>"` | Pide un cambio a una escena que creaste |
+| `zene wait <id>` | Sigue esperando una escena que aún no está lista |
 | `zene skill [carpeta] [--print]` | Instala o imprime la skill para agentes |
+
+Cada llamada espera unos 100 segundos (`--timeout`), para que el comando de un agente nunca se corte.
+Si la escena no está lista, sale con código 3 y dice qué comando correr para seguir esperando.
 
 Proyecto del equipo Claudepeteros Inc. para el Deskathon 2026.

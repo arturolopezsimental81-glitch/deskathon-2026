@@ -10,9 +10,11 @@ to the actions of the Deska panel "Zene · Mis escenas" (`zene-scenes`). Answer 
 language they write in.
 
 **Do the whole job yourself, in this conversation.** Do not start subagents, background tasks or
-monitors, and do not poll: the CLI already waits for Zene's agents and returns when the scene is
-ready. Run each command in the foreground, in one shell call, with a timeout of 6 minutes
-(360000 ms). Use `--quiet` so only the JSON comes back. When you have given the link, you are done.
+monitors, and do not poll on your own: the CLI waits for Zene's agents. Run each command in the
+foreground, in one shell call, with `--quiet` so only the JSON comes back. One call waits about 100
+seconds. If the scene is not ready by then, the CLI exits with code 3 and prints
+`{"status":"working", "next": "<command>"}`: run that `next` command the same way, and repeat until
+you get the scene. When you have given the link, you are done.
 
 ## Make a scene
 
@@ -20,8 +22,9 @@ ready. Run each command in the foreground, in one shell call, with a timeout of 
    ```bash
    npx -y zene create "<place, as the person described it>" --json --quiet
    ```
-   It takes one to three minutes and prints one line of JSON. Wait for it in the same call.
-2. Call the panel action `create_scene` with that JSON exactly as printed (`scene_id`, `version`,
+   A scene takes one to three minutes. You get one line of JSON: the scene, or `"status":"working"`
+   with the `next` command to keep waiting.
+2. Call the panel action `create_scene` with the scene JSON exactly as printed (`scene_id`, `version`,
    `title`, `prompt`, `share_url`, `grid`, `entrance`, `walls`, `objects`). It answers
    `{ ok: true, revision: <scene_id> }`.
 3. Call `get_screenshot` once with `view: "overview"` and look at the picture.
@@ -31,7 +34,7 @@ ready. Run each command in the foreground, in one shell call, with a timeout of 
 ## Change a scene
 
 1. Run `npx -y zene edit <scene_id> "<the change, in the person's words>" --json --quiet`, in the
-   foreground like create. It works for scenes
+   foreground like create, following `next` the same way. It works for scenes
    made on this computer (the CLI keeps their edit keys). For others, pass the secret edit link
    (`https://zene.pluver.com/c/<id>?key=…`) instead of the id.
 2. Call `edit_scene` with that JSON. `conflict` means the panel already has that version or a newer one.
