@@ -105,8 +105,8 @@ Para probar las acciones sin agente, usa **Try an action** con los JSON de
 
 ### Usarlo con un agente de Deska
 
-Pídele a tu agente, por ejemplo: «Crea con Zene un templo maya con su plaza y un altar, y
-dame el enlace». El agente:
+Hace falta un agente con terminal, como Claude Code en Deska, porque corre la CLI. Pídele, por
+ejemplo: «Crea con Zene un templo maya con su plaza y un altar, y dame el enlace». El agente:
 
 1. Corre `npx -y @rekdev/zene create "<lugar>" --json`. La primera vez, la CLI instala la
    skill que le explica el flujo en `~/.claude/skills/zene`. Si la escena tarda más de unos
@@ -115,6 +115,10 @@ dame el enlace». El agente:
 3. La revisa con `get_scene` y `get_screenshot`, y entrega el enlace y el QR con `get_share_link`.
 
 Para un cambio corre `npx -y @rekdev/zene edit <id> "<cambio>" --json` y lo guarda con `edit_scene`.
+
+En el video (1:36 a 1:50) el agente corre `node ../zene.mjs`: es la misma CLI que
+`npx @rekdev/zene`, desde el build local. En 1:44 se lee «Usó 4 herramientas, 1 fallida»: un
+paso falló y el agente lo reintentó, y la escena se guardó y se compartió.
 
 ### Acciones del panel
 

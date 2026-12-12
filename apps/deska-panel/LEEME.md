@@ -33,11 +33,14 @@ Sale `apps/deska-panel/dist/` (unos 5 MB: html, js, css, `panel.json` y `screens
 | 4 | `get_share_link` | `{}` | Devuelve `https://zene.pluver.com/s/pffxi2w8` y el QR |
 | 5 | `edit_scene` | el contenido de `prueba/edit_scene.json` | Versión 2 con una palmera menos (36 objetos) |
 
-4. **Con un agente**: en una tarea de Deska pídele algo como «Usa el panel de zene: guarda esta
-   escena con create_scene y dame su enlace con get_share_link», y pégale el JSON de la prueba 1.
-   Eso es lo que sale en el video. El agente también puede pedir la escena él mismo con la CLI,
-   ya publicada en npm: `npx -y @rekdev/zene create "<lugar>" --json`, y guardar su salida con
-   `create_scene`.
+4. **Con un agente**: en una tarea de Deska, con un agente que tenga terminal (Claude Code),
+   pídele algo como «Crea con Zene un templo maya con su plaza y dame el enlace». El agente pide
+   la escena él mismo con la CLI, publicada en npm (`npx -y @rekdev/zene create "<lugar>" --json`),
+   la guarda con `create_scene` y entrega el enlace con `get_share_link`. Eso es lo que sale en
+   el video (1:36 a 1:50). Ahí se ve `node ../zene.mjs`: es la misma CLI, corrida desde el build
+   local en vez de npm.
+   **Plan B**, si el agente no tiene terminal: pídele «Usa el panel de zene: guarda esta escena
+   con create_scene y dame su enlace con get_share_link», y pégale el JSON de la prueba 1.
 5. Apunta los resultados en la tabla «Resultados de las pruebas» de
    `docs/adr/0006-integracion-deska.md` (fecha, versión de Deska y sistema).
 
