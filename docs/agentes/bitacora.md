@@ -25,6 +25,8 @@ dentro del producto está en `docs/adr/0002-agentes-en-el-producto.md` y en `eva
 | vie 22:59 | general-purpose | Jurado simulado 2, juez de Originalidad | 60/100: Holodeck y SceneCraft ya publicaron el método; ADR-0005 sin estado del arte | — (vault/jurado-2.md) | René |
 | vie 22:59 | general-purpose | Jurado simulado 2, juez de Punta a punta (escena `t43p5cxq` con rechazo y corrección reales) | 72/100: CI en verde, pero `verificar-deploy` falla por la huella | — (vault/jurado-2.md) | René |
 | vie 22:59 | general-purpose | Jurado simulado 2, juez del extra de Deska | 7.5/10 (panel 5, acciones 2.5): faltan las 5 acciones probadas dentro de Deska y el video. Pidió corregir `LEEME.md` | 5e62527 | René |
+| vie 23:48 | general-purpose | Juez 2 diseñador UI/UX | terminó, falta revisar |  |  |
+| sáb 00:30 | Claude Code (sesión de René) | Arreglo 2 del jurado 3: el avance de la CLI firma el build como «Constructor» y sale todo en español (RF-05) | ✓ 3 pruebas nuevas en `progress.test.ts`, `pnpm revisar` en verde | ver git log | René |
 
 ## Resumen (se llena al cerrar)
 

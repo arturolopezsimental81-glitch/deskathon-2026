@@ -18,7 +18,10 @@ export interface SceneEvent {
   id: number
   agent: string
   kind: string
+  /** Internal note in English: never shown (see progress.ts). */
   message: string
+  /** Step and numbers of the event (data.step: 'search' | 'check' | 'build' | 'sculpt'). */
+  data?: Record<string, unknown> | null
 }
 
 export interface Created {

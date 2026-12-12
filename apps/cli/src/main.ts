@@ -14,6 +14,7 @@ import { ApiError, createClient, type Client, type PublicScene, type SceneEvent 
 import { defaultSkillDir, ensureSkill, installSkill, keysPath, parseEditUrl, readKeys, saveKey } from './files.ts'
 import { DEFAULT_WAIT_S, EXIT_WORKING, pending, selfCommand } from './pending.ts'
 import { toPanelInput } from './panel-input.ts'
+import { progressLine } from './progress.ts'
 
 declare const ZENE_VERSION: string
 
@@ -44,16 +45,8 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 // here: it is published in Deska's Marketplace as "Zene · Mis escenas" (ADR-0006).
 const packageRoot = path.resolve(here, '..')
 
-const AGENT_NAMES: Record<string, string> = {
-  planner: 'Planificador',
-  placer: 'Buscador',
-  validator: 'Revisor',
-  reviewer: 'Revisor',
-  meshy: 'Escultor',
-}
-
 function progress(quiet: boolean) {
-  return quiet ? undefined : (e: SceneEvent) => process.stderr.write(`· ${AGENT_NAMES[e.agent] ?? e.agent}: ${e.message}\n`)
+  return quiet ? undefined : (e: SceneEvent) => process.stderr.write(`${progressLine(e)}\n`)
 }
 
 function needDoc(scene: PublicScene) {
