@@ -7,11 +7,8 @@ celular, se comparte con un enlace o un QR, se pone sobre la mesa en realidad au
 se descarga como `.glb`. Para docentes que mañana tienen que mostrar un lugar que sus
 alumnos nunca han visto.
 
-**Pruébalo**: https://zene.pluver.com (sin cuenta) · **Video**: _pendiente, se publica el sábado 12 de diciembre_ ·
+**Pruébalo**: https://zene.pluver.com (sin cuenta) · **Video (2 min)**: https://youtu.be/oLO8WL694mc ·
 **Equipo**: Claudepeteros Inc. (Arturo, René y Miguel) · Deskathon 2026, tema «Agentes para todos»
-
-<!-- PENDIENTE antes de entregar (sáb 11:30): enlace del video y hacer público el repo
-(la revisión de secretos está en el vault). -->
 
 ## El problema
 
