@@ -28,7 +28,7 @@ Hecho en el evento con Claude Code, con 297 pruebas en CI. Pruébalo sin cuenta 
 
 ### Qué problema resuelve y para quién
 
-Mostrar en clase un lugar que los alumnos nunca han visto, como un templo maya, suele quedarse en una foto en el proyector. zene es para docentes de primaria y secundaria en México, que ya hacen sus propios recursos (75.4 %, Mejoredu): describen el lugar en una frase y reciben una escena 3D lista para clase. También sirve a quien quiera mostrar un lugar sin saber 3D, como un guía.
+Pongamos un ejemplo: una maestra tiene que explicar un templo maya y solo tiene una foto para el proyector. Una escena 3D a la medida le costaría horas de un artista que no tiene. zene le resuelve eso a docentes de primaria y secundaria en México: escriben el lugar en una frase y reciben una escena para recorrer en clase, en el celular o en realidad aumentada. Sirve igual a un guía o una familia.
 
 ### Cómo se usa
 
