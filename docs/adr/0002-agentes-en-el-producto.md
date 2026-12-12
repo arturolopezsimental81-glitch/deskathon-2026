@@ -59,7 +59,7 @@ exactamente**, valida y arma.
   `strict: true`.
 - **Compuerta**: el validador de `scene-core` devuelve problemas tipados (`overlap`,
   `floating`, `out_of_bounds`, `blocks_entrance`). Hasta 3 rondas de corrección con
-  Haiku y hasta 2 de revisión visual con Sonnet. Tope de 8 turnos y tope de costo de
+  Haiku. La revisión visual con Sonnet (hasta 2 rondas) se recortó el 11 dic, ver abajo. Tope de 8 turnos y tope de costo de
   0.25 USD por escena. Si se agotan, la escena sale con lo último válido y el motivo en la línea de
   tiempo.
 - **Pieza que falta**: `request_meshy` crea una tarea en la API de Meshy (tabla
@@ -96,6 +96,15 @@ exactamente**, valida y arma.
 | Una escena cuesta menos de 0.25 USD | Supuesto | Tabla `llm_calls` en los 10 pedidos del banco |
 | Meshy entrega un Chac Mool usable en menos de 5 minutos | Evidencia | Prueba real con la clave dedicada (11 dic, `scripts/try-meshy.ts`): 32 s, 5 créditos según `consumed_credits`, 8 185 triángulos y 145 KB ya importado. Se reconoce el Chac Mool con su cuenco |
 | Haiku corrige lo que marca el validador en 3 rondas o menos | Supuesto | Contar rondas por escena en el banco de evals |
+
+## Revisión visual recortada (11 dic)
+
+La revisión visual necesitaba capturas tomadas en el servidor, y el servicio `renderer` se
+descartó (D-5) porque un navegador sin pantalla pesa demasiado para el VPS compartido.
+Ahora la captura la toma el editor web cuando la escena ya está lista, después de que el
+agente terminó. El único ciclo de revisión es el del validador: el Revisor de la línea de
+tiempo marca los problemas que encuentra el código y Haiku los corrige. En los evals, el
+umbral de "la revisión visual aprueba 7 de 10" ya no aplica.
 
 ## Implementación de la pieza que falta (11 dic, noche)
 

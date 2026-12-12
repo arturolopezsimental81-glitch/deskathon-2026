@@ -91,7 +91,7 @@ Requerimientos de Zen por componente, cada uno con su prioridad para el sábado 
 | --- | --- | --- | --- | --- |
 | RF-AG-01 | Sonnet 5.5 planea la escena y revisa las capturas; Haiku 5.5 elige assets y corrige lo que marca el validador. | MVP | R2 | A |
 | RF-AG-02 | Herramientas del modelo: `search_catalog`, `propose_layout`, `validate`, `render_views`, `request_meshy`. | MVP | R2 | A |
-| RF-AG-03 | Ciclo del validador hasta 3 rondas y revisión visual hasta 2 rondas. | MVP | R2 | A |
+| RF-AG-03 | Ciclo del validador hasta 3 rondas. La revisión visual con capturas (hasta 2 rondas) se recortó el 11 dic: sin servicio que tome capturas en el servidor (D-5, A-7). | MVP | R2 | A |
 | RF-AG-04 | `edit_scene`: el agente recibe el `SceneDoc` actual y el mensaje y cambia solo los objetos afectados. | MVP | R2, R3 | A |
 | RF-AG-05 | Cada paso escribe una fila en `job_events` con el agente (`planner`, `placer`, `validator`, `reviewer`, `meshy`). | MVP | R2, R5 | A |
 | RF-AG-06 | Cada llamada al LLM se registra en `llm_calls` con tokens y costo. | MVP | R5 | A |

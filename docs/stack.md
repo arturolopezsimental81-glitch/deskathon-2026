@@ -12,7 +12,7 @@ Todo lo que el MVP necesita para la entrega del sábado, por capa: tecnología, 
 | Cuenta o servicio | Quién la abre | Clave que se guarda en el VPS | Costo |
 | --- | --- | --- | --- |
 | Anthropic Console (API) | Agente y prompts | `ANTHROPIC_API_KEY` (worker) | Por uso; tope de 0.25 USD por escena |
-| Meshy (API directa) | Datos y deploy | `MESHY_API_KEY` (worker) | Plan Pro 20 USD al mes, 1,000 créditos; 5 a 10 USD de tope de gasto acordado |
+| Meshy (API directa) | Datos y deploy | `MESHY_API_KEY` (worker), con `MESHY_ACTIVO=true` | Plan Pro 20 USD al mes, 1,000 créditos; 5 créditos por pieza y tope de 30 créditos al día (`MESHY_TOPE_CREDITOS_DIA`) |
 | Supabase (proyecto alojado, nuevo para el hackatón) | Datos y deploy | Service role key (api, worker, import-assets); URL y anon key en el build de web | Plan gratuito (I) |
 | VPS con EasyPanel | Ya existe | n/a | Ya pagado |
 | DNS de `pluver.com` en Hostinger | Arturo | n/a | Ya pagado |
@@ -60,17 +60,14 @@ Ninguna clave va al repo ni al chat: solo a `.env.local` y a las variables de Ea
 
 | Tecnología | Paquete | Para qué | Costo |
 | --- | --- | --- | --- |
-| Anthropic SDK | `@anthropic-ai/sdk` | Loop propio con Sonnet 5.5 (plan y revisión visual) y Haiku 5.5 (assets y correcciones), salida estructurada y prompt caching | Por uso |
+| Anthropic SDK | `@anthropic-ai/sdk` | Loop propio con Sonnet 5.5 (plan y edición) y Haiku 5.5 (correcciones), salida estructurada y prompt caching. La revisión visual (A-7) quedó fuera el 11 dic | Por uso |
 | Función `claim_job` en Postgres | `supabase.rpc('claim_job')`, sin paquete extra | Tomar jobs con `FOR UPDATE SKIP LOCKED`, que supabase-js no hace solo; la función vive en `supabase/migrations/` | Gratis |
 | Supabase JS | `@supabase/supabase-js` | Subir .glb y capturas a Storage, escribir `job_events` y `llm_calls` | Gratis |
-| Meshy API | HTTP directo con `fetch` de Node | Crear tareas y consultarlas cada 20 a 30 s | Ver cuentas |
+| Meshy API | HTTP directo con `fetch` de Node | Job `meshy_asset`: crea la tarea y la consulta cada 10 s regresándose a la cola, sin bloquearla | Ver cuentas |
 
-## Renderer de capturas (servicio `renderer`)
+## Capturas de escena
 
-| Tecnología | Paquete o imagen | Para qué | Costo |
-| --- | --- | --- | --- |
-| Playwright con Chromium | `playwright`; imagen `mcr.microsoft.com/playwright` | Abrir `/render/:id` con WebGL por SwiftShader y tomar las capturas (`POST /shot`) | Gratis |
-| Servidor HTTP mínimo | `fastify` (I) | Exponer `POST /shot` al worker | Gratis |
+Sin servicio `renderer` (descartado el 11 dic en D-5: un navegador sin pantalla pesa demasiado para el VPS compartido). El editor web toma la captura de cada versión lista y la manda a `POST /scenes/:id/screenshot`, que la guarda en `scenes/{id}/v{n}/shot.<ext>`.
 
 ## Motor de escenas y ensamblado (`packages/scene-core`, `packages/scene-assembler`)
 
@@ -94,7 +91,7 @@ Sin Edge Functions ni pgvector en el MVP.
 
 | Fuente | Para qué | Costo |
 | --- | --- | --- |
-| [Kenney](https://kenney.nl) | Paquete principal: 50 a 100 assets etiquetados para templo, castillo y museo | Gratis (CC0) |
+| [Kenney](https://kenney.nl) | Paquete principal: 97 modelos de 5 paquetes (nature, furniture, castle, graveyard, fantasy-town), importados el 11 dic | Gratis (CC0) |
 | Script `import-assets` con glTF-Transform | Descargar, normalizar, subir y registrar en `assets`; se corre una vez | Gratis |
 | `CREDITS.md` | Fuentes y licencias de los assets | Gratis |
 
@@ -104,8 +101,7 @@ Sin Edge Functions ni pgvector en el MVP.
 | --- | --- | --- |
 | `web` | `nginx:alpine` sirviendo `apps/web/dist` en `zene.pluver.com` | Web estática con fallback del SPA a `index.html` |
 | `api` | `node:22-slim` en `api-zene.pluver.com` | API sin estado |
-| `worker` | `node:22-slim` (`apps/worker/Dockerfile`; sin Chromium porque las capturas van al renderer) | Harness, motor y poller de Meshy; 1 job a la vez |
-| `renderer` | `mcr.microsoft.com/playwright` | Capturas, sin puerto público |
+| `worker` | `node:22-slim` (`apps/worker/Dockerfile`; sin Chromium, las capturas las toma el editor web) | Harness, motor y jobs de Meshy; 1 job a la vez |
 | `import-assets` | La misma imagen que `worker` | Job que se corre una vez a mano |
 | EasyPanel | Proxy con HTTPS automático | Certificados para los dos dominios (la AR los necesita) |
 | Docker | Un Dockerfile por app | Imágenes que EasyPanel construye desde el repo |
@@ -115,11 +111,11 @@ Sin Edge Functions ni pgvector en el MVP.
 
 | Pieza | Paquete o archivo | Para qué |
 | --- | --- | --- |
-| CLI | `apps/cli`, se corre con `npx @rekdev/zene` | `create` y `edit` contra la API, con salida JSON |
+| CLI | `apps/cli`, publicado en npm como `@rekdev/zene` (npm rechazó `zene`); se corre con `npx @rekdev/zene` | `create`, `edit` y `wait` contra la API, con salida JSON; instala la skill sola la primera vez |
 | Skill | `skill/SKILL.md` | Enseña a los agentes de Deska a usar el CLI y las acciones |
 | Paquete A `zene-scenes` | Build de Vite con `viewer`, `host` (`deskaHost`) y `scene-core`; assets como glTF JSON y `.png` | Panel sin red con las acciones `create_scene`, `edit_scene`, `get_scene`, `get_screenshot`, `get_share_link` |
-| Paquete B `zene-live` | El mismo build, con red y sin agent | Línea de tiempo en vivo |
-| SDK de Deska | `window.deska` (`storage`, `files`, `clipboard`) | Guardar, exportar y copiar dentro del panel; versión de `sdk` por confirmar en la prueba del cubo |
+| Paquete B `zene-live` | El mismo build, con red y sin agent | Recortado (11 dic, V-4): solo si sobra tiempo |
+| SDK de Deska | `window.deska` (`storage`, `files`, `clipboard`) | Guardar, exportar y copiar dentro del panel; `sdk` 8, confirmado en la prueba del cubo (ADR-0006) |
 
 ## Herramientas de desarrollo
 
