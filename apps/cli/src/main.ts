@@ -2,6 +2,7 @@
 //   zene create "<place>" [--json]         asks Zene's agents for a scene and waits for it
 //   zene edit <id | edit link> "<change>"  asks for a change to a scene you made
 //   zene skill [folder] [--print]          installs the skill that teaches agents to use all this
+//                                          (create and edit also install it the first time)
 // With --json, stdout is only the input of the panel's create_scene / edit_scene actions.
 
 import { readFile } from 'node:fs/promises'
@@ -9,7 +10,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ApiError, createClient, type Client, type PublicScene, type SceneEvent } from './api.ts'
-import { defaultSkillDir, installSkill, keysPath, parseEditUrl, readKeys, saveKey } from './files.ts'
+import { defaultSkillDir, ensureSkill, installSkill, keysPath, parseEditUrl, readKeys, saveKey } from './files.ts'
 import { toPanelInput } from './panel-input.ts'
 
 declare const ZENE_VERSION: string
@@ -19,7 +20,8 @@ const HELP = `zene · escenas 3D para el salón de clases
 Uso:
   zene create "<lugar>" [--json]            Crea una escena y espera a que esté lista
   zene edit <id o enlace> "<cambio>" [--json] Pide un cambio a una escena que creaste
-  zene skill [carpeta] [--print]            Instala la skill para agentes (~/.claude/skills/zene)
+  zene skill [carpeta] [--print]            Instala la skill para agentes (~/.claude/skills/zene).
+                                            create y edit la instalan solos la primera vez
 
 Opciones:
   --json        Solo imprime el JSON para las acciones create_scene y edit_scene del panel
@@ -27,7 +29,8 @@ Opciones:
   --key <clave> Clave de edición, si no la guardó este equipo
   --quiet       Sin avance en stderr
 
-Variables: ZENE_API_URL (https://api-zene.pluver.com) y ZENE_WEB_URL (https://zene.pluver.com)
+Variables: ZENE_API_URL (https://api-zene.pluver.com), ZENE_WEB_URL (https://zene.pluver.com)
+y ZENE_NO_SKILL=1 (no instalar la skill sola)
 `
 
 const DEFAULT_WEB_URL = 'https://zene.pluver.com'
@@ -90,6 +93,26 @@ async function edit(client: Client, target: string, text: string, opts: { json: 
   printResult(scene, `${webUrl}/s/${scene.slug}`, opts.json)
 }
 
+const skillSource = () => path.join(packageRoot, 'skill', 'SKILL.md')
+
+/**
+ * The first time an agent runs `zene create` or `zene edit`, the skill goes in by itself, so a teacher
+ * who only installed the Deska panel never opens a terminal. ZENE_NO_SKILL=1 turns this off. Never fails
+ * the command: the scene matters more than the skill.
+ */
+async function autoInstallSkill(quiet: boolean) {
+  if (process.env['ZENE_NO_SKILL'] === '1') return
+  try {
+    const result = await ensureSkill(skillSource(), defaultSkillDir(), ZENE_VERSION)
+    if (result !== 'kept' && !quiet) {
+      const verb = result === 'installed' ? 'instalada' : 'actualizada'
+      process.stderr.write(`Skill de Zene ${verb} en ${defaultSkillDir()} (para no instalarla: ZENE_NO_SKILL=1).\n`)
+    }
+  } catch {
+    // A read-only home or a missing file only means no skill this time.
+  }
+}
+
 export async function main(argv: string[]): Promise<number> {
   const { values, positionals } = parseArgs({
     args: argv,
@@ -118,6 +141,7 @@ export async function main(argv: string[]): Promise<number> {
       case 'create': {
         const prompt = rest.join(' ').trim()
         if (!prompt) return (process.stderr.write('Describe el lugar: zene create "un templo maya con su plaza"\n'), 2)
+        await autoInstallSkill(opts.quiet)
         await create(client, prompt, opts)
         return 0
       }
@@ -125,13 +149,14 @@ export async function main(argv: string[]): Promise<number> {
         const [target, ...words] = rest
         const text = words.join(' ').trim()
         if (!target || !text) return (process.stderr.write('Uso: zene edit <id o enlace de edición> "<cambio>"\n'), 2)
+        await autoInstallSkill(opts.quiet)
         await edit(client, target, text, opts)
         return 0
       }
       case 'skill': {
-        const source = path.join(packageRoot, 'skill', 'SKILL.md')
+        const source = skillSource()
         if (values.print) return (process.stdout.write(await readFile(source, 'utf8')), 0)
-        const target = await installSkill(source, path.resolve(rest[0] ?? defaultSkillDir()))
+        const target = await installSkill(source, path.resolve(rest[0] ?? defaultSkillDir()), ZENE_VERSION)
         process.stdout.write(`Skill instalada en ${target}\n`)
         return 0
       }

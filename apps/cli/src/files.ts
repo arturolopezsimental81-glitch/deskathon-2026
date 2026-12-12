@@ -1,6 +1,6 @@
 // Local files the CLI touches: the edit keys it keeps and the skill it installs.
 
-import { chmod, cp, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
 
@@ -40,11 +40,38 @@ export function parseEditUrl(value: string): { id: string; key: string } | null 
   }
 }
 
-export async function installSkill(source: string, destDir: string): Promise<string> {
+export async function installSkill(source: string, destDir: string, version: string): Promise<string> {
   await mkdir(destDir, { recursive: true })
   const target = path.join(destDir, 'SKILL.md')
-  await cp(source, target, { force: true })
+  const text = (await readFile(source, 'utf8')).trimEnd()
+  await writeFile(target, `${text}\n\n${skillStamp(version)}\n`)
   return target
+}
+
+/** The last line of every SKILL.md the CLI writes: marks it as ours and says which version wrote it. */
+export const skillStamp = (version: string) => `<!-- zene-skill ${version} -->`
+const STAMP = /<!-- zene-skill (\S+) -->/
+
+/**
+ * Installs the skill the first time an agent runs the CLI, and updates a copy an older version wrote.
+ * A SKILL.md without the stamp was written or changed by the person, so it is left alone.
+ */
+export async function ensureSkill(source: string, destDir: string, version: string): Promise<'installed' | 'updated' | 'kept'> {
+  const target = path.join(destDir, 'SKILL.md')
+  let current: string | null = null
+  try {
+    current = await readFile(target, 'utf8')
+  } catch {
+    current = null
+  }
+  if (current !== null) {
+    const installed = STAMP.exec(current)?.[1]
+    if (installed === undefined || installed === version) return 'kept'
+  }
+  await mkdir(destDir, { recursive: true })
+  const text = (await readFile(source, 'utf8')).trimEnd()
+  await writeFile(target, `${text}\n\n${skillStamp(version)}\n`)
+  return current === null ? 'installed' : 'updated'
 }
 
 /** Claude Code's personal skills folder, which agents in Deska read. */

@@ -2,7 +2,7 @@ import { mkdtemp, readFile, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { installSkill, keysPath, parseEditUrl, readKeys, saveKey } from './files.ts'
+import { ensureSkill, installSkill, keysPath, parseEditUrl, readKeys, saveKey } from './files.ts'
 import { toPanelInput } from './panel-input.ts'
 
 const temp = () => mkdtemp(path.join(tmpdir(), 'zene-cli-'))
@@ -27,8 +27,27 @@ describe('zene CLI files', () => {
     const dir = await temp()
     const source = path.join(dir, 'source.md')
     await writeFile(source, '# Zene')
-    const target = await installSkill(source, path.join(dir, 'skills', 'zene'))
-    expect(await readFile(target, 'utf8')).toBe('# Zene')
+    const target = await installSkill(source, path.join(dir, 'skills', 'zene'), '0.1.0')
+    expect(await readFile(target, 'utf8')).toBe('# Zene\n\n<!-- zene-skill 0.1.0 -->\n')
+  })
+
+  it('RF-05 installs the skill by itself the first time and updates only a copy it wrote', async () => {
+    const dir = await temp()
+    const source = path.join(dir, 'source.md')
+    const dest = path.join(dir, 'skills', 'zene')
+    const target = path.join(dest, 'SKILL.md')
+    await writeFile(source, '# Zene v1')
+    expect(await ensureSkill(source, dest, '0.1.0')).toBe('installed')
+    expect(await ensureSkill(source, dest, '0.1.0')).toBe('kept')
+
+    await writeFile(source, '# Zene v2')
+    expect(await ensureSkill(source, dest, '0.2.0')).toBe('updated')
+    expect(await readFile(target, 'utf8')).toBe('# Zene v2\n\n<!-- zene-skill 0.2.0 -->\n')
+
+    // The person rewrote it: no stamp, so a newer CLI leaves it alone.
+    await writeFile(target, '# My own Zene skill')
+    expect(await ensureSkill(source, dest, '0.3.0')).toBe('kept')
+    expect(await readFile(target, 'utf8')).toBe('# My own Zene skill')
   })
 
   it('RF-05 prints the panel input with flat walls', () => {

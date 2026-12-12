@@ -6,16 +6,16 @@ lo arman en 3D: se recorre en el celular, se ve en la mesa con realidad aumentad
 
 Necesita Node 22 o más nuevo.
 
-## En Deska, en tres pasos
+## En Deska, en dos pasos
 
 1. En Deska, instala el panel **Zene · Mis escenas** desde Discover
-   ([deska.dev/panels](https://deska.dev/panels)).
-2. Enséñale a tu agente a usar Zene:
-   ```bash
-   npx zene skill    # instala la skill en ~/.claude/skills/zene
-   ```
-3. Pídele a tu agente: «Crea con Zene un templo maya con su plaza y un altar». El agente crea la
+   ([deska.dev/panels](https://deska.dev/panels)) y activa sus permisos.
+2. Pídele a tu agente: «Crea con Zene un templo maya con su plaza y un altar». El agente crea la
    escena, la muestra en el panel y te da el enlace y el QR.
+
+La primera vez que el agente usa `zene`, el CLI instala solo la skill que le enseña el flujo
+completo, en `~/.claude/skills/zene`. Si alguna vez la cambias a mano, el CLI ya no la toca. Para
+que no la instale, usa `ZENE_NO_SKILL=1`; para instalarla a mano, `npx zene skill`.
 
 ## Desde la terminal
 
