@@ -1,8 +1,9 @@
 // Hero: the display title across the full width, then the box on the left and the real 3D scene on the
 // right (next to the box, not under the title: the viewer is dragged and the title must not cover it).
-// On wide screens (xl) the viewer is a layer behind the whole section, from under the box to the right edge, so a
-// zoomed-in scene is not cut by a small frame: its edges fade out, the title lets drags through and the
-// box stays on top. On tablets and phones the scene goes under the box. Entrance in parts, once, CSS only.
+// On wide screens (xl) the viewer is a layer behind the whole section, from under the box past the right
+// edge (the section clips it), so a zoomed-in scene is not cut by a small frame: its edges fade out, the
+// title lets drags through and the box stays on top. Its right edge (24% - 636px) keeps the layer centered
+// on the old right column (50% + 318px), so the scene and its controls sit where they did. On tablets and phones the scene goes under the box. Entrance in parts, once, CSS only.
 
 import type { ReactNode } from 'react'
 import type { Translate } from '../../lib/i18n.ts'
@@ -32,7 +33,7 @@ export function Hero({ t, ask, viewer }: { t: Translate; ask: ReactNode; viewer:
             {ask}
           </div>
         </div>
-        <div className={`${heroEnter} motion-safe:[animation-duration:calc(var(--duration-in)*3)] lg:-mr-12 xl:absolute xl:inset-y-0 xl:right-0 xl:left-[24%] xl:z-0 xl:mr-0`} style={heroDelay(4)}>
+        <div className={`${heroEnter} motion-safe:[animation-duration:calc(var(--duration-in)*3)] lg:-mr-12 xl:absolute xl:inset-y-0 xl:right-[calc(24%-636px)] xl:left-[24%] xl:z-0 xl:mr-0`} style={heroDelay(4)}>
           {viewer}
         </div>
       </div>

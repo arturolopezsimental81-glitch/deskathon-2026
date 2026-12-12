@@ -18,9 +18,6 @@ const TOUR_DWELL_MS = 3400
 const HOLD_MS = 1200
 const FADE_OUT_MS = 150
 const ZOOM_STEPS = 3
-// On xl the viewer layer starts at 24% of the section; this is the center of the hero's old right column
-// (50vw + 318px from the page's left edge), so the controls stay where they were.
-const XL_CONTROLS = 'xl:left-[calc(34.21%+318px)]'
 
 const frames = (n: number) =>
   new Promise<void>((resolve) => {
@@ -368,9 +365,9 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
             {t('landing.viewer.error.body')}
           </Notice>
         ) : null}
-        {defined ? <ViewerBar t={t} auto={auto && !reduce} canFullscreen={canFullscreen} controls={HERO_VIEWER_ID} onAction={act} className={XL_CONTROLS} /> : null}
+        {defined ? <ViewerBar t={t} auto={auto && !reduce} canFullscreen={canFullscreen} controls={HERO_VIEWER_ID} onAction={act} /> : null}
       </div>
-      <div className={cn('grid justify-items-center gap-4 xl:absolute xl:bottom-5 xl:w-max xl:-translate-x-1/2', XL_CONTROLS)}>
+      <div className="grid justify-items-center gap-4 xl:absolute xl:bottom-5 xl:left-1/2 xl:w-max xl:-translate-x-1/2">
         {defined ? (
           <ViewButtons t={t} pressed={pressed} touring={touring} controls={HERO_VIEWER_ID} onView={(v) => setView(v)} onTour={toggleTour} />
         ) : null}
