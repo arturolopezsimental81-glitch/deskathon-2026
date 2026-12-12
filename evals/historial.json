@@ -298,5 +298,175 @@
         ]
       }
     ]
+  },
+  {
+    "date": "2026-12-12T06:39:49.525Z",
+    "prompts": [
+      "planner-v1",
+      "fixer-v1",
+      "editor-v1"
+    ],
+    "passed": 1,
+    "total": 1,
+    "cost_usd": 0.029691,
+    "results": [
+      {
+        "id": "demo-maya",
+        "kind": "demo",
+        "passed": true,
+        "failures": [],
+        "cost_usd": 0.029691,
+        "objects": 34,
+        "rejects": 0,
+        "fixes": 0,
+        "issues_left": 0,
+        "invented_ids": [],
+        "planner_tools": null,
+        "model_calls": 1,
+        "seconds": 23,
+        "reply": "Armé una plaza maya con una pirámide escalonada al fondo, un altar al centro de la plaza, estelas, braseros y vegetación alrededor. La entrada está al sur con un camino libre hasta el altar.",
+        "slug": "eval-29669990",
+        "scene_id": "5d62fc37-2ec3-4ed9-837b-9ac736af3522",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12T06:40:49.318Z",
+    "prompts": [
+      "planner-v1",
+      "fixer-v1",
+      "editor-v1"
+    ],
+    "passed": 0,
+    "total": 1,
+    "cost_usd": 0.032437,
+    "results": [
+      {
+        "id": "trap-dense",
+        "kind": "trap",
+        "passed": false,
+        "failures": [
+          "1 issue(s) left"
+        ],
+        "cost_usd": 0.032437,
+        "objects": 21,
+        "rejects": 3,
+        "fixes": 3,
+        "issues_left": 1,
+        "invented_ids": [],
+        "planner_tools": null,
+        "model_calls": 4,
+        "seconds": 57.8,
+        "reply": "Construí un altar maya de piedra con cuatro torres de ofrendas, cada una con cinco piezas apiladas en tamaños distintos (mitad, tres cuartos, normal, uno y medio y doble).",
+        "slug": "eval-ce61fbae",
+        "scene_id": "04cfeeea-de54-432d-961e-64ad5de853b2",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12T06:41:44.783Z",
+    "prompts": [
+      "planner-v1",
+      "fixer-v1",
+      "editor-v1"
+    ],
+    "passed": 1,
+    "total": 1,
+    "cost_usd": 0.026711,
+    "results": [
+      {
+        "id": "trap-dense",
+        "kind": "trap",
+        "passed": true,
+        "failures": [],
+        "cost_usd": 0.026711,
+        "objects": 21,
+        "rejects": 3,
+        "fixes": 3,
+        "issues_left": 0,
+        "invented_ids": [],
+        "planner_tools": null,
+        "model_calls": 4,
+        "seconds": 38,
+        "reply": "Construí un altar maya al centro con cuatro torres de ofrendas en las esquinas, cada una con cinco piezas distintas apiladas, algunas al doble de tamaño y otras a la mitad.",
+        "slug": "eval-baa5378f",
+        "scene_id": "0d6c9017-a539-4e35-9b5d-03f64303ff26",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12T06:42:19.996Z",
+    "prompts": [
+      "planner-v1",
+      "fixer-v1",
+      "editor-v1"
+    ],
+    "passed": 1,
+    "total": 1,
+    "cost_usd": 0.02627,
+    "results": [
+      {
+        "id": "trap-dense",
+        "kind": "trap",
+        "passed": true,
+        "failures": [],
+        "cost_usd": 0.02627,
+        "objects": 21,
+        "rejects": 2,
+        "fixes": 2,
+        "issues_left": 0,
+        "invented_ids": [],
+        "planner_tools": null,
+        "model_calls": 3,
+        "seconds": 33.7,
+        "reply": "Construí un altar maya al centro con cuatro torres de ofrendas en las esquinas. Cada torre tiene cinco piezas distintas apiladas, unas al doble de tamaño y otras a la mitad.",
+        "slug": "eval-f6cea18a",
+        "scene_id": "3d97135b-ab6e-4028-b035-a6922434ba5a",
+        "timeline": [
+          "planner:plan",
+          "placer:plan/search",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:reject",
+          "validator:fix",
+          "reviewer:plan/check",
+          "validator:plan/build",
+          "reviewer:done"
+        ]
+      }
+    ]
   }
 ]
