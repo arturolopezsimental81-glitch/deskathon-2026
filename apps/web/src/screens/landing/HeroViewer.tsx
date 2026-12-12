@@ -23,6 +23,13 @@ const ZOOM_STEPS = 3
 const XL_QUERY = '(min-width: 1280px)'
 const OLD_FRAME_PX = 429
 const wideFov = (height: number) => (2 * Math.atan((height / OLD_FRAME_PX) * Math.tan((HERO_FOV * Math.PI) / 360)) * 180) / Math.PI
+// The wide canvas is xl:h-[740px]. Starting from its field of view (not the old frame's) avoids a first
+// frame where the scene shows big and then shrinks once the ResizeObserver measures the canvas.
+const WIDE_CANVAS_PX = 740
+const firstFov = () =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(XL_QUERY).matches
+    ? Number(wideFov(WIDE_CANVAS_PX).toFixed(1))
+    : HERO_FOV
 
 const frames = (n: number) =>
   new Promise<void>((resolve) => {
@@ -42,7 +49,7 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
   const box = useRef<HTMLDivElement | null>(null)
   const mvRef = useRef<HTMLElement | null>(null)
   const [webgl] = useState(hasWebGl)
-  const [fov, setFov] = useState(HERO_FOV)
+  const [fov, setFov] = useState(firstFov)
   const [defined, setDefined] = useState(false)
   const [shown, setShown] = useState<SceneKey>(scene)
   const [swapping, setSwapping] = useState(false)
@@ -338,7 +345,7 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
   }
 
   const tourStop = tourIndex !== null ? SCENES.templo.tour[tourIndex] : undefined
-  const poster = <img src={sc.poster} width={960} height={640} alt={alt} className="size-full object-contain" />
+  const poster = <img src={sc.poster} width={960} height={640} alt={alt} className="size-full object-contain xl:absolute xl:inset-0 xl:m-auto xl:h-[429px] xl:w-auto" />
 
   return (
     <figure className="grid w-full justify-items-center gap-4 xl:relative xl:block xl:h-full">
