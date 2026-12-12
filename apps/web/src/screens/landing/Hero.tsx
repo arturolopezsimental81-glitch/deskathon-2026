@@ -3,7 +3,8 @@
 // On wide screens (xl) the viewer is a layer behind the whole section, from under the box past the right
 // edge (the section clips it), so a zoomed-in scene is not cut by a small frame: its edges fade out, the
 // title lets drags through and the box stays on top. Its right edge (24% - 636px) keeps the layer centered
-// on the old right column (50% + 318px), so the scene and its controls sit where they did. On tablets and phones the scene goes under the box. Entrance in parts, once, CSS only.
+// on the old right column (50% + 318px), so the scene and its controls sit where they did. The section
+// keeps its old height (about 1040 px). On tablets and phones the scene goes under the box. Entrance in parts, once, CSS only.
 
 import type { ReactNode } from 'react'
 import type { Translate } from '../../lib/i18n.ts'
@@ -12,7 +13,7 @@ import { WRAP } from './Section.tsx'
 
 export function Hero({ t, ask, viewer }: { t: Translate; ask: ReactNode; viewer: ReactNode }) {
   return (
-    <section aria-labelledby="landing-title" className="stage relative pt-24 xl:overflow-hidden pb-16 sm:pt-30 sm:pb-22 lg:pt-38 lg:pb-28">
+    <section aria-labelledby="landing-title" className="stage relative pt-24 xl:min-h-[1040px] xl:overflow-hidden pb-16 sm:pt-30 sm:pb-22 lg:pt-38 lg:pb-28">
       <div className={`${WRAP} grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:items-start`}>
         <h1
           id="landing-title"
