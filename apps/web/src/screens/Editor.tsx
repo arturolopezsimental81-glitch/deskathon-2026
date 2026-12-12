@@ -2,19 +2,28 @@
 // Conversation and agents' timeline on the left, the live scene on the right, the share card at the end.
 // The timeline is polled from the API every 2 s while a version is being built.
 
-import { AgentTimeline, Button, EditorLayout, GenerationProgress, Logo, Notice, PromptBox, ShareCard } from '@zene/ui'
+import { AgentTimeline, Button, EditorLayout, GenerationProgress, Logo, Notice, PromptBox, ShareCard, type TimelineStep } from '@zene/ui'
 import QRCode from 'qrcode'
 import type { SceneViewHandle } from '@zene/viewer'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Api, SceneEvent, SceneVersion } from '../lib/api.ts'
 import { createCapturer } from '../lib/capture.ts'
 import { useDictation } from '../lib/dictation.ts'
-import { apiErrorText, useLang, type ApiError } from '../lib/i18n.ts'
+import { apiErrorText, useLang, type ApiError, type MessageKey } from '../lib/i18n.ts'
 import { recallScene, rememberScene, type SceneMemory } from '../lib/scene-memory.ts'
 import { progressOf, sculptPending, toTimelineSteps, workState } from '../lib/timeline.ts'
 import { progressLabels, promptLabels, shareLabels, timelineLabels } from '../lib/ui-labels.ts'
 import { LangSwitch } from '../components/LangSwitch.tsx'
 import { SceneModel } from './SceneModel.tsx'
+
+/** Agent steps shown over the 3D stage on phones while the scene is built. */
+const PHONE_STAGE_STEPS = 2
+
+/** The last steps for the phone stage. Before the first event, the Planificador is shown reading the request. */
+function phoneSteps(steps: TimelineStep[], t: (key: MessageKey) => string): TimelineStep[] {
+  if (steps.length > 0) return steps.slice(-PHONE_STAGE_STEPS)
+  return [{ id: 'planning', agent: 'Planificador', kind: 'loading', time: t('editor.phone.now'), message: t('editor.phone.planning') }]
+}
 
 const POLL_MS = 2000
 /** Slower polling while Meshy makes the missing piece of a scene that is already on screen. */
@@ -186,6 +195,7 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
           <AgentTimeline steps={steps} labels={timelineLabels(t, lang)} />
           {working ? (
             <GenerationProgress
+              className="hidden md:grid"
               step={progress.step}
               percent={progress.percent}
               rejection={progress.rejected ? t('editor.rejection') : undefined}
@@ -235,7 +245,20 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
           labels={promptLabels(t)}
         />
       }
-      stage={<SceneModel url={latest?.web_glb ?? null} className="size-full" viewerRef={viewerRef} onReady={onModelReady} />}
+      stage={
+        <div className="relative size-full">
+          <SceneModel url={latest?.web_glb ?? null} className="size-full" viewerRef={viewerRef} onReady={onModelReady} />
+          {working ? (
+            // Phone only: the timeline sits below the fold, so the stage shows the progress and the last
+            // agent steps while the scene is built (jurado-3 #7). Hidden from screen readers: the full
+            // timeline below already announces each step.
+            <div aria-hidden="true" className="absolute inset-x-2 bottom-2 grid gap-2 rounded-lg border bg-background/90 p-3 backdrop-blur-sm md:hidden">
+              <GenerationProgress step={progress.step} percent={progress.percent} rejection={progress.rejected ? t('editor.rejection') : undefined} labels={progressLabels(t)} />
+              <AgentTimeline steps={phoneSteps(steps, t)} live={false} labels={timelineLabels(t, lang)} />
+            </div>
+          ) : null}
+        </div>
+      }
       phoneActions={
         state === 'ready' && memory ? (
           <>

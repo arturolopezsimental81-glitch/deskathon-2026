@@ -24,7 +24,7 @@ export function EditorLayout({
     <div className={cn('grid min-h-dvh bg-background md:h-dvh md:grid-cols-[420px_1fr] md:grid-rows-[auto_1fr]', className)}>
       {header ? <div className="px-4 pt-4 md:col-span-2 md:px-6">{header}</div> : null}
       <div className="p-3 md:order-2 md:p-6 md:pl-0">
-        <div className="aspect-[4/5] md:aspect-auto md:h-full">{stage}</div>
+        <div className="aspect-square md:aspect-auto md:h-full">{stage}</div>
       </div>
       <div className="flex min-h-0 flex-col md:order-1">
         <div className="min-h-0 flex-1 overflow-y-auto px-4 md:px-6 md:pt-2">{conversation}</div>
