@@ -96,6 +96,16 @@ Los paquetes de prueba y los pasos están en `panel-pruebas/LEEME.md`. Pruebas d
 | `<model-viewer>` carga el .glb (escritorio, Chrome sin interfaz, HTTP local) | ✓ | 2026-12-10 23:20: `modelo cargado ✓`, `canActivateAR: false`, lo esperado en escritorio. Comprueba el paquete, no la AR |
 | `<model-viewer>` con .glb en AR, Android sobre HTTPS | ✓ | 2026-12-11: probado por René en su teléfono Android; la caja aparece en AR. Falta anotar modelo, versión de Android y navegador |
 
+## Comportamiento de Deska que no es de Zene
+
+- **"Subagentes trabajando" que no termina (2026-12-11, Deska 2.10.0, Linux).** Toda tarea con
+  Claude Code muestra una fila "Claude Code · proceso aparte" y el contador sigue corriendo después
+  de la respuesta. Se reproduce con una tarea que solo dice "Hola", sin skill ni panel. Deska detecta
+  procesos de agentes lanzados por su cuenta ([Agent threads](https://deska.dev/docs/agent-threads)).
+  Todo indica que cuenta el propio proceso de la tarea. No gasta uso: el uso se cuenta por turno, y
+  Deska cierra la sesión inactiva a los 30 minutos. Se puede presionar Detener sin perder la escena.
+  Reportado a Deska.
+
 ## Pendientes
 
 - Prueba del cubo con WebGL y anotar el resultado aquí.
