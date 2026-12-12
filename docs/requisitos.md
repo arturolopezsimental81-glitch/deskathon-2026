@@ -58,7 +58,7 @@ criterio de la rúbrica que mueve cada uno, está en `docs/requerimientos.md`.
   del plan cuando el catálogo no tiene la pieza.
 - **Prueba**: prueba unitaria del generador (número de escalones, altura, base).
 - **Prioridad**: Should
-- **Estado**: pendiente
+- **Estado**: recortado (11 dic). La pirámide sale con bloques del catálogo y Meshy cubre la pieza que falta
 
 ### RF-07 · Agente probador
 - **Hecho cuando**: el probador recorre la escena desde la entrada y confirma que se

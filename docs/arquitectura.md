@@ -278,7 +278,7 @@ Pruebas (resultado al 11 dic):
 - **Versión de `sdk`**: 8, confirmada en la prueba del cubo (ADR-0006).
 - **Red del paquete B**: no se probó; el paquete B quedó recortado.
 - **AR en Android** con model-viewer sobre HTTPS: pasó con la caja de prueba y con una escena real.
-- **Pirámide maya hecha por código** (M-5): pendiente. La pirámide sale con bloques del catálogo de Kenney.
+- **Pirámide maya hecha por código** (M-5): recortada. La pirámide sale con bloques del catálogo de Kenney.
 - **Tiempo de captura**: ya no aplica, no hay renderer (D-5).
 
 ## Fuentes
