@@ -95,20 +95,24 @@ zene llega a Deska en dos piezas que trabajan juntas:
 ### Instalar el panel
 
 El panel `zene-scenes` 0.1.0 ya se envió a revisión del Marketplace de Deska. Cuando lo
-aprueben, se instalará desde **Discover**. Mientras tanto, se carga a mano en dos pasos:
+aprueben, se instalará desde **Discover**. Mientras tanto, se carga a mano en un paso:
 
-1. Arma la carpeta del panel (Node 22 o más nuevo y pnpm):
+1. Descarga [`zene-mis-escenas-panel.zip`](https://github.com/arturolopezsimental81-glitch/deskathon-2026/releases/download/panel-v1/zene-mis-escenas-panel.zip)
+   del [release `panel-v1`](https://github.com/arturolopezsimental81-glitch/deskathon-2026/releases/tag/panel-v1)
+   (2.5 MB, sin sesión) y descomprímelo.
+2. En Deska: **Marketplace › Yours › My panels › Create a panel › Load a folder** y elige la
+   carpeta descomprimida, la que tiene `panel.json`. Aparece «Zene · Mis escenas». Ábrelo y
+   acepta sus permisos (`agent` y `clipboard-write`).
 
-   ```bash
-   pnpm install
-   pnpm --filter @zene/deska-panel build
-   ```
+Si prefieres armar la carpeta tú (Node 22 o más nuevo y pnpm), el zip es el resultado de:
 
-   Sale `apps/deska-panel/dist/` (unos 5 MB, con `panel.json`, `index.html`, `assets/` y
-   `screenshots/`). Esa carpeta es el panel.
-2. En Deska: **Marketplace › Yours › My panels › Create a panel › Load a folder** y elige
-   `apps/deska-panel/dist`. Aparece «Zene · Mis escenas». Ábrelo y acepta sus permisos
-   (`agent` y `clipboard-write`).
+```bash
+pnpm install
+NODE_OPTIONS=--experimental-strip-types pnpm --filter @zene/deska-panel build
+```
+
+Sale `apps/deska-panel/dist/` (unos 5 MB, con `panel.json`, `index.html`, `assets/` y
+`screenshots/`), y esa carpeta es la que se carga en Deska.
 
 Para probar las acciones sin agente, usa **Try an action** con los JSON de
 [`apps/deska-panel/prueba/`](apps/deska-panel/prueba). Los pasos completos están en
