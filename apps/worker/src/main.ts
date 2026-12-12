@@ -4,6 +4,8 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { hostname } from 'node:os'
 import { workLoop } from './loop.ts'
+import { meshyClient } from './meshy-client.ts'
+import type { MeshyDeps } from './meshy-job.ts'
 import { anthropicClient } from './model-client.ts'
 import { runJob } from './run-job.ts'
 import { supabaseStore } from './supabase-store.ts'
@@ -31,5 +33,15 @@ console.log(`Zene worker ${workerId} waiting for jobs`)
 // the validator's real reject that the video shows.
 const planner = process.env.ZENE_PLANNER === 'v2' ? 'v2' : 'v1'
 console.log(`Planner ${planner}`)
-await workLoop({ store, workerId, signal: controller.signal, handle: (job) => runJob(job, { store, client, planner }) })
+
+// D-6: Meshy makes the one piece the catalog lacks, only with MESHY_ACTIVO=true and a key. The cap of
+// credits per day comes from MESHY_TOPE_CREDITOS_DIA (30 when empty, 6 pieces).
+const DEFAULT_MESHY_CREDITS_PER_DAY = 30
+const meshyKey = process.env.MESHY_API_KEY?.trim()
+const meshyCap = Number(process.env.MESHY_TOPE_CREDITOS_DIA) || DEFAULT_MESHY_CREDITS_PER_DAY
+const meshy: MeshyDeps | undefined =
+  process.env.MESHY_ACTIVO === 'true' && meshyKey ? { store, client: meshyClient(meshyKey), creditsPerDay: meshyCap } : undefined
+if (process.env.MESHY_ACTIVO === 'true' && !meshyKey) console.warn('MESHY_ACTIVO=true but MESHY_API_KEY is empty: Meshy stays off')
+console.log(meshy ? `Meshy on, cap ${meshyCap} credits per day` : 'Meshy off')
+await workLoop({ store, workerId, signal: controller.signal, handle: (job) => runJob(job, { store, client, planner, meshy }) })
 console.log('Zene worker stopped')

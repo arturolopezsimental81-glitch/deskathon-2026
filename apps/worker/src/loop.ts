@@ -2,10 +2,11 @@
 // queue twice more with a short wait; after the third attempt the job and its scene are failed and the
 // timeline gets an 'error' event with the reason.
 
+import { DeferJob, MAX_ATTEMPTS } from './job-errors.ts'
 import { PermanentJobError } from './run-job.ts'
 import type { Job, WorkerStore } from './store.ts'
 
-export const MAX_ATTEMPTS = 3
+export { MAX_ATTEMPTS }
 export const RETRY_DELAY_MS = 5_000
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 1000)
@@ -25,6 +26,13 @@ export async function processNext(
     await store.finishJob(job.id)
     console.log(`Job ${job.id} done`)
   } catch (error) {
+    if (error instanceof DeferJob) {
+      // Waiting is not a failure: the attempt is given back and the scene is never failed for it.
+      const runAfter = new Date(now() + error.delayMs)
+      if (store.deferJob) await store.deferJob(job.id, runAfter, Math.max(0, job.attempt - 1))
+      else await store.retryJob(job.id, error.message, runAfter)
+      return true
+    }
     const reason = errorText(error)
     const permanent = error instanceof PermanentJobError
     if (!permanent && job.attempt < MAX_ATTEMPTS) {

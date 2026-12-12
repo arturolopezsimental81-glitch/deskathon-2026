@@ -11,12 +11,14 @@ import { createCapturer } from '../lib/capture.ts'
 import { useDictation } from '../lib/dictation.ts'
 import { apiErrorText, useLang, type ApiError } from '../lib/i18n.ts'
 import { recallScene, rememberScene, type SceneMemory } from '../lib/scene-memory.ts'
-import { progressOf, toTimelineSteps, workState } from '../lib/timeline.ts'
+import { progressOf, sculptPending, toTimelineSteps, workState } from '../lib/timeline.ts'
 import { progressLabels, promptLabels, shareLabels, timelineLabels } from '../lib/ui-labels.ts'
 import { LangSwitch } from '../components/LangSwitch.tsx'
 import { SceneModel } from './SceneModel.tsx'
 
 const POLL_MS = 2000
+/** Slower polling while Meshy makes the missing piece of a scene that is already on screen. */
+const SCULPT_POLL_MS = 5000
 const COPIED_MS = 2000
 // Gives the camera rig a few frames to frame the scene before the capture.
 const CAPTURE_DELAY_MS = 800
@@ -64,6 +66,7 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
 
   const state = workState(events, sinceId)
   const progress = progressOf(events, sinceId)
+  const sculpting = state === 'ready' && sculptPending(events)
 
   // W-2: once a ready version is on screen, save its capture (once per version).
   const capture = useMemo(() => createCapturer((version, image) => api.saveScreenshot(id, editKey, version, image)), [api, id, editKey])
@@ -93,13 +96,14 @@ export function Editor({ api, id, editKey }: { api: Api; id: string; editKey: st
     if (ver.ok) setLatest(ver.value[0] ?? null)
   }, [api, id])
 
-  // Poll while a version is being built; stop once it is ready or failed.
+  // Poll while a version is being built; stop once it is ready or failed. A ready scene waiting for its
+  // Meshy piece keeps polling, slower, until the version with the piece arrives (D-6).
   useEffect(() => {
     void refresh()
-    if (state !== 'working') return
-    const timer = setInterval(() => void refresh(), POLL_MS)
+    if (state !== 'working' && !sculpting) return
+    const timer = setInterval(() => void refresh(), sculpting ? SCULPT_POLL_MS : POLL_MS)
     return () => clearInterval(timer)
-  }, [refresh, state])
+  }, [refresh, state, sculpting])
 
   useEffect(() => {
     if (!shareUrl) return

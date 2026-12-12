@@ -14,5 +14,8 @@ dominio público, sin atribución obligatoria. Igual le damos el crédito a Kenn
 
 La licencia de cada paquete se confirmó en su `License.txt` el 10 de diciembre de 2026.
 
-Los modelos que faltan en estos paquetes los genera Meshy durante la creación de la escena.
-Cada uno queda registrado en la tabla `assets` con `origin = 'meshy'`.
+Cuando Meshy está encendido en el worker (`MESHY_ACTIVO=true`), el planificador puede pedir una
+pieza que no está en estos paquetes, a lo más una por escena. La genera la API de Meshy
+([meshy.ai](https://www.meshy.ai)) como malla sin textura (modelo `meshy-t2.5`), el worker la
+pinta de un solo color y la guarda en la tabla `assets` con `origin = 'meshy'`. Mientras se
+hace, la escena la muestra como una caja.

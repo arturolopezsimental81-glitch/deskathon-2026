@@ -7,7 +7,9 @@ import { MAX_ATTEMPTS, processNext } from './loop.ts'
 import type { LlmCall, ModelClient, ModelResponse } from './model-client.ts'
 import { PLACEHOLDER_CATALOG } from './placeholder.ts'
 import { PLANNER_MODEL } from './planner.ts'
+import { DeferJob } from './job-errors.ts'
 import { runJob } from './run-job.ts'
+import { fakeMeshyClient, memoryMeshyStore } from './testing/meshy-fakes.ts'
 import type { GlbUrls, Job, SceneRow, TimelineEvent, WorkerStore } from './store.ts'
 
 const catalog: CatalogEntry[] = [
@@ -278,5 +280,123 @@ describe('RNF-WRK-02 retries', () => {
     await processNext(store, 'w1', handler(store, client))
     expect(state.jobs[0]?.status).toBe('failed')
     expect(state.jobs[0]?.attempt).toBe(1)
+  })
+})
+
+describe('RF-MSH-01 Meshy in create_scene', () => {
+  const piece = { name: 'Reclining Chac Mool stone statue', label: 'Chac Mool', tags: ['maya'], w: 1, d: 1, height: 1, x: 1, z: 1, rot: 0, color: '#b8a98a' }
+
+  it('RF-MSH-01 the planner asks for a piece: v1 has it as a box, the request comes before done and the job is queued after', async () => {
+    const { store, state, addJob } = memoryStore()
+    const meshy = memoryMeshyStore()
+    const { client: meshyApi } = fakeMeshyClient([])
+    const { client, models } = fakeClient({ [PLANNER_MODEL]: [{ ...plan, missing_piece: piece }] })
+    addJob('create_scene')
+    await processNext(store, 'w1', (job) => runJob(job, { store, client, meshy: { store: meshy.store, client: meshyApi, creditsPerDay: 30 } }))
+
+    expect(models).toEqual([PLANNER_MODEL])
+    expect(state.scene.doc?.objects.map((o) => o.asset)).toContain('meshy/reclining_chac_mool_stone_statue')
+    expect(state.scene.status).toBe('ready')
+    const order = state.events.map((e) => `${e.agent}:${String(e.data['step'] ?? e.kind)}`)
+    expect(order.indexOf('meshy:sculpt')).toBeLessThan(order.indexOf('reviewer:done'))
+    expect(meshy.state.jobs).toMatchObject([{ kind: 'meshy_asset', sceneId: 'scene-1', payload: { asset_id: 'meshy/reclining_chac_mool_stone_statue' } }])
+    expect(meshy.state.assets.has('meshy/reclining_chac_mool_stone_statue')).toBe(true)
+  })
+
+  it('RF-MSH-01 with Meshy off the planner is not offered the piece and nothing is queued', async () => {
+    const { store, state, addJob } = memoryStore()
+    const requests: unknown[] = []
+    const { client: base } = fakeClient({ [PLANNER_MODEL]: [{ ...plan, missing_piece: piece }] })
+    const client: ModelClient = {
+      create: async (req) => {
+        requests.push(req)
+        return base.create(req)
+      },
+    }
+    addJob('create_scene')
+    await processNext(store, 'w1', handler(store, client))
+    expect(JSON.stringify(requests[0])).not.toContain('missing_piece')
+    expect(state.scene.doc?.objects.map((o) => o.asset)).not.toContain('meshy/reclining_chac_mool_stone_statue')
+  })
+})
+
+describe('RF-MSH-01 waiting on Meshy', () => {
+  it('RF-MSH-01 a deferred job goes back to the queue, gives its attempt back and never fails the scene', async () => {
+    const { store, state, addJob } = memoryStore()
+    state.scene.status = 'ready'
+    const deferred: { attempt: number; at: number }[] = []
+    const withDefer: WorkerStore = {
+      ...store,
+      deferJob: async (_id, runAfter, attempt) => {
+        deferred.push({ attempt, at: runAfter.getTime() })
+      },
+    }
+    addJob('meshy_asset')
+    for (let i = 0; i < MAX_ATTEMPTS + 2; i++) {
+      state.jobs[0]!.status = 'queued'
+      await processNext(withDefer, 'w1', async () => {
+        throw new DeferJob(10_000)
+      }, () => 1_000)
+    }
+    expect(deferred).toHaveLength(MAX_ATTEMPTS + 2)
+    expect(deferred[0]).toEqual({ attempt: 0, at: 11_000 })
+    expect(state.scene.status).toBe('ready')
+    expect(state.events).toEqual([])
+  })
+})
+
+describe('RF-MSH-01 Meshy problems never fail the scene', () => {
+  const piece = { name: 'Reclining Chac Mool stone statue', label: 'Chac Mool', tags: ['maya'], w: 1, d: 1, height: 1, x: 1, z: 1, rot: 0, color: '#b8a98a' }
+
+  it('RF-MSH-01 if the database fails while asking for the piece, the scene is still ready with a box', async () => {
+    const { store, state, addJob } = memoryStore()
+    const meshy = memoryMeshyStore()
+    meshy.store.claimMeshyTask = async () => {
+      throw new Error('database down')
+    }
+    const { client: meshyApi } = fakeMeshyClient([])
+    const { client } = fakeClient({ [PLANNER_MODEL]: [{ ...plan, missing_piece: piece }] })
+    addJob('create_scene')
+    await processNext(store, 'w1', (job) => runJob(job, { store, client, meshy: { store: meshy.store, client: meshyApi, creditsPerDay: 30 } }))
+    expect(state.jobs[0]?.status).toBe('done')
+    expect(state.scene.status).toBe('ready')
+    expect(state.events.some((e) => e.data['status'] === 'skipped')).toBe(true)
+    expect(meshy.state.jobs).toEqual([])
+  })
+
+  it('RNF-MSH-01 with no credits left today the planner is not offered the piece', async () => {
+    const { store, addJob } = memoryStore()
+    const meshy = memoryMeshyStore()
+    const requests: unknown[] = []
+    const { client: base } = fakeClient({ [PLANNER_MODEL]: [plan] })
+    const client: ModelClient = {
+      create: async (req) => {
+        requests.push(req)
+        return base.create(req)
+      },
+    }
+    addJob('create_scene')
+    await processNext(store, 'w1', (job) => runJob(job, { store, client, meshy: { store: meshy.store, client: fakeMeshyClient([]).client, creditsPerDay: 4 } }))
+    expect(JSON.stringify(requests[0])).not.toContain('missing_piece')
+  })
+
+  it('RF-MSH-01 a rebuild with the piece that keeps failing leaves the scene ready, not failed', async () => {
+    const { store, state, addJob } = memoryStore({ doc: storedDoc(), version: 1 })
+    state.scene.status = 'ready'
+    const broken: WorkerStore = {
+      ...store,
+      uploadScene: async () => {
+        throw new Error('storage is down')
+      },
+    }
+    const { client } = fakeClient({})
+    addJob('rebuild', { reason: 'meshy', asset_id: 'meshy/x', label: 'Chac Mool' })
+    for (let i = 0; i < MAX_ATTEMPTS; i++) {
+      state.jobs[0]!.status = 'queued'
+      await processNext(broken, 'w1', handler(broken, client))
+    }
+    expect(state.jobs[0]?.status).toBe('done')
+    expect(state.scene.status).toBe('ready')
+    expect(state.events.at(-1)).toMatchObject({ agent: 'meshy', data: { status: 'skipped', label: 'Chac Mool' } })
   })
 })

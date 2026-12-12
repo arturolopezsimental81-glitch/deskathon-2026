@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createApi, type SceneEvent } from './api.ts'
 import { createCapturer } from './capture.ts'
 import { createPath, parseRoute } from './route.ts'
-import { agentName, progressOf, toTimelineSteps, workState } from './timeline.ts'
+import { agentName, progressOf, sculptPending, toTimelineSteps, workState } from './timeline.ts'
 
 const ev = (id: number, agent: string, kind: string, data?: Record<string, unknown>): SceneEvent => ({ id, ts: '2026-12-10T20:41:00Z', agent, kind, message: 'internal', data })
 
@@ -174,5 +174,35 @@ describe('web', () => {
     const r = await api.saveScreenshot('scene-1', 'k'.repeat(32), 2, 'data:image/png;base64,AAAA')
     expect(r).toEqual({ ok: true, value: { ok: true, screenshot: 'https://x/shot.png' } })
     expect(sent).toMatchObject({ url: expect.stringMatching(/\/scenes\/scene-1\/screenshot$/), body: { key: 'k'.repeat(32), version: 2, image: 'data:image/png;base64,AAAA' } })
+  })
+})
+
+describe('D-6 Meshy in the timeline', () => {
+  const sculpt = (id: number, status: string, reason?: string) => ev(id, 'meshy', 'plan', { step: 'sculpt', status, label: 'Chac Mool', ...(reason ? { reason } : {}) })
+  const NOW = new Date('2026-12-10T20:45:00Z').getTime()
+
+  it('D-6 says what Meshy did, in Spanish and English, under the Constructor', () => {
+    const steps = toTimelineSteps([sculpt(1, 'requested'), sculpt(2, 'ready'), sculpt(3, 'skipped', 'cap')])
+    expect(steps.map((s) => s.agent)).toEqual(['Constructor', 'Constructor', 'Constructor'])
+    expect(steps[0]?.message).toBe('Pedí a Meshy la pieza que falta: Chac Mool. Mientras se hace, sale como caja.')
+    expect(steps[2]?.message).toBe('La pieza Chac Mool se queda como caja. Se llegó al tope de piezas de hoy.')
+    expect(toTimelineSteps([sculpt(1, 'ready')], 'en')[0]?.message).toContain('made with Meshy arrived: Chac Mool')
+  })
+
+  it('D-6 a Meshy note after done keeps the scene ready, and the editor keeps polling until the new version', () => {
+    const created = [ev(1, 'planner', 'plan'), sculpt(2, 'requested'), ev(3, 'reviewer', 'done')]
+    expect(workState(created)).toBe('ready')
+    expect(sculptPending(created, NOW)).toBe(true)
+    const arrived = [...created, sculpt(4, 'ready')]
+    expect(workState(arrived)).toBe('ready')
+    expect(sculptPending(arrived, NOW)).toBe(true)
+    const rebuilt = [...arrived, ev(5, 'validator', 'plan', { step: 'build' }), ev(6, 'reviewer', 'done')]
+    expect(sculptPending(rebuilt, NOW)).toBe(false)
+    expect(sculptPending([...created, sculpt(4, 'skipped', 'failed')], NOW)).toBe(false)
+    expect(workState([...created, sculpt(4, 'skipped', 'failed')])).toBe('ready')
+  })
+
+  it('D-6 a request with no answer for 20 minutes stops the polling', () => {
+    expect(sculptPending([sculpt(1, 'requested')], NOW + 20 * 60_000)).toBe(false)
   })
 })

@@ -29,6 +29,9 @@
 | `VITE_ENTRADA_LIBRE` | `true` (argumento de build) |
 | `CONFIAR_PROXY` | `ultimo` en EasyPanel y Vercel, `cloudflare` si hay Cloudflare delante |
 | `IA_TOPE_DIARIO_TOKENS` | [[tope acordado en el ADR-0002]] |
+| `MESHY_ACTIVO` | `true` para que el worker pida la pieza que falta. Para apagar Meshy: `false` y reiniciar el worker. Las escenas siguen como antes y la pieza sale de catálogo |
+| `MESHY_API_KEY` | La clave dedicada a Zene, solo en el servicio del worker |
+| `MESHY_TOPE_CREDITOS_DIA` | `30` (6 piezas). Al llegar, la pieza se queda como caja y la línea de tiempo lo dice |
 
 ## Antes del congelamiento de código
 

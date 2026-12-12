@@ -41,9 +41,11 @@ export interface WorkerStore {
   /** Puts the job back in the queue to run again after `runAfter`. */
   retryJob(jobId: string, error: string, runAfter: Date): Promise<void>
   failJob(jobId: string, error: string): Promise<void>
+  /** Puts a job that is waiting on something (Meshy) back in the queue without counting the attempt. */
+  deferJob?(jobId: string, runAfter: Date, attempt: number): Promise<void>
 
   getScene(sceneId: string): Promise<SceneRow>
-  setSceneStatus(sceneId: string, status: 'running' | 'failed'): Promise<void>
+  setSceneStatus(sceneId: string, status: 'running' | 'ready' | 'failed'): Promise<void>
   /** Saves a new version: scene_versions row, then the scene points to it and is ready. */
   publishVersion(input: { sceneId: string; doc: SceneDoc; urls: GlbUrls; costUsd: number; messageId: string | null }): Promise<void>
   addMessage(sceneId: string, role: 'user' | 'agent', text: string, version: number | null): Promise<string>
@@ -55,4 +57,49 @@ export interface WorkerStore {
   /** Uploads a file to the public `scenes` bucket and returns its public URL. Never overwrites. */
   uploadScene(path: string, bytes: Uint8Array): Promise<string>
   assets: AssetSource
+}
+
+/** A row of `meshy_tasks`: one Meshy model per normalized name. */
+export interface MeshyTaskRow {
+  id: string
+  meshy_task_id: string | null
+  prompt_norm: string
+  status: 'pending' | 'running' | 'succeeded' | 'failed'
+  asset_id: string | null
+  credits: number | null
+}
+
+/** A catalog row made by Meshy (`origin = 'meshy'`). */
+export interface MeshyAssetRow {
+  id: string
+  pack: 'meshy'
+  name: string
+  tags: string[]
+  category: 'meshy'
+  footprint_w: number
+  footprint_d: number
+  height_m: number
+  tri_count: number
+  glb_path: string
+  thumb_path: null
+  license: string
+  source_url: null
+  origin: 'meshy'
+}
+
+/** What the Meshy step needs besides WorkerStore. Only the Supabase store implements it. */
+export interface MeshyStore {
+  enqueueJob(kind: JobKind, sceneId: string, payload: Record<string, unknown>): Promise<void>
+  getMeshyTask(promptNorm: string): Promise<MeshyTaskRow | null>
+  /** Returns the task for this name, creating it, or setting a failed one back to pending. */
+  claimMeshyTask(promptNorm: string, assetId: string): Promise<MeshyTaskRow>
+  updateMeshyTask(id: string, patch: Partial<Pick<MeshyTaskRow, 'meshy_task_id' | 'status' | 'credits'>>): Promise<void>
+  /** Credits spent or reserved since `since`. A failed task counts only the credits it spent (Meshy refunds its own failures). */
+  meshyCreditsSince(since: Date, perPiece: number): Promise<number>
+  saveAsset(row: MeshyAssetRow): Promise<void>
+  deleteAsset(id: string): Promise<void>
+  /** Uploads to the public `assets` bucket, replacing the file. */
+  uploadAsset(path: string, bytes: Uint8Array): Promise<void>
+  /** Keeps Meshy's original file in the private `meshy-raw` bucket (Meshy deletes it after 3 days). */
+  uploadRaw(path: string, bytes: Uint8Array): Promise<void>
 }

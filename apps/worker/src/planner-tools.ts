@@ -153,7 +153,7 @@ export async function planSceneWithTools(input: {
         const errors = 'errors' in layout ? layout.errors : []
         if (typeof reply !== 'string' || reply.trim() === '') errors.push('reply must be a non-empty text')
         if ('doc' in layout && errors.length === 0) {
-          proposal = { doc: layout.doc, reply: reply as string, calls }
+          proposal = { doc: layout.doc, reply: reply as string, calls, piece: null }
           results.push({ type: 'tool_result', tool_use_id: use.id, content: 'Received.' })
         } else {
           results.push({ type: 'tool_result', tool_use_id: use.id, is_error: true, content: `Not valid:\n- ${errors.join('\n- ')}` })

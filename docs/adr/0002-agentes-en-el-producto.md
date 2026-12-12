@@ -94,8 +94,33 @@ exactamente**, valida y arma.
 |---|---|---|
 | Sonnet 5.5 cuesta 2 / 10 USD y Haiku 5.5 0.10 / 0.50 USD por millón de tokens | Evidencia | Precios de la API de Anthropic, 10 dic 2026 |
 | Una escena cuesta menos de 0.25 USD | Supuesto | Tabla `llm_calls` en los 10 pedidos del banco |
-| Meshy entrega un Chac Mool usable en menos de 5 minutos | Supuesto | Prueba con la cuenta del equipo esta noche, junto a la pirámide |
+| Meshy entrega un Chac Mool usable en menos de 5 minutos | Supuesto | Prueba real con la clave dedicada (pendiente, 11 dic): tiempo de la tarea y `consumed_credits` |
 | Haiku corrige lo que marca el validador en 3 rondas o menos | Supuesto | Contar rondas por escena en el banco de evals |
+
+## Implementación de la pieza que falta (11 dic, noche)
+
+- **Cambió la forma, no la idea.** En lugar de una herramienta `request_meshy`, el planificador
+  v1 (el de producción) devuelve un campo `missing_piece` en su JSON, que puede venir en null.
+  El campo describe una sola pieza: nombre en inglés, nombre corto en el idioma de la persona,
+  celda, giro, huella, alto y un color. El código la mete al `SceneDoc` como `meshy/<nombre>`
+  con esa huella, así el validador y el armado la tratan como cualquier pieza. El planificador
+  v2 con herramientas todavía no la pide.
+- **Meshy**: una sola llamada de malla sin textura, `ai_model: meshy-t2.5`, `should_texture: false`,
+  5 créditos según la página de precios de Meshy del 11 dic. El worker la pinta del color que dio
+  el planificador, para que se vea como el resto del catálogo low-poly.
+- **Sin bloquear la cola**: el job `meshy_asset` consulta la tarea una vez por corrida y se
+  regresa a la cola 10 s después, sin gastar intentos. Un problema con Meshy nunca falla la
+  escena: la caja se queda y la línea de tiempo dice por qué (tope, falla o más de 15 min).
+- **Interruptor**: `MESHY_ACTIVO=true` y `MESHY_API_KEY` en el worker. Sin las dos, Zene funciona
+  como antes y el planificador no ve el campo.
+- **Lo que ve la persona**: el Constructor dice que pidió la pieza a Meshy y que mientras sale
+  como caja, y el editor sigue consultando hasta que llega la versión con la pieza real.
+- **Nunca pagar dos veces**: la tarea pasa a `running` antes de llamar a Meshy. Si la llamada se
+  queda sin respuesta no se repite, porque Meshy pudo haberla aceptado: la pieza se queda como
+  caja. Solo un 429 se reintenta, porque ahí Meshy no cobró. Después de que Meshy entrega, un
+  error de Supabase se reintenta sin volver a pedir el modelo.
+- **Límite conocido**: si Meshy falla, la escena guarda la caja con un id que ya no está en el
+  catálogo. Una edición posterior la ve como `unknown_asset` y el corrector la quita.
 
 ## Pendientes
 

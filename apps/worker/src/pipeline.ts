@@ -8,6 +8,7 @@ import { footprintsOf, type CatalogEntry } from './catalog.ts'
 import { noEmit, type AgentEvent, type Emit } from './events.ts'
 import { fixScene } from './fixer.ts'
 import type { LlmCall, ModelClient } from './model-client.ts'
+import { placePiece, type PlacedPiece } from './missing-piece.ts'
 import { planScene } from './planner.ts'
 import { planSceneWithTools } from './planner-tools.ts'
 
@@ -27,6 +28,10 @@ export interface CreateSceneResult {
   costUsd: number
   /** Set when a cap (8 turns or 0.25 USD) ended the work with issues left. */
   stoppedBy: StopReason | null
+  /** The missing piece, when the planner asked for one and it is still in the scene (RF-MSH-01). */
+  piece?: PlacedPiece
+  /** The catalog the scene was checked with: the job's catalog plus the missing piece. */
+  catalog?: CatalogEntry[]
 }
 
 /** What every agent run gets besides its own input. */
@@ -103,34 +108,43 @@ export async function reviewScene(input: {
 
 /** Runs the agents for a new scene. Throws PlannerError if no valid plan comes out. */
 export async function runCreateScene(
-  input: { prompt: string; catalog: readonly CatalogEntry[]; planner?: PlannerVersion } & AgentRunOptions,
+  input: { prompt: string; catalog: readonly CatalogEntry[]; planner?: PlannerVersion; meshy?: boolean } & AgentRunOptions,
 ): Promise<CreateSceneResult> {
   const budget = input.budget ?? new Budget()
   const { events, record } = eventRecorder(input.emit)
   const planInput = { prompt: input.prompt, catalog: input.catalog, client: input.client, budget }
-  const plan = input.planner === 'v2' ? await planSceneWithTools(planInput) : { ...(await planScene(planInput)), tools: undefined }
+  // The missing piece (Meshy) works with planner v1, the default.
+  const plan =
+    input.planner === 'v2' ? await planSceneWithTools(planInput) : { ...(await planScene({ ...planInput, withPiece: input.meshy })), tools: undefined }
+  const placed = plan.piece ? placePiece(plan.doc, input.catalog, plan.piece) : null
+  const planDoc = placed?.doc ?? plan.doc
+  const catalog = placed?.catalog ?? [...input.catalog]
   await record({
     agent: 'planner',
     kind: 'plan',
-    message: `Planned ${plan.doc.objects.length} object(s)`,
+    message: `Planned ${planDoc.objects.length} object(s)`,
     data: {
-      title: plan.doc.title,
-      objects: plan.doc.objects.length,
-      grid: plan.doc.grid,
+      title: planDoc.title,
+      objects: planDoc.objects.length,
+      grid: planDoc.grid,
       ...(plan.tools ? { tools: plan.tools } : {}),
     },
   })
 
-  const review = await reviewScene({ doc: plan.doc, catalog: input.catalog, client: input.client, budget, record })
+  const review = await reviewScene({ doc: planDoc, catalog, client: input.client, budget, record })
   const calls = [...plan.calls, ...review.calls]
+  // The fixer may have dropped the piece: then there is nothing to ask Meshy for.
+  const piece = placed && review.doc.objects.some((o) => o.asset === placed.piece.assetId) ? placed.piece : undefined
   return {
     doc: review.doc,
     reply: plan.reply,
     issues: review.issues,
-    transforms: computeTransforms(review.doc, footprintsOf(input.catalog)),
+    transforms: computeTransforms(review.doc, footprintsOf(catalog)),
     events,
     calls,
     costUsd: totalCost(calls),
     stoppedBy: review.stoppedBy,
+    ...(piece ? { piece } : {}),
+    catalog,
   }
 }

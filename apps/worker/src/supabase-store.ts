@@ -6,9 +6,13 @@ import type { SceneDoc } from '@zene/scene-core'
 import type { CatalogEntry } from './catalog.ts'
 import type { LlmCall } from './model-client.ts'
 import { callCost } from './pricing.ts'
-import type { Job, SceneRow, WorkerStore } from './store.ts'
+import type { Job, MeshyStore, MeshyTaskRow, SceneRow, WorkerStore } from './store.ts'
 
 const SCENES_BUCKET = 'scenes'
+const ASSETS_BUCKET = 'assets'
+const RAW_BUCKET = 'meshy-raw'
+const MESHY_TASK_COLUMNS = 'id, meshy_task_id, prompt_norm, status, asset_id, credits'
+const UNIQUE_VIOLATION = '23505'
 
 /** versionPaths gives `scenes/{id}/v{n}/...`; the first part is the bucket, not a folder inside it. */
 export function objectKey(path: string): string {
@@ -20,7 +24,7 @@ function check<T>(res: { data: T; error: { message: string } | null }, what: str
   return res.data
 }
 
-export function supabaseStore(url: string, serviceRoleKey: string): WorkerStore {
+export function supabaseStore(url: string, serviceRoleKey: string): WorkerStore & MeshyStore {
   const db: SupabaseClient = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } })
   const io = new NodeIO()
   const glbPaths = new Map<string, string>()
@@ -44,6 +48,58 @@ export function supabaseStore(url: string, serviceRoleKey: string): WorkerStore 
     },
     async failJob(jobId, error) {
       check(await db.from('jobs').update({ status: 'failed', error, locked_by: null }).eq('id', jobId), 'fail job')
+    },
+    async deferJob(jobId, runAfter, attempt) {
+      check(
+        await db
+          .from('jobs')
+          .update({ status: 'queued', error: null, attempt, run_after: runAfter.toISOString(), locked_by: null, locked_at: null })
+          .eq('id', jobId),
+        'defer job',
+      )
+    },
+    async enqueueJob(kind, sceneId, payload) {
+      check(await db.from('jobs').insert({ kind, scene_id: sceneId, payload }), `enqueue ${kind}`)
+    },
+
+    async getMeshyTask(promptNorm) {
+      const row = check(await db.from('meshy_tasks').select(MESHY_TASK_COLUMNS).eq('prompt_norm', promptNorm).maybeSingle(), 'get meshy task')
+      return (row as MeshyTaskRow | null) ?? null
+    },
+    async claimMeshyTask(promptNorm, assetId) {
+      const inserted = await db.from('meshy_tasks').insert({ prompt_norm: promptNorm, asset_id: assetId }).select(MESHY_TASK_COLUMNS).single()
+      if (!inserted.error) return inserted.data as MeshyTaskRow
+      if (inserted.error.code !== UNIQUE_VIOLATION) throw new Error(`claim meshy task: ${inserted.error.message}`)
+      const existing = check(await db.from('meshy_tasks').select(MESHY_TASK_COLUMNS).eq('prompt_norm', promptNorm).single(), 'read meshy task') as MeshyTaskRow
+      if (existing.status !== 'failed') return existing
+      // A failed name gets one more chance; created_at moves so the daily cap counts it again.
+      const reset = { status: 'pending', meshy_task_id: null, credits: null, asset_id: assetId, created_at: new Date().toISOString() }
+      return check(
+        await db.from('meshy_tasks').update(reset).eq('id', existing.id).select(MESHY_TASK_COLUMNS).single(),
+        'reset meshy task',
+      ) as MeshyTaskRow
+    },
+    async updateMeshyTask(id, patch) {
+      check(await db.from('meshy_tasks').update(patch).eq('id', id), 'update meshy task')
+    },
+    async meshyCreditsSince(since, perPiece) {
+      const rows = check(
+        await db.from('meshy_tasks').select('credits, status').gte('created_at', since.toISOString()),
+        'meshy credits',
+      ) as { credits: number | null; status: string }[]
+      return rows.reduce((sum, r) => sum + (r.status === 'failed' ? (r.credits ?? 0) : (r.credits ?? perPiece)), 0)
+    },
+    async saveAsset(row) {
+      check(await db.from('assets').upsert(row), 'save asset')
+    },
+    async deleteAsset(id) {
+      check(await db.from('assets').delete().eq('id', id), 'delete asset')
+    },
+    async uploadAsset(path, bytes) {
+      check(await db.storage.from(ASSETS_BUCKET).upload(path, bytes, { contentType: 'model/gltf-binary', upsert: true }), `upload asset ${path}`)
+    },
+    async uploadRaw(path, bytes) {
+      check(await db.storage.from(RAW_BUCKET).upload(path, bytes, { contentType: 'model/gltf-binary', upsert: true }), `upload raw ${path}`)
     },
 
     async getScene(sceneId) {
@@ -122,7 +178,7 @@ export function supabaseStore(url: string, serviceRoleKey: string): WorkerStore 
       async load(assetId) {
         const path = glbPaths.get(assetId)
         if (!path) return null
-        const blob = check(await db.storage.from('assets').download(path), `download ${path}`)
+        const blob = check(await db.storage.from(ASSETS_BUCKET).download(path), `download ${path}`)
         if (!blob) return null
         return io.readBinary(new Uint8Array(await blob.arrayBuffer()))
       },

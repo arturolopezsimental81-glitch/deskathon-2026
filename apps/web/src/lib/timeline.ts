@@ -71,6 +71,40 @@ const stepOf = (e: SceneEvent): string | null => {
   return typeof s === 'string' ? s : null
 }
 
+const SCULPT_REASONS: Record<string, MessageKey> = {
+  cap: 'timeline.sculpt.cap',
+  failed: 'timeline.sculpt.failed',
+  timeout: 'timeline.sculpt.timeout',
+}
+
+/** D-6: the Meshy step (agent meshy, data.step 'sculpt', data.status requested | ready | skipped). */
+function sculptSentence(d: Data, t: (key: MessageKey, vars?: Vars) => string): string {
+  const label = typeof d['label'] === 'string' && d['label'] ? d['label'] : '—'
+  if (d['status'] === 'requested') return t('timeline.sculpt.requested', { label })
+  if (d['status'] === 'ready') return t('timeline.sculpt.ready', { label })
+  const reason = typeof d['reason'] === 'string' ? SCULPT_REASONS[d['reason']] : undefined
+  const base = t('timeline.sculpt.skipped', { label })
+  return reason ? `${base} ${t(reason)}` : base
+}
+
+/** A Meshy piece stops being awaited after this, even if no event closed it (the worker gives up at 15 min). */
+const SCULPT_WAIT_MS = 20 * 60_000
+
+/**
+ * True while a Meshy piece is on its way: requested and not closed yet, or arrived and its new version
+ * not published yet. The editor keeps polling after the scene is ready, so the real piece shows up.
+ */
+export function sculptPending(events: readonly SceneEvent[], now: number = Date.now()): boolean {
+  const index = events.findLastIndex((e) => stepOf(e) === 'sculpt')
+  const last = events[index]
+  if (!last) return false
+  const at = new Date(last.ts).getTime()
+  if (!Number.isFinite(at) || now - at >= SCULPT_WAIT_MS) return false
+  const status = last.data?.['status']
+  if (status === 'requested') return true
+  return status === 'ready' && !events.slice(index + 1).some((e) => e.kind === 'done' || e.kind === 'error')
+}
+
 function sentence(e: SceneEvent, lang: Lang): { kind: StepKind; text: string } {
   const t = (key: MessageKey, vars?: Vars) => translate(lang, key, vars)
   const d: Data = e.data ?? {}
@@ -91,6 +125,7 @@ function sentence(e: SceneEvent, lang: Lang): { kind: StepKind; text: string } {
         const text = issues === 0 ? t('timeline.check.ok', { what }) : t('timeline.check.left', { what, count: issues })
         return { kind: 'normal', text: `${text}${stopped}` }
       }
+      if (step === 'sculpt') return { kind: 'normal', text: sculptSentence(d, t) }
       if (step === 'build') {
         const base = objects === null ? t('timeline.build.none') : t('timeline.build', { count: objects })
         return { kind: 'normal', text: missing ? `${base} ${t('timeline.build.missing', { count: missing })}` : base }
@@ -144,7 +179,8 @@ export type WorkState = 'working' | 'ready' | 'failed'
  * sent a message, or -1 for a new scene).
  */
 export function workState(events: readonly SceneEvent[], sinceId = -1): WorkState {
-  const recent = events.filter((e) => e.id > sinceId)
+  // Meshy's notes (step 'sculpt') can come after 'done' and do not change the version on screen.
+  const recent = events.filter((e) => e.id > sinceId && stepOf(e) !== 'sculpt')
   const last = recent[recent.length - 1]
   if (last?.kind === 'done') return 'ready'
   if (last?.kind === 'error') return 'failed'
@@ -161,6 +197,7 @@ function stageOf(e: SceneEvent): { step: number; percent: number } {
     if (step === 'search') return { step: 3, percent: 45 }
     if (step === 'check') return { step: 4, percent: 80 }
     if (step === 'build') return { step: 4, percent: 92 }
+    if (step === 'sculpt') return { step: 3, percent: 50 }
     return { step: 2, percent: 25 }
   }
   return { step: 2, percent: 20 }

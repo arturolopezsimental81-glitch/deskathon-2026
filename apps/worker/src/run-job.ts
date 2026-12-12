@@ -7,6 +7,9 @@ import type { SceneDoc } from '@zene/scene-core'
 import { footprintsOf, type CatalogEntry } from './catalog.ts'
 import { editScene } from './editor.ts'
 import type { Emit } from './events.ts'
+import { DeferJob, MAX_ATTEMPTS } from './job-errors.ts'
+import { hasCredits, requestPiece, runMeshyAsset, sculptEvent, type MeshyDeps, type MeshyJobPayload } from './meshy-job.ts'
+import type { PlacedPiece } from './missing-piece.ts'
 import type { ModelClient } from './model-client.ts'
 import { runCreateScene, type CreateSceneResult, type PlannerVersion } from './pipeline.ts'
 import { PLACEHOLDER_CATALOG, withBoxes } from './placeholder.ts'
@@ -21,6 +24,8 @@ export interface JobDeps {
   client: ModelClient
   /** Planner for new scenes. v1 when missing. */
   planner?: PlannerVersion
+  /** Meshy for the missing piece (MESHY_ACTIVO=true). Off when missing. */
+  meshy?: MeshyDeps
 }
 
 async function catalogOf(store: WorkerStore): Promise<CatalogEntry[]> {
@@ -111,9 +116,37 @@ async function createScene(deps: JobDeps, job: Job): Promise<void> {
   await store.setSceneStatus(sceneId, 'running')
   const catalog = await catalogOf(store)
   const emit = emitTo(store, job.id, sceneId)
-  const result = await withCalls(store, sceneId, () => runCreateScene({ prompt: scene.prompt, catalog, client, emit, planner: deps.planner }))
+  // The planner is offered the missing piece only while today's Meshy credits leave room for one.
+  const meshyOn = deps.meshy ? await hasCredits(deps.meshy) : false
+  const result = await withCalls(store, sceneId, () =>
+    runCreateScene({ prompt: scene.prompt, catalog, client, emit, planner: deps.planner, meshy: meshyOn }),
+  )
   const userMessageId = await store.addMessage(sceneId, 'user', scene.prompt, null)
-  await publish(deps, job, scene, catalog, result, userMessageId)
+  // The piece is requested before the version is published, so the timeline reads in order.
+  const sculpt = result.piece && deps.meshy ? await safeRequest(deps.meshy, emit, result.piece) : null
+  await publish(deps, job, scene, result.catalog ?? catalog, result, userMessageId)
+  if (sculpt && deps.meshy) await safeEnqueue(deps.meshy, emit, sceneId, sculpt)
+}
+
+/** A Meshy or database problem while asking for the piece leaves it a box; the scene goes on. */
+async function safeRequest(m: MeshyDeps, emit: Emit, piece: PlacedPiece): Promise<MeshyJobPayload | null> {
+  try {
+    return await requestPiece(m, emit, piece)
+  } catch (error) {
+    console.warn(`Meshy request for ${piece.assetId} failed: ${error instanceof Error ? error.message : String(error)}`)
+    await emit(sculptEvent('skipped', piece.label, 'error')).catch(() => undefined)
+    return null
+  }
+}
+
+/** Runs after publish: a failure here must not retry the whole job (version 1 already exists). */
+async function safeEnqueue(m: MeshyDeps, emit: Emit, sceneId: string, payload: MeshyJobPayload): Promise<void> {
+  try {
+    await m.store.enqueueJob('meshy_asset', sceneId, { ...payload })
+  } catch (error) {
+    console.warn(`Meshy job for ${payload.asset_id} not queued: ${error instanceof Error ? error.message : String(error)}`)
+    await emit(sculptEvent('skipped', payload.label, 'error')).catch(() => undefined)
+  }
 }
 
 async function editExisting(deps: JobDeps, job: Job): Promise<void> {
@@ -143,6 +176,23 @@ async function rebuild(deps: JobDeps, job: Job): Promise<void> {
   await publish(deps, job, scene, catalog, { doc, reply: '', issues: [], costUsd: 0 }, null)
 }
 
+/**
+ * The rebuild after Meshy: the scene already has a good version, so the last failed attempt puts it
+ * back to ready and the timeline says the piece stays a box, instead of failing the scene.
+ */
+async function rebuildWithPiece(deps: JobDeps, job: Job): Promise<void> {
+  try {
+    await rebuild(deps, job)
+  } catch (error) {
+    if (error instanceof DeferJob || (job.attempt < MAX_ATTEMPTS && !(error instanceof PermanentJobError))) throw error
+    const sceneId = requireScene(job)
+    console.warn(`Rebuild with the Meshy piece failed: ${error instanceof Error ? error.message : String(error)}`)
+    const label = typeof job.payload.label === 'string' ? job.payload.label : ''
+    await deps.store.setSceneStatus(sceneId, 'ready')
+    await deps.store.addEvents(job.id, sceneId, [sculptEvent('skipped', label, 'error')])
+  }
+}
+
 export async function runJob(job: Job, deps: JobDeps): Promise<void> {
   switch (job.kind) {
     case 'create_scene':
@@ -150,8 +200,10 @@ export async function runJob(job: Job, deps: JobDeps): Promise<void> {
     case 'edit_scene':
       return editExisting(deps, job)
     case 'rebuild':
-      return rebuild(deps, job)
-    case 'meshy_asset':
-      throw new PermanentJobError('meshy_asset is not supported yet')
+      return job.payload.reason === 'meshy' ? rebuildWithPiece(deps, job) : rebuild(deps, job)
+    case 'meshy_asset': {
+      const sceneId = requireScene(job)
+      return runMeshyAsset(job, deps.meshy, emitTo(deps.store, job.id, sceneId))
+    }
   }
 }
