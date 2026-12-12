@@ -18,6 +18,8 @@ lleva y dónde va cada una, solo con un catálogo de 97 modelos libres. El códi
 piezas existan y revisa 5 reglas (nada encimado, nada flotando, nada fuera del terreno, entrada
 libre, solo piezas que existen), y Claude Haiku 5.5 corrige lo que falle. Si falta
 una pieza importante, Meshy la genera. Los cambios se piden con otra frase y el enlace no cambia.
+En el video y en la línea de tiempo estos son los «cuatro agentes»: Planificador y Constructor son
+IA, y Buscador y Revisor son código. Las piezas las elige el Planificador, no el Buscador.
 
 En Deska, otro agente crea escenas con la CLI `@rekdev/zene` y las deja en el panel «Mis escenas».
 Hecho en el evento con Claude Code, con 297 pruebas en CI. Pruébalo sin cuenta en zene.pluver.com.

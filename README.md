@@ -10,6 +10,11 @@ alumnos nunca han visto.
 **Pruébalo**: https://zene.pluver.com (sin cuenta) · **Video (2 min)**: https://youtu.be/oLO8WL694mc ·
 **Equipo**: Claudepeteros Inc. (Arturo, René y Miguel) · Deskathon 2026, tema «Agentes para todos»
 
+**Sobre «cuatro agentes» en el video:** en la línea de tiempo se ven cuatro papeles
+(Planificador, Buscador, Revisor y Constructor). Dos son agentes de IA: Claude Sonnet 5.5 planea
+y elige las piezas, y Claude Haiku 5.5 corrige. Los otros dos son código: busca las piezas en el
+catálogo y valida 5 reglas. Detalle en [Cómo usamos agentes](#cómo-usamos-agentes).
+
 ## El problema
 
 Una docente de primaria o secundaria en México prepara de noche, sola y sin saber 3D, la
