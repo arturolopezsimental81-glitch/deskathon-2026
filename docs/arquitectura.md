@@ -199,10 +199,10 @@ Tres servicios permanentes y un job que se corre una vez, todos del mismo repo c
 | --- | --- | --- | --- | --- |
 | `web` | `nginx:alpine` sirviendo `apps/web/dist` | `zene.pluver.com` (443) | URL de Supabase y anon key (en el build) | Fallback del SPA a `index.html` |
 | `api` | `node:22-slim` | `api-zene.pluver.com` (443) | Service role key, ajustes de límite de peticiones | Sin estado; CORS permite `zene.pluver.com` |
-| `worker` | `node:22-slim` (sin Chromium) | Nada | Claves de Anthropic, Meshy y service role; `WEB_URL` para `/render` | 1 job a la vez (VPS con menos de 4 GB de RAM); las capturas van a `renderer` |
+| `worker` | `node:22-slim` (sin Chromium) | Nada | Claves de Anthropic, Meshy y service role; `MESHY_ACTIVO` | 1 job a la vez (VPS con menos de 4 GB de RAM) |
 | `import-assets` | La misma que `worker` | Nada | Service role key | Se corre una vez a mano: descarga paquetes, normaliza, sube e inserta filas en `assets` |
 
-Chromium corre en su propio servicio `renderer` (la misma imagen de Playwright, sin puerto público) con un endpoint `POST /shot`, porque el VPS tiene menos de 4 GB de RAM. El renderer llega a `/render/:id` por la URL pública de `web`, así que no hace falta configurar una red privada.
+**Cambio del 11 dic (D-5):** no hay servicio `renderer`. Un navegador sin pantalla pesaba demasiado para el VPS compartido. El editor web toma la captura de cada versión lista y la manda a `POST /scenes/:id/screenshot`, que la guarda en `scenes/{id}/v{n}/shot.<ext>`. Por lo mismo, la revisión visual con capturas (A-7) quedó fuera.
 
 ## Preparación para panels de Deska
 
@@ -269,17 +269,17 @@ Decidido el 2026-12-10:
 | Modelos faltantes | API de Meshy directa, con cuenta propia del equipo |
 | Tope de costo del LLM | 0.25 USD por escena |
 | Dictado | Web Speech API del navegador |
-| Deska | Se construyen el paquete A y el paquete B para el sábado |
-| VPS | Menos de 4 GB de RAM: el worker corre 1 job a la vez; Chromium en su propio servicio `renderer` |
+| Deska | Paquete A `zene-scenes` hecho y en revisión en el Marketplace. Paquete B recortado el 11 dic (solo si sobra tiempo) |
+| VPS | Menos de 4 GB de RAM: el worker corre 1 job a la vez; sin Chromium en el servidor (las capturas las toma el editor web) |
 
-Pruebas pendientes:
+Pruebas (resultado al 11 dic):
 
-- **Cubo con WebGL en un panel de Deska**, visible y en página oculta. Si falla, el panel muestra la última captura y la línea de tiempo, y el recorrido queda en el enlace web.
-- **Versión de `sdk`.** La página del manifest limita `sdk` a 6 y la del SDK documenta 7 y 8; confirmarlo en la prueba del cubo.
-- **Red del paquete B.** Supabase debe responder CORS al panel y el websocket de Realtime debe pasar la política del sandbox.
-- **AR en Android** con model-viewer sobre HTTPS.
-- **Pirámide maya hecha por código.** Si no se ve bien, el castillo encabeza la demo.
-- **Tiempo de captura** con SwiftShader en el renderer: unos pocos segundos por vista como máximo.
+- **Cubo con WebGL en un panel de Deska**, visible y en página oculta: pasó (ADR-0006).
+- **Versión de `sdk`**: 8, confirmada en la prueba del cubo (ADR-0006).
+- **Red del paquete B**: no se probó; el paquete B quedó recortado.
+- **AR en Android** con model-viewer sobre HTTPS: pasó con la caja de prueba; falta abrir una escena real en el mismo teléfono.
+- **Pirámide maya hecha por código** (M-5): pendiente. La pirámide sale con bloques del catálogo de Kenney.
+- **Tiempo de captura**: ya no aplica, no hay renderer (D-5).
 
 ## Fuentes
 
@@ -346,13 +346,12 @@ El modelo solo llena estos campos. Las coordenadas exactas y la validación las 
 | `ANTHROPIC_API_KEY` | worker | **secreto** | Clave de Claude |
 | `MESHY_API_KEY` | worker | **secreto** | Pieza central que falta en el catálogo |
 | `MESHY_TOPE_CREDITOS_DIA` | worker | no | Al llegar, la pieza queda como caja con etiqueta |
-| `IA_MODELO_PLAN` | worker | no | `claude-sonnet-5-5` (plan, parches de edición y revisión visual) |
+| `IA_MODELO_PLAN` | worker | no | `claude-sonnet-5-5` (plan y parches de edición) |
 | `IA_MODELO_RAPIDO` | worker | no | `claude-haiku-5-5` (elegir assets y corregir) |
 | `IA_TOPE_COSTO_ESCENA_USD` | worker | no | `0.25` |
 | `IA_TOPE_DIARIO_USD` | api, worker | no | Al llegar, se sirven escenas de ejemplo |
 | `WORKER_TRABAJOS_PARALELO` | worker | no | `1` en el VPS compartido |
-| `RENDERER_URL` | worker | no | `POST /shot` del servicio `renderer` |
-| `WEB_URL` | renderer | no | `https://zene.pluver.com`, para capturar `/render/:id` |
+| `MESHY_ACTIVO` | worker | no | `true` para pedir a Meshy la pieza que falta; sin él, Zene usa solo el catálogo |
 | `CORS_ORIGINS` | api | no | Host de la web y orígenes de los paneles de Deska |
 | `RATE_LIMIT_PER_MINUTE` | api | no | Peticiones por IP a `POST /scenes` y a los mensajes |
 | `BUILD_ID` | api | no | Huella del código que devuelve `/api/health` |
