@@ -46,19 +46,21 @@ export function ViewerBar({
   canFullscreen,
   controls,
   onAction,
+  className,
 }: {
   t: Translate
   auto: boolean
   canFullscreen: boolean
   controls: string
   onAction: (a: BarAction) => void
+  className?: string
 }) {
   return (
     <div
       role="toolbar"
       aria-label={t('landing.bar.label')}
       aria-controls={controls}
-      className="absolute bottom-2 left-1/2 z-10 inline-flex -translate-x-1/2 items-center rounded-lg border border-input bg-popover p-1"
+      className={cn('absolute bottom-2 left-1/2 z-10 inline-flex -translate-x-1/2 items-center rounded-lg border border-input bg-popover p-1', className)}
     >
       {GROUPS.map((group, gi) => (
         <Fragment key={group[0]?.action}>

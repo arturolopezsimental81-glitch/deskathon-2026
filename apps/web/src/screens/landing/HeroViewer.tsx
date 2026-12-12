@@ -18,6 +18,18 @@ const TOUR_DWELL_MS = 3400
 const HOLD_MS = 1200
 const FADE_OUT_MS = 150
 const ZOOM_STEPS = 3
+// On xl the canvas is taller than the old 3:2 frame (429 px high next to the box). The field of view grows
+// with it so the scene starts at the size it had there, and only zooming in uses the extra room.
+const XL_QUERY = '(min-width: 1280px)'
+const OLD_FRAME_PX = 429
+const wideFov = (height: number) => (2 * Math.atan((height / OLD_FRAME_PX) * Math.tan((HERO_FOV * Math.PI) / 360)) * 180) / Math.PI
+// The wide canvas is xl:h-[740px]. Starting from its field of view (not the old frame's) avoids a first
+// frame where the scene shows big and then shrinks once the ResizeObserver measures the canvas.
+const WIDE_CANVAS_PX = 740
+const firstFov = () =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(XL_QUERY).matches
+    ? Number(wideFov(WIDE_CANVAS_PX).toFixed(1))
+    : HERO_FOV
 
 const frames = (n: number) =>
   new Promise<void>((resolve) => {
@@ -37,6 +49,7 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
   const box = useRef<HTMLDivElement | null>(null)
   const mvRef = useRef<HTMLElement | null>(null)
   const [webgl] = useState(hasWebGl)
+  const [fov, setFov] = useState(firstFov)
   const [defined, setDefined] = useState(false)
   const [shown, setShown] = useState<SceneKey>(scene)
   const [swapping, setSwapping] = useState(false)
@@ -246,6 +259,36 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
 
   const kbdFocus = useKeyboardFocus(mvRef, defined)
 
+  useEffect(() => {
+    const el = box.current
+    if (!el || typeof ResizeObserver === 'undefined' || typeof window.matchMedia !== 'function') return
+    const mq = window.matchMedia(XL_QUERY)
+    const update = () => setFov(mq.matches && el.clientHeight > OLD_FRAME_PX ? Number(wideFov(el.clientHeight).toFixed(1)) : HERO_FOV)
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    mq.addEventListener('change', update)
+    update()
+    return () => {
+      ro.disconnect()
+      mq.removeEventListener('change', update)
+    }
+  }, [])
+
+  // The viewer fills the hero, so a plain mouse wheel over it scrolls the page instead of zooming.
+  // Ctrl + wheel (and a trackpad pinch, which arrives as one) still zooms, and so does any wheel in
+  // fullscreen. Stopping the event in the capture phase keeps it from reaching model-viewer without
+  // calling preventDefault, so the browser scrolls as usual. Dragging, touch and the bar are untouched.
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey || document.fullscreenElement) return
+      e.stopPropagation()
+    }
+    el.addEventListener('wheel', onWheel, { capture: true })
+    return () => el.removeEventListener('wheel', onWheel, { capture: true })
+  }, [])
+
   useEffect(
     () => () => {
       window.clearTimeout(holdTimer.current)
@@ -302,11 +345,11 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
   }
 
   const tourStop = tourIndex !== null ? SCENES.templo.tour[tourIndex] : undefined
-  const poster = <img src={sc.poster} width={960} height={640} alt={alt} className="size-full object-contain" />
+  const poster = <img src={sc.poster} width={960} height={640} alt={alt} className="size-full object-contain xl:absolute xl:inset-0 xl:m-auto xl:h-[429px] xl:w-auto" />
 
   return (
-    <figure className="grid w-full justify-items-center gap-4">
-      <div ref={box} className="relative aspect-[4/3] w-full max-w-[760px] sm:aspect-[3/2]">
+    <figure className="grid w-full justify-items-center gap-4 xl:relative xl:block xl:h-full">
+      <div ref={box} className="relative aspect-[4/3] w-full max-w-[760px] sm:aspect-[3/2] xl:absolute xl:inset-x-0 xl:top-[220px] xl:h-[740px] xl:aspect-auto xl:max-w-none">
         {webgl ? (
           <model-viewer
             ref={(el) => {
@@ -327,9 +370,9 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
             camera-orbit={formatOrbit(sc.views.general.orbit)}
             min-camera-orbit={limits.min}
             max-camera-orbit={limits.max}
-            field-of-view={`${HERO_FOV}deg`}
-            min-field-of-view={`${HERO_FOV}deg`}
-            max-field-of-view={`${HERO_FOV}deg`}
+            field-of-view={`${fov}deg`}
+            min-field-of-view={`${fov}deg`}
+            max-field-of-view={`${fov}deg`}
             shadow-intensity="0.7"
             shadow-softness="0.9"
             exposure="1"
@@ -339,6 +382,8 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
             onKeyDown={onKeyDown}
             className={cn(
               'block size-full rounded-lg bg-transparent outline-none transition-opacity ease-zene',
+              // Wide screens: the scene fades out at its edges instead of being cut by the frame.
+              'xl:[mask-composite:intersect] xl:[mask-image:linear-gradient(to_right,transparent,black_34%),linear-gradient(to_bottom,transparent,black_12%,black_78%,transparent_94%)]',
               swapping ? 'opacity-0 duration-(--duration-out)' : 'opacity-100 duration-(--duration-in)',
               kbdFocus && 'outline-2 outline-offset-2 outline-ring',
             )}
@@ -363,18 +408,20 @@ export function HeroViewer({ t, scene, onSceneChange, announce }: HeroViewerProp
             {t('landing.viewer.error.body')}
           </Notice>
         ) : null}
-        {defined ? <ViewerBar t={t} auto={auto && !reduce} canFullscreen={canFullscreen} controls={HERO_VIEWER_ID} onAction={act} /> : null}
+        {defined ? <ViewerBar t={t} auto={auto && !reduce} canFullscreen={canFullscreen} controls={HERO_VIEWER_ID} onAction={act} className="xl:bottom-[162px]" /> : null}
       </div>
-      {defined ? (
-        <ViewButtons t={t} pressed={pressed} touring={touring} controls={HERO_VIEWER_ID} onView={(v) => setView(v)} onTour={toggleTour} />
-      ) : null}
-      <figcaption className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium text-muted-foreground">
-        <span aria-hidden="true" className="size-1.5 bg-muted-foreground" />
-        <span>{webgl ? t('landing.viewer.caption') : t('landing.viewer.noWebgl')}</span>
-        <span aria-hidden="true">·</span>
-        <span className="text-foreground">{name}</span>
-      </figcaption>
-      {defined ? <p className="-mt-2 text-sm text-muted-foreground">{t('landing.viewer.help')}</p> : null}
+      <div className="grid justify-items-center gap-4 xl:absolute xl:bottom-[114px] xl:left-1/2 xl:w-max xl:-translate-x-1/2">
+        {defined ? (
+          <ViewButtons t={t} pressed={pressed} touring={touring} controls={HERO_VIEWER_ID} onView={(v) => setView(v)} onTour={toggleTour} />
+        ) : null}
+        <figcaption className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium text-muted-foreground">
+          <span aria-hidden="true" className="size-1.5 bg-muted-foreground" />
+          <span>{webgl ? t('landing.viewer.caption') : t('landing.viewer.noWebgl')}</span>
+          <span aria-hidden="true">·</span>
+          <span className="text-foreground">{name}</span>
+        </figcaption>
+        {defined ? <p className="-mt-2 text-sm text-muted-foreground">{t('landing.viewer.help')}</p> : null}
+      </div>
     </figure>
   )
 }
