@@ -77,11 +77,12 @@ const SCULPT_REASONS: Record<string, MessageKey> = {
   timeout: 'timeline.sculpt.timeout',
 }
 
-/** D-6: the Meshy step (agent meshy, data.step 'sculpt', data.status requested | ready | skipped). */
+/** D-6: the Meshy step (agent meshy, data.step 'sculpt', data.status requested | ready | skipped | unavailable). */
 function sculptSentence(d: Data, t: (key: MessageKey, vars?: Vars) => string): string {
   const label = typeof d['label'] === 'string' && d['label'] ? d['label'] : '—'
   if (d['status'] === 'requested') return t('timeline.sculpt.requested', { label })
   if (d['status'] === 'ready') return t('timeline.sculpt.ready', { label })
+  if (d['status'] === 'unavailable') return t('timeline.sculpt.unavailable')
   const reason = typeof d['reason'] === 'string' ? SCULPT_REASONS[d['reason']] : undefined
   const base = t('timeline.sculpt.skipped', { label })
   return reason ? `${base} ${t(reason)}` : base

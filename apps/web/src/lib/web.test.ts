@@ -202,6 +202,16 @@ describe('D-6 Meshy in the timeline', () => {
     expect(workState([...created, sculpt(4, 'skipped', 'failed')])).toBe('ready')
   })
 
+  it('D-6 says when there are no Meshy credits left today, without waiting for a piece', () => {
+    const note = ev(2, 'meshy', 'plan', { step: 'sculpt', status: 'unavailable', label: '', reason: 'cap' })
+    const steps = toTimelineSteps([note])
+    expect(steps[0]?.message).toBe('Hoy ya no quedan créditos de Meshy: si falta una pieza, uso la más parecida del catálogo.')
+    expect(toTimelineSteps([note], 'en')[0]?.message).toBe('No Meshy credits left today: if a piece is missing, I use the closest one in the catalog.')
+    const created = [ev(1, 'planner', 'plan'), note, ev(3, 'reviewer', 'done')]
+    expect(workState(created)).toBe('ready')
+    expect(sculptPending(created, NOW)).toBe(false)
+  })
+
   it('D-6 a request with no answer for 20 minutes stops the polling', () => {
     expect(sculptPending([sculpt(1, 'requested')], NOW + 20 * 60_000)).toBe(false)
   })

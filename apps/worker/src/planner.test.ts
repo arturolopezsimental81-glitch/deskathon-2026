@@ -106,3 +106,53 @@ describe('RF-AG-01 planScene', () => {
     expect(result.doc.prompt).toBe('a mayan temple with an altar')
   })
 })
+
+describe('RF-MSH-01 named catalog pieces', () => {
+  const chacMool: CatalogEntry = {
+    id: 'meshy/chac_mool_reclining_stone_statue',
+    name: 'Chac Mool',
+    tags: ['chac mool', 'statue'],
+    footprint: { w: 2, d: 1, height: 1 },
+  }
+  const withChac = [...catalog, chacMool]
+  const planWithChac = {
+    ...goodPlan,
+    objects: [...goodPlan.objects, { asset: chacMool.id, x: 5, y: 0, z: 2, rot: 0, scale: 1 }],
+  }
+
+  it('RF-MSH-01 sends the plan back once when the request names a Meshy piece of the catalog and the plan leaves it out', async () => {
+    const { client, requests } = fakeClient([goodPlan, planWithChac])
+    const result = await planScene({ prompt: 'Un templo maya con un Chac Mool frente a la escalinata', catalog: withChac, client })
+
+    expect(requests).toHaveLength(2)
+    expect(JSON.stringify(requests[1]?.messages)).toContain(chacMool.id)
+    expect(result.doc.objects.some((o) => o.asset === chacMool.id)).toBe(true)
+    expect(result.calls).toHaveLength(2)
+  })
+
+  it('RF-MSH-01 keeps the first plan when it already uses the named piece', async () => {
+    const { client, requests } = fakeClient([planWithChac])
+    await planScene({ prompt: 'un templo maya con un chac mool', catalog: withChac, client })
+    expect(requests).toHaveLength(1)
+  })
+
+  it('RF-MSH-01 asks only once and keeps the second plan even without the piece', async () => {
+    const { client, requests } = fakeClient([goodPlan, goodPlan])
+    const result = await planScene({ prompt: 'un templo maya con un chac mool', catalog: withChac, client })
+    expect(requests).toHaveLength(2)
+    expect(result.doc.objects).toEqual(goodPlan.objects)
+  })
+
+  it('RF-MSH-01 ignores catalog pieces the request does not name, and names inside other words', async () => {
+    const { client, requests } = fakeClient([goodPlan])
+    await planScene({ prompt: 'un templo maya con un chac moolino', catalog: withChac, client })
+    expect(requests).toHaveLength(1)
+  })
+
+  it('RF-MSH-01 only checks Meshy pieces, not the Kenney catalog', async () => {
+    const named: CatalogEntry[] = [...catalog, { id: 'kenney/fountain', name: 'Fuente', tags: ['fountain'], footprint: { w: 2, d: 2, height: 1 } }]
+    const { client, requests } = fakeClient([goodPlan])
+    await planScene({ prompt: 'una plaza con una fuente', catalog: named, client })
+    expect(requests).toHaveLength(1)
+  })
+})

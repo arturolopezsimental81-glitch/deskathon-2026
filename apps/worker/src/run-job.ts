@@ -121,6 +121,8 @@ async function createScene(deps: JobDeps, job: Job): Promise<void> {
   const result = await withCalls(store, sceneId, () =>
     runCreateScene({ prompt: scene.prompt, catalog, client, emit, planner: deps.planner, meshy: meshyOn }),
   )
+  // With Meshy set up but no credits left today, the timeline says why no piece was made (RNF-MSH-01).
+  if (deps.meshy && !meshyOn) await emit(sculptEvent('unavailable', '', 'cap')).catch(() => undefined)
   const userMessageId = await store.addMessage(sceneId, 'user', scene.prompt, null)
   // The piece is requested before the version is published, so the timeline reads in order.
   const sculpt = result.piece && deps.meshy ? await safeRequest(deps.meshy, emit, result.piece) : null

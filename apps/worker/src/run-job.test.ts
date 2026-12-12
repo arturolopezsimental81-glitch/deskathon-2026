@@ -380,6 +380,26 @@ describe('RF-MSH-01 Meshy problems never fail the scene', () => {
     expect(JSON.stringify(requests[0])).not.toContain('missing_piece')
   })
 
+  it('RNF-MSH-01 with no credits left today the timeline says so before the version is ready', async () => {
+    const { store, state, addJob } = memoryStore()
+    const meshy = memoryMeshyStore()
+    const { client } = fakeClient({ [PLANNER_MODEL]: [plan] })
+    addJob('create_scene')
+    await processNext(store, 'w1', (job) => runJob(job, { store, client, meshy: { store: meshy.store, client: fakeMeshyClient([]).client, creditsPerDay: 4 } }))
+    const note = state.events.findIndex((e) => e.data['step'] === 'sculpt')
+    expect(state.events[note]).toMatchObject({ agent: 'meshy', data: { status: 'unavailable', reason: 'cap' } })
+    expect(note).toBeLessThan(state.events.findIndex((e) => e.kind === 'done'))
+  })
+
+  it('RNF-MSH-01 with credits left there is no note about Meshy', async () => {
+    const { store, state, addJob } = memoryStore()
+    const meshy = memoryMeshyStore()
+    const { client } = fakeClient({ [PLANNER_MODEL]: [plan] })
+    addJob('create_scene')
+    await processNext(store, 'w1', (job) => runJob(job, { store, client, meshy: { store: meshy.store, client: fakeMeshyClient([]).client, creditsPerDay: 30 } }))
+    expect(state.events.some((e) => e.data['step'] === 'sculpt')).toBe(false)
+  })
+
   it('RF-MSH-01 a rebuild with the piece that keeps failing leaves the scene ready, not failed', async () => {
     const { store, state, addJob } = memoryStore({ doc: storedDoc(), version: 1 })
     state.scene.status = 'ready'

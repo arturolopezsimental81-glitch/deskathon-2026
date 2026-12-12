@@ -78,6 +78,20 @@ export function normalizePrompt(name: string): string {
     .trim()
 }
 
+/**
+ * Meshy pieces of the catalog that the request names by their display name, as whole words
+ * (RF-MSH-01). Kenney names are generic (fuente, banca) and stay out: only pieces made for a
+ * request before can be named this way.
+ */
+export function namedPieces(prompt: string, catalog: readonly CatalogEntry[]): CatalogEntry[] {
+  const text = ` ${normalizePrompt(prompt)} `
+  return catalog.filter((e) => {
+    if (!e.id.startsWith(`${MESHY_PACK}/`) || !e.name) return false
+    const name = normalizePrompt(e.name)
+    return name !== '' && text.includes(` ${name} `)
+  })
+}
+
 /** Catalog id for a normalized name, for example `meshy/reclining_chac_mool_stone_statue`. */
 export function assetIdFor(promptNorm: string): string {
   const slug = promptNorm.replaceAll(' ', '_').slice(0, 48).replace(/_+$/, '')

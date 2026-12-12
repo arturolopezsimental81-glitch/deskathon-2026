@@ -5,6 +5,8 @@ import type { Footprint } from '@zene/scene-core'
 export interface CatalogEntry {
   /** Catalog id, for example `kenney/altar_01`. */
   id: string
+  /** Display name in the user's language (the `name` column). Used to spot pieces the request names. */
+  name?: string
   tags: string[]
   footprint: Footprint
 }

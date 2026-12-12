@@ -29,7 +29,7 @@ export interface MeshyDeps {
   now?: () => number
 }
 
-export type SculptStatus = 'requested' | 'ready' | 'skipped'
+export type SculptStatus = 'requested' | 'ready' | 'skipped' | 'unavailable'
 export type SkipReason = 'cap' | 'failed' | 'timeout' | 'error'
 
 /** Payload of a `meshy_asset` job. */
@@ -47,7 +47,12 @@ export interface MeshyJobPayload {
 
 /** Timeline event of the Meshy step. The web turns data into a sentence (step 'sculpt'). */
 export function sculptEvent(status: SculptStatus, label: string, reason?: SkipReason) {
-  const message = status === 'skipped' ? `Missing piece stays a box (${reason ?? 'error'})` : `Missing piece ${status}`
+  const message =
+    status === 'skipped'
+      ? `Missing piece stays a box (${reason ?? 'error'})`
+      : status === 'unavailable'
+        ? 'No Meshy credits left today: a missing piece uses the closest catalog asset'
+        : `Missing piece ${status}`
   return {
     agent: 'meshy' as const,
     kind: 'plan' as const,

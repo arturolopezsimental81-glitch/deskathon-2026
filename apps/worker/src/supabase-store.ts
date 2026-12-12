@@ -157,12 +157,12 @@ export function supabaseStore(url: string, serviceRoleKey: string): WorkerStore 
 
     async loadCatalog() {
       const rows = check(
-        await db.from('assets').select('id, tags, footprint_w, footprint_d, height_m, glb_path'),
+        await db.from('assets').select('id, name, tags, footprint_w, footprint_d, height_m, glb_path'),
         'load catalog',
-      ) as { id: string; tags: string[]; footprint_w: number; footprint_d: number; height_m: number | string; glb_path: string }[]
+      ) as { id: string; name: string | null; tags: string[]; footprint_w: number; footprint_d: number; height_m: number | string; glb_path: string }[]
       for (const r of rows) glbPaths.set(r.id, r.glb_path)
       return rows.map(
-        (r): CatalogEntry => ({ id: r.id, tags: r.tags, footprint: { w: r.footprint_w, d: r.footprint_d, height: Number(r.height_m) } }),
+        (r): CatalogEntry => ({ id: r.id, ...(r.name ? { name: r.name } : {}), tags: r.tags, footprint: { w: r.footprint_w, d: r.footprint_d, height: Number(r.height_m) } }),
       )
     },
     async uploadScene(path, bytes) {

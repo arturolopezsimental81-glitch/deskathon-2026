@@ -5,7 +5,7 @@ import type Anthropic from '@anthropic-ai/sdk'
 import { LIMITS, parseSceneDoc, type SceneDoc } from '@zene/scene-core'
 import { Budget, type StopReason } from './budget.ts'
 import { catalogSummary, type CatalogEntry } from './catalog.ts'
-import { MISSING_PIECE_PROMPT, MISSING_PIECE_SCHEMA, readMissingPiece, type MissingPiece } from './missing-piece.ts'
+import { MISSING_PIECE_PROMPT, MISSING_PIECE_SCHEMA, namedPieces, readMissingPiece, type MissingPiece } from './missing-piece.ts'
 import { PLAN_SCHEMA } from './plan-schema.ts'
 import { responseText, toLlmCall, type LlmCall, type ModelClient, type ModelRequest } from './model-client.ts'
 import { PLANNER_PROMPT, PLANNER_PROMPT_VERSION } from './prompts/planner-v1.ts'
@@ -81,6 +81,20 @@ function readAnswer(text: string, prompt: string): { doc: SceneDoc; reply: strin
 
 const withPieceOrNull = (piece: MissingPiece | null, on: boolean | undefined) => (on === true ? piece : null)
 
+/**
+ * The request named a Meshy piece that the catalog already has, and the plan used a stand-in
+ * (RF-MSH-01). The correction names the asset so the model can put it in.
+ */
+function namedPieceNote(left: readonly CatalogEntry[], withPiece: boolean): string {
+  const list = left.map((e) => `- ${e.name ?? e.id}: ${e.id} (${e.footprint.w}x${e.footprint.d} cells, ${e.footprint.height} m)`)
+  const piece = withPiece ? ' Set missing_piece to null if it describes the same piece.' : ''
+  return [
+    'The request names a piece that the catalog already has, and your plan does not use it:',
+    ...list,
+    `Put that asset in objects where the request says, instead of a stand-in, and keep every rule.${piece} Answer again with the full JSON.`,
+  ].join('\n')
+}
+
 export async function planScene(input: {
   prompt: string
   catalog: readonly CatalogEntry[]
@@ -94,6 +108,8 @@ export async function planScene(input: {
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: 'user', content: prompt }]
   const calls: LlmCall[] = []
   let lastErrors: string[] = []
+  const named = namedPieces(prompt, input.catalog)
+  let askedForNamed = false
 
   for (let attempt = 1; attempt <= PLANNER_MAX_ATTEMPTS; attempt++) {
     const stop = budget.stopReason()
@@ -108,7 +124,17 @@ export async function planScene(input: {
     if (res.stop_reason === 'max_tokens') throw new PlannerError('The plan was cut off by max_tokens', calls)
 
     const answer = readAnswer(responseText(res), prompt)
-    if ('doc' in answer) return { doc: answer.doc, reply: answer.reply, calls, piece: withPieceOrNull(answer.piece, input.withPiece) }
+    if ('doc' in answer) {
+      const left = named.filter((e) => !answer.doc.objects.some((o) => o.asset === e.id))
+      const canAsk = !askedForNamed && attempt < PLANNER_MAX_ATTEMPTS && budget.stopReason() === null
+      if (left.length === 0 || !canAsk) {
+        return { doc: answer.doc, reply: answer.reply, calls, piece: withPieceOrNull(answer.piece, input.withPiece) }
+      }
+      askedForNamed = true
+      messages.push({ role: 'assistant', content: res.content })
+      messages.push({ role: 'user', content: namedPieceNote(left, withPiece) })
+      continue
+    }
 
     lastErrors = answer.errors
     messages.push({ role: 'assistant', content: res.content })
