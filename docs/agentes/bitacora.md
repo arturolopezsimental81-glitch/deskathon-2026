@@ -18,6 +18,13 @@ dentro del producto está en `docs/adr/0002-agentes-en-el-producto.md` y en `eva
 | jue 20:16 | Claude Code (sesión de René) | M-3 `packages/scene-assembler`: web, AR y export con glTF-Transform (RF-ASM-01, RF-ASM-03, RNF-VIS-03) | ✓ 7 pruebas con assets de cajas, `pnpm revisar` en verde. Sin probar con los .glb de Kenney | ver git log | René |
 | jue 21:53 | Claude Code (sesión de René) | W-1 ciclo de jobs del worker: migración `claim_job`, `runJob`, reintentos, `supabase-store` y `Dockerfile` (RF-WRK-01, RF-WRK-03, RNF-WRK-01, RNF-WRK-02) | ✓ 8 pruebas con la base en memoria, `pnpm revisar` en verde, el arranque sin variables falla con mensaje claro. Sin construir la imagen (no hay Docker en esta PC) ni correr contra Supabase | ver git log | René |
 | jue 22:40 | Claude Code (sesión de René) | Revisión de Supabase por MCP, `claim_job` aplicada y primera corrida real del worker (`scripts/try-job.ts`) | ✓ escena `ready` en 10.9 s, 19 objetos, 0.0087 USD, mensajes, línea de tiempo y `llm_calls` guardados, 3 .glb con HTTP 200. Hallazgo: la ruta repetía `scenes/scenes/`; corregido con prueba | ver git log | René |
+| vie 22:57 | seguridad | Revisión de secretos antes de hacer público el repo: árbol, 124 commits publicables y 155 en todos los objetos de git | ✓ LIMPIO: ninguna clave de Anthropic, service_role, Meshy ni token. BAJO: `.gitignore` no cubría `.env.*` (corregido) y al publicar se ven los correos de autor (decide el equipo) | 71e093e | René |
+| vie 22:59 | general-purpose | Jurado simulado 2, juez de Agentes (independiente) | 62/100: el código muestra que Buscador y Revisor son código y que v2 está apagado | — (vault/jurado-2.md) | René |
+| vie 22:59 | general-purpose | Jurado simulado 2, juez de Consumidor (Playwright en escritorio y celular, escena `15744c68`) | 58/100: jerga en pantalla, espera sin avance y ninguna docente real | — (vault/jurado-2.md) | René |
+| vie 22:59 | general-purpose | Jurado simulado 2, juez de Video y descripción (sobre guion) | 60/100: `entrega/descripcion.md` y `README-jurado.md` siguen siendo plantilla | — (vault/jurado-2.md) | René |
+| vie 22:59 | general-purpose | Jurado simulado 2, juez de Originalidad | 60/100: Holodeck y SceneCraft ya publicaron el método; ADR-0005 sin estado del arte | — (vault/jurado-2.md) | René |
+| vie 22:59 | general-purpose | Jurado simulado 2, juez de Punta a punta (escena `t43p5cxq` con rechazo y corrección reales) | 72/100: CI en verde, pero `verificar-deploy` falla por la huella | — (vault/jurado-2.md) | René |
+| vie 22:59 | general-purpose | Jurado simulado 2, juez del extra de Deska | 7.5/10 (panel 5, acciones 2.5): faltan las 5 acciones probadas dentro de Deska y el video. Pidió corregir `LEEME.md` | 5e62527 | René |
 
 ## Resumen (se llena al cerrar)
 
