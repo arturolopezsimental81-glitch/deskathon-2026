@@ -61,6 +61,13 @@ async function failure(res: Response, what: string): Promise<MeshyError> {
   return new MeshyError(`Meshy ${what} answered ${res.status}${detail ? ` (${detail})` : ''}`, permanent, res.status)
 }
 
+/** "fetch failed" says nothing: the cause (DNS, reset, TLS) is what helps. */
+function networkReason(error: unknown): string {
+  if (!(error instanceof Error)) return String(error)
+  const cause = error.cause instanceof Error ? `: ${error.cause.message}` : ''
+  return `${error.message}${cause}`.slice(0, 200)
+}
+
 const STATUSES: readonly MeshyStatus[] = ['PENDING', 'IN_PROGRESS', 'SUCCEEDED', 'FAILED', 'CANCELED']
 
 /** Reads a task object, accepting only the fields the worker uses. */
@@ -91,7 +98,7 @@ export function meshyClient(apiKey: string, fetchFn: Fetch = fetch): MeshyClient
     try {
       res = await fetchFn(`${BASE_URL}${path}`, { ...init, headers, redirect: 'error', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
     } catch (error) {
-      throw new MeshyError(`Meshy ${what} did not answer: ${error instanceof Error ? error.message : String(error)}`, false)
+      throw new MeshyError(`Meshy ${what} did not answer: ${networkReason(error)}`, false)
     }
     const retryAfter = Number(res.headers.get('retry-after'))
     nextPollMs = Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter * 1000, 60_000) : DEFAULT_POLL_MS

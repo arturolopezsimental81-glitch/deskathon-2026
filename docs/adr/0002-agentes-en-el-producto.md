@@ -94,7 +94,7 @@ exactamente**, valida y arma.
 |---|---|---|
 | Sonnet 5.5 cuesta 2 / 10 USD y Haiku 5.5 0.10 / 0.50 USD por millón de tokens | Evidencia | Precios de la API de Anthropic, 10 dic 2026 |
 | Una escena cuesta menos de 0.25 USD | Supuesto | Tabla `llm_calls` en los 10 pedidos del banco |
-| Meshy entrega un Chac Mool usable en menos de 5 minutos | Supuesto | Prueba real con la clave dedicada (pendiente, 11 dic): tiempo de la tarea y `consumed_credits` |
+| Meshy entrega un Chac Mool usable en menos de 5 minutos | Evidencia | Prueba real con la clave dedicada (11 dic, `scripts/try-meshy.ts`): 32 s, 5 créditos según `consumed_credits`, 8 185 triángulos y 145 KB ya importado. Se reconoce el Chac Mool con su cuenco |
 | Haiku corrige lo que marca el validador en 3 rondas o menos | Supuesto | Contar rondas por escena en el banco de evals |
 
 ## Implementación de la pieza que falta (11 dic, noche)
