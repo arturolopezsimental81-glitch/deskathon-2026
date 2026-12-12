@@ -44,7 +44,7 @@ Los generadores de 3D con IA hacen un objeto a la vez. zene arma el lugar comple
 
 ### Qué falta
 
-Funciona mejor con lugares que cubre el catálogo de 97 piezas low-poly: salones, plazas, bibliotecas, castillos. Lo que no está (tiendas de campaña, lanchas, juegos de parque, la Esfinge) se sustituye u omite, y las pirámides salen como bloques bajos. Meshy hace 6 piezas cada 24 h. Sin varios pisos ni relieve. El panel se instala con zip mientras lo aprueba el Marketplace de Deska.
+Funciona mejor con lugares que cubre el catálogo de 97 piezas low-poly: salones, plazas, bibliotecas, castillos. Lo que no está (tiendas de campaña, lanchas, juegos de parque, la Esfinge) se sustituye u omite, y las pirámides salen como bloques bajos. Meshy hace 60 piezas cada 24 h. Sin varios pisos ni relieve. El panel se instala con zip mientras lo aprueba el Marketplace de Deska.
 
 ### ¿Lo integraron a Deska como community panel?
 

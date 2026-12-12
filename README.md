@@ -48,7 +48,7 @@ salón.
    principal que no está en el catálogo, Meshy la modela: primero aparece una caja en su lugar y
    unos 30 s después la página cambia sola a la versión con el modelo. La pieza se queda en el
    catálogo para las siguientes escenas (así pasó con el Chac Mool). Meshy hace una pieza por
-   escena y tiene un tope de 6 piezas en 24 horas. Si ya se acabó, la línea de tiempo lo dice y usa la
+   escena y tiene un tope de 60 piezas en 24 horas. Si ya se acabó, la línea de tiempo lo dice y usa la
    pieza más parecida del catálogo.
 5. Pide un cambio con otra frase, como `Agrega una fuente frente al altar`. Sale una versión nueva y el enlace no cambia.
 6. Comparte el enlace o el QR, ábrelo en el celular y toca **Ver en AR** para ponerlo sobre la mesa.
@@ -78,7 +78,7 @@ agentes de IA.
 | Edición | Sonnet 5.5 recibe la escena y el mensaje y devuelve un parche que solo toca las piezas pedidas. El parche pasa por el mismo validador |
 | Ensamble | El motor (`scene-core` y `scene-assembler`) calcula posiciones exactas y arma tres `.glb` por versión: web, AR y exportación |
 | Catálogo | 97 modelos CC0 de Kenney, medidos y normalizados al importarlos. El agente solo puede usar piezas que existen |
-| Pieza que falta | Si el lugar necesita una pieza importante que el catálogo no tiene, como el Chac Mool de un templo maya, el Planificador la pide (una por escena). La escena sale enseguida con una caja en su lugar, un trabajo aparte la genera con [Meshy](https://www.meshy.ai) (unos 25 s, 5 créditos) y la versión 2 trae el modelo real en el mismo lugar. El modelo se queda en el catálogo y otras escenas lo reutilizan: si la frase lo nombra y el plan no lo usa, el código le regresa el plan al Planificador una vez para que lo ponga. Hay un tope de 30 créditos al día (6 piezas): al llegar al tope, el Planificador ya no la pide, usa la pieza más cercana del catálogo y la línea de tiempo lo dice ([D-6](docs/bitacora.md)) |
+| Pieza que falta | Si el lugar necesita una pieza importante que el catálogo no tiene, como el Chac Mool de un templo maya, el Planificador la pide (una por escena). La escena sale enseguida con una caja en su lugar, un trabajo aparte la genera con [Meshy](https://www.meshy.ai) (unos 25 s, 5 créditos) y la versión 2 trae el modelo real en el mismo lugar. El modelo se queda en el catálogo y otras escenas lo reutilizan: si la frase lo nombra y el plan no lo usa, el código le regresa el plan al Planificador una vez para que lo ponga. Hay un tope de 300 créditos en 24 horas (60 piezas): al llegar al tope, el Planificador ya no la pide, usa la pieza más cercana del catálogo y la línea de tiempo lo dice ([D-6](docs/bitacora.md)) |
 | Confiabilidad | Tope de 0.25 USD por escena, costo de cada llamada guardado en `llm_calls`, un trabajo a la vez con `claim_job` (`FOR UPDATE SKIP LOCKED`), 2 reintentos y después estado `failed` con su evento de error |
 | Decisión | [ADR-0002](docs/adr/0002-agentes-en-el-producto.md) |
 
@@ -228,7 +228,7 @@ archivo).
 
 ## Limitaciones
 
-- Las escenas se arman con un catálogo de 97 modelos low-poly. Meshy agrega solo una pieza por escena y tiene un tope de 6 piezas en 24 horas. Lo demás que falte, o la pieza principal cuando ya se llegó al tope, sale con la pieza más cercana del catálogo o se omite.
+- Las escenas se arman con un catálogo de 97 modelos low-poly. Meshy agrega solo una pieza por escena y tiene un tope de 60 piezas en 24 horas. Lo demás que falte, o la pieza principal cuando ya se llegó al tope, sale con la pieza más cercana del catálogo o se omite.
 - Funciona mejor con lugares que el catálogo cubre. El 12 de diciembre probamos 12 lugares con la
   CLI, y todos se armaron y pasaron el validador:
 

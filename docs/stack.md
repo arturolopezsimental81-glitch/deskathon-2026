@@ -12,7 +12,7 @@ Todo lo que el MVP necesita para la entrega del sábado, por capa: tecnología, 
 | Cuenta o servicio | Quién la abre | Clave que se guarda en el VPS | Costo |
 | --- | --- | --- | --- |
 | Anthropic Console (API) | Agente y prompts | `ANTHROPIC_API_KEY` (worker) | Por uso; tope de 0.25 USD por escena |
-| Meshy (API directa) | Datos y deploy | `MESHY_API_KEY` (worker), con `MESHY_ACTIVO=true` | Plan Pro 20 USD al mes, 1,000 créditos; 5 créditos por pieza y tope de 30 créditos al día (`MESHY_TOPE_CREDITOS_DIA`) |
+| Meshy (API directa) | Datos y deploy | `MESHY_API_KEY` (worker), con `MESHY_ACTIVO=true` | Plan Pro 20 USD al mes, 1,000 créditos; 5 créditos por pieza y tope de 300 créditos en 24 horas en producción, 60 piezas (`MESHY_TOPE_CREDITOS_DIA`) |
 | Supabase (proyecto alojado, nuevo para el hackatón) | Datos y deploy | Service role key (api, worker, import-assets); URL y anon key en el build de web | Plan gratuito (I) |
 | VPS con EasyPanel | Ya existe | n/a | Ya pagado |
 | DNS de `pluver.com` en Hostinger | Arturo | n/a | Ya pagado |
