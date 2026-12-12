@@ -6,8 +6,7 @@ dist-server/
 
 # Variables de entorno: nunca se suben. El ejemplo sí.
 .env
-.env.local
-.env.*.local
+.env.*
 !.env.example
 
 # Logs y volcados
