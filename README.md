@@ -1,5 +1,7 @@
 # zene
 
+[![revisar](https://github.com/arturolopezsimental81-glitch/deskathon-2026/actions/workflows/revisar.yml/badge.svg)](https://github.com/arturolopezsimental81-glitch/deskathon-2026/actions/workflows/revisar.yml)
+
 Describe un lugar en una frase y zene lo arma en 3D: una escena que se recorre en el
 celular, se comparte con un enlace o un QR, se pone sobre la mesa en realidad aumentada y
 se descarga como `.glb`. Para docentes que mañana tienen que mostrar un lugar que sus
